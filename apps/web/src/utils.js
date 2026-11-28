@@ -71,12 +71,19 @@
     // wildcard with credentials, so those calls must not send the session
     // cookie. They are unauthenticated and never need it.
     const isPublicPath = /^\/public(\/|$)/.test(path);
-    const response = await fetch(API_BASE + '/api/v1' + path, {
-      method,
-      headers,
-      credentials: API_BASE && !isPublicPath ? 'include' : 'same-origin',
-      body: body === undefined || body === null ? undefined : JSON.stringify(body)
-    });
+    let response;
+    try {
+      response = await fetch(API_BASE + '/api/v1' + path, {
+        method,
+        headers,
+        credentials: API_BASE && !isPublicPath ? 'include' : 'same-origin',
+        body: body === undefined || body === null ? undefined : JSON.stringify(body)
+      });
+    } catch (networkError) {
+      const cached = method === 'GET' && Reel.offline ? await Reel.offline.getCached(path) : null;
+      if (cached) return { data: cached.data, meta: { offline: true, savedAt: cached.savedAt } };
+      throw new ApiError('You are offline and this information has not been saved on this device.', 'OFFLINE', 0);
+    }
     const contentType = response.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!response.ok) throw new ApiError('The server returned an unexpected response.', 'BAD_RESPONSE', response.status);
@@ -86,6 +93,10 @@
     try { payload = await response.json(); } catch { payload = null; }
     if (!response.ok) {
       const error = (payload && payload.error) || {};
+      if (error.code === 'OFFLINE') {
+        const cached = method === 'GET' && Reel.offline ? await Reel.offline.getCached(path) : null;
+        if (cached) return { data: cached.data, meta: { offline: true, savedAt: cached.savedAt } };
+      }
       throw new ApiError(error.message || 'The request failed.', error.code || 'ERROR', response.status, error.details);
     }
     return payload;

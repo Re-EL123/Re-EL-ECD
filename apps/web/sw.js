@@ -2,10 +2,36 @@
    Strategy: same-origin static assets are cache-backed so the app shell
    loads offline. API GETs are network-only — children's data is never
    written to Cache Storage, which persists after logout on shared devices. */
-const CACHE = 'reel-shell-v195';
+const CACHE = 'reel-shell-v197';
+importScripts('/src/offline-store.js');
+
+async function dataSaver() {
+  try { return (await self.ReelOfflineStore.get('kv', 'dataSaver')) === true; }
+  catch (error) { return false; }
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil((async () => {
+    try {
+      const response = await fetch('/precache.json', { cache: 'no-store' });
+      const urls = response.ok ? await response.json() : [];
+      const cache = await caches.open(CACHE);
+      // One bad URL must not prevent the shell from installing.
+      await Promise.all(urls.map((url) => cache.add(url).catch(() => null)));
+    } catch (error) { /* offline shell still works opportunistically */ }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'dataSaver' && self.ReelOfflineStore) {
+    self.ReelOfflineStore.put('kv', 'dataSaver', data.value === true).catch(() => null);
+  }
+  if (data.type === 'clearOfflineData' && self.ReelOfflineStore) {
+    self.ReelOfflineStore.clear('responses').catch(() => null);
+    self.ReelOfflineStore.clear('packs').catch(() => null);
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -27,6 +53,13 @@ self.addEventListener('activate', (event) => {
    pinned to yesterday's JavaScript. */
 async function cacheFirst(request) {
   const cached = await caches.match(request);
+  // Data saver: never revalidate in the background — zero data after first load.
+  if (await dataSaver()) {
+    return cached || fetch(request).then((response) => {
+      if (response && response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+      return response;
+    }).catch(() => new Response('Offline and not cached yet.', { status: 503, headers: { 'Content-Type': 'text/plain;charset=utf-8' } }));
+  }
   const fetched = fetch(request).then((response) => {
     if (response && response.ok) {
       caches.open(CACHE).then((cache) => cache.put(request, response.clone()));

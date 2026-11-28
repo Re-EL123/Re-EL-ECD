@@ -78,9 +78,11 @@ window.Reel.renderGateQr = function (targetId) {
         R.api('GET', '/organisation/themes'),
         R.api('GET', '/billing/summary'),
         R.api('GET', '/push/preferences').catch(() => null),
-        ctx.has('reports.export.daycare') ? R.api('GET', '/data-exports').catch(() => ({ data: [] })) : Promise.resolve({ data: [] })
+        ctx.has('reports.export.daycare') ? R.api('GET', '/data-exports').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+        window.Reel && Reel.offline ? Reel.offline.listPacks().catch(() => []) : Promise.resolve([]),
+        window.Reel && Reel.offline ? Reel.offline.getDataSaver().catch(() => false) : Promise.resolve(false)
       ]);
-      const [organisation, settings, onboarding, branches, themes, billing, push, dataExports] = settled;
+      const [organisation, settings, onboarding, branches, themes, billing, push, dataExports, offlinePacks, dataSaver] = settled;
       return {
         organisation: organisation.status === 'fulfilled' ? organisation.value.data : null,
         settings: settings.status === 'fulfilled' ? settings.value.data : {},
@@ -89,7 +91,9 @@ window.Reel.renderGateQr = function (targetId) {
         themes: themes.status === 'fulfilled' ? themes.value.data : { themes: [], current: null, appliedThemeId: null },
         billing: billing.status === 'fulfilled' ? billing.value.data : null,
         pushPreferences: push.status === 'fulfilled' && push.value ? (push.value.data || []) : [],
-        dataExports: dataExports.status === 'fulfilled' && dataExports.value ? (dataExports.value.data || []) : []
+        dataExports: dataExports.status === 'fulfilled' && dataExports.value ? (dataExports.value.data || []) : [],
+        offlinePacks: offlinePacks.status === 'fulfilled' && offlinePacks.value ? offlinePacks.value : [],
+        dataSaver: dataSaver.status === 'fulfilled' ? dataSaver.value : false
       };
     },
 
@@ -366,6 +370,20 @@ window.Reel.renderGateQr = function (targetId) {
             R.detailItem('Nightly copy', 'Private backup bucket, retained 30 days') +
             R.detailItem('Restore drill', 'Quarterly — see backup runbook') +
             '</div><p class="muted small" style="margin-top:10px">Your own export is the fastest way to retrieve your information without waiting on support.</p>') +
+        '</div>' +
+        '<div class="section">' + R.card('Offline on this device',
+          '<div class="row" style="gap:8px;justify-content:space-between;align-items:center">' +
+            '<div><div class="strong">Data saver</div><p class="muted small" style="margin:2px 0 0">Use the cached app without background refresh. Nothing updates until you go online.</p></div>' +
+            '<button class="btn btn-sm ' + (page.dataSaver ? 'btn-primary' : 'btn-secondary') + '" @click="toggleDataSaver()">' +
+              (page.dataSaver ? 'On — tap to turn off' : 'Off — tap to turn on') + '</button>' +
+          '</div><hr style="margin:14px 0;border:0;border-top:1px solid var(--border-subtle)">' +
+          '<p class="muted small">Downloaded information is stored on this device only, tied to your account and centre. It is removed when you sign out or change centres.</p>' +
+          (page.offlinePacks || []).map((pack) =>
+            '<div class="correction-row"><div><strong>' + R.esc(pack.label) + '</strong>' +
+              (pack.savedAt ? '<div class="muted small">Saved ' + R.date(pack.savedAt) + ' · ' + R.number(Math.round((pack.bytes || 0) / 1024)) + ' KB</div>' : '<div class="muted small">Not downloaded</div>') +
+            '</div>' + (pack.savedAt
+              ? '<button class="btn btn-sm btn-ghost" @click="removeOfflinePack(\'' + R.attr(pack.id) + '\')">Remove</button>'
+              : '<button class="btn btn-sm btn-secondary" @click="downloadOfflinePack(\'' + R.attr(pack.id) + '\')">' + R.icon('download') + ' Download</button>') + '</div>').join('')) +
         '</div>' +
         '<div class="section">' + R.card('Export history', list) + '</div>';
     },

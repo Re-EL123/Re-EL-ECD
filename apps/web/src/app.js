@@ -737,6 +737,8 @@
       async switchOrganisation(id) {
         if (!id || id === this.activeOrganisationId) return;
         this.activeOrganisationId = id;
+        // Offline packs are scoped to the previous centre — never carry them over.
+        if (Reel.offline) Reel.offline.wipe().catch(() => null);
         try { localStorage.setItem('reel.activeOrganisation', id); } catch { /* ignore */ }
         if (Reel.applyTheme) Reel.applyTheme(this.organisationTheme);
         const target = this.isPlatformAdmin ? '/platform/overview' : (this.isParentOnly ? '/parent/overview' : '/app/today');
@@ -2325,6 +2327,8 @@
         // screen. The local session clears immediately.
         const logout = Reel.api('POST', '/auth/logout', {}).catch(() => {});
         if (Reel.setCsrf) Reel.setCsrf(null);
+        // Offline packs contain child records — remove them from this device.
+        if (Reel.offline) Reel.offline.wipe().catch(() => null);
         this.session = null;
         this.mode = 'login';
         this.platformBrand = null;
@@ -5366,6 +5370,30 @@
         }
       },
 
+      async toggleDataSaver() {
+        try {
+          this.dataSaver = await Reel.offline.setDataSaver(!this.dataSaver);
+          this.toast(this.dataSaver ? 'Data saver on — the app will use cached content only.' : 'Data saver off.');
+          await this.navigate(true);
+        } catch (error) { this.toast('Could not change data saver.', 'error'); }
+      },
+
+      async downloadOfflinePack(id) {
+        try {
+          const result = await Reel.offline.downloadPack(id);
+          this.toast('Saved ' + (result.bytes / 1024).toFixed(0) + ' KB for offline use.');
+          await this.navigate(true);
+        } catch (error) { this.toast(error.message || 'Could not download this pack.', 'error'); }
+      },
+
+      async removeOfflinePack(id) {
+        try {
+          await Reel.offline.removePack(id);
+          this.toast('Offline data removed from this device.');
+          await this.navigate(true);
+        } catch (error) { this.toast('Could not remove offline data.', 'error'); }
+      },
+
       async createDataExport() {
         if (!this.has('reports.export.daycare')) { this.toast('You do not have permission to export centre data.', 'warn'); return; }
         try {
@@ -5621,6 +5649,8 @@
       loginBusy: false,
       loginNeedsVerification: false,
       loginVerifyEmail: '',
+      dataSaver: false,
+      offlinePacks: [],
       mfaPending: null,
       mfaCode: '',
       signingOut: false,
