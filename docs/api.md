@@ -13,7 +13,7 @@ Every protected request is scoped by the `X-Organisation-Id` header (or the
 `organisationId` query parameter). Membership and permissions are resolved
 server-side; a client cannot widen its scope by changing headers.
 
-Generated from the router: **514 routes** across 32 modules.
+Generated from the router: **515 routes** across 32 modules.
 
 ## Access
 
@@ -59,6 +59,7 @@ Generated from the router: **514 routes** across 32 modules.
 | POST | `/announcements` | announcements.manage.daycare |
 | PATCH | `/announcements/:id` | announcements.manage.daycare |
 | POST | `/announcements/:id/archive` | announcements.manage.daycare |
+| POST | `/announcements/:id/calendar-event` | announcements.manage.daycare |
 | POST | `/announcements/:id/publish` | announcements.manage.daycare |
 | POST | `/announcements/bulk` | announcements.manage.daycare |
 
