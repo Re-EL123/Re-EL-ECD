@@ -4462,16 +4462,26 @@ body.book-reading { overflow: hidden; }
 .an-horn { stroke-width: 1.7; }
 .an-tusk { stroke: rgba(255,255,255,0.72); stroke-width: 1.5; }
 
-@keyframes wildDrift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(9px); } }
-@keyframes wildGraze { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
-@keyframes wildHop { 0%,100% { transform: translateY(0); } 25% { transform: translateY(-5px); } 55% { transform: translateY(0); } 78% { transform: translateY(-2px); } }
+@keyframes wildWalk {
+  0% { transform: translateX(var(--walk-from, -60px)); opacity: 0; }
+  6% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(var(--walk-to, 700px)); opacity: 0; }
+}
+@keyframes wildGait { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes wildGraze { 0%,100% { transform: rotate(0); } 45% { transform: rotate(-6deg); } 70% { transform: rotate(0); } }
+@keyframes wildHop { 0%,100% { transform: translateY(0); } 18% { transform: translateY(-7px); } 34% { transform: translateY(0); } 55% { transform: translateY(-4px); } 72% { transform: translateY(0); } }
 @keyframes wildBreathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+@keyframes wildSway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(1.8deg); } }
 @keyframes wildTail { 0%,100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
 
-.an-elephant { animation: wildDrift 13s ease-in-out infinite; }
-.an-giraffe { animation: wildGraze 8s ease-in-out infinite -2s; }
-.an-zebra { animation: wildDrift 10s ease-in-out infinite -4s; }
-.an-springbok { animation: wildHop 4.6s ease-in-out infinite; }
+.wild-walk { animation: wildWalk var(--walk-dur, 70s) linear infinite; animation-delay: var(--walk-delay, 0s); transform-box: fill-box; transform-origin: 50% 100%; }
+.wild-gait { animation: wildGait var(--gait-dur, 1.6s) ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.an-shadow { fill: rgba(8, 20, 12, 0.26); }
+.an-elephant { animation: wildSway 3.4s ease-in-out infinite; }
+.an-giraffe { animation: wildGraze 9s ease-in-out infinite -2s; }
+.an-zebra { animation: wildGraze 6.5s ease-in-out infinite -4s; }
+.an-springbok { animation: wildHop 6s ease-in-out infinite; }
 .an-lion { animation: wildBreathe 5.5s ease-in-out infinite -1s; }
 .g-tail, .s-tail, .l-tail, .e-tail { transform-box: fill-box; transform-origin: 0% 50%; animation: wildTail 3.4s ease-in-out infinite; }
 .s-tail { animation-delay: -1.2s; }
@@ -4482,5 +4492,5 @@ body.book-reading { overflow: hidden; }
 .day-card[data-phase="dusk"] .scene-animals { color: rgba(255, 224, 188, 0.72); }
 .day-card[data-phase="night"] .scene-animals { color: rgba(196, 214, 208, 0.42); }
 @media (prefers-reduced-motion: reduce) {
-  .animal, .g-tail, .s-tail, .l-tail, .e-tail { animation: none !important; }
+  .animal, .wild-walk, .wild-gait, .g-tail, .s-tail, .l-tail, .e-tail { animation: none !important; }
 }
