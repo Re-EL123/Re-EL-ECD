@@ -4478,12 +4478,12 @@ body.book-reading { overflow: hidden; }
 .wild-walk { animation: wildWalk var(--walk-dur, 70s) linear infinite; animation-delay: var(--walk-delay, 0s); transform-box: fill-box; transform-origin: 50% 100%; }
 .wild-gait { animation: wildGait var(--gait-dur, 1.6s) ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 .an-shadow { fill: rgba(8, 20, 12, 0.26); }
-.an-elephant { animation: wildSway 3.4s ease-in-out infinite; }
-.an-giraffe { animation: wildGraze 9s ease-in-out infinite -2s; }
-.an-zebra { animation: wildGraze 6.5s ease-in-out infinite -4s; }
-.an-springbok { animation: wildHop 6s ease-in-out infinite; }
-.an-lion { animation: wildBreathe 5.5s ease-in-out infinite -1s; }
-.g-tail, .s-tail, .l-tail, .e-tail { transform-box: fill-box; transform-origin: 0% 50%; animation: wildTail 3.4s ease-in-out infinite; }
+.an-elephant { animation: wildSway 6s ease-in-out infinite; }
+.an-giraffe { animation: wildGraze 14s ease-in-out infinite -2s; }
+.an-zebra { animation: wildGraze 11s ease-in-out infinite -4s; }
+.an-springbok { animation: wildHop 10s ease-in-out infinite; }
+.an-lion { animation: wildBreathe 9s ease-in-out infinite -1s; }
+.g-tail, .s-tail, .l-tail, .e-tail { transform-box: fill-box; transform-origin: 0% 50%; animation: wildTail 5.5s ease-in-out infinite; }
 .s-tail { animation-delay: -1.2s; }
 .l-tail { animation-delay: -2s; }
 .e-tail { animation-delay: -0.6s; }
