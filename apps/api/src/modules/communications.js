@@ -99,10 +99,12 @@ function register(router) {
       ctx.query.branchId || null, visibilityUnrestricted, viewerBranches];
     const rows = await ctx.db.many(
       `SELECT a.*, b.name AS branch_name, u.display_name AS created_by_name,
-              EXISTS (SELECT 1 FROM scheduled_activities sa WHERE sa.source_announcement_id = a.id) AS has_calendar_event
+              (SELECT sa.id FROM scheduled_activities sa WHERE sa.source_announcement_id = a.id LIMIT 1) AS calendar_event_id,
+              (sa.id IS NOT NULL) AS has_calendar_event
        FROM announcements a
        LEFT JOIN branches b ON b.id = a.branch_id
        LEFT JOIN users u ON u.id = a.created_by
+       LEFT JOIN scheduled_activities sa ON sa.source_announcement_id = a.id
        WHERE a.organisation_id = $1
          AND ($2::text IS NULL OR a.audience_type = $2 OR a.audience_type = 'all')
          AND ($3::text IS NULL OR a.status = $3)

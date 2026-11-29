@@ -4494,3 +4494,12 @@ body.book-reading { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .animal, .wild-walk, .wild-gait, .g-tail, .s-tail, .l-tail, .e-tail { animation: none !important; }
 }
+
+/* ---- Interactive announcement calendar meta ----------------------------- */
+.ann-meta-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  cursor: pointer; font: inherit; border-color: transparent;
+  transition: transform .14s ease, filter .14s ease, box-shadow .14s ease;
+}
+.ann-meta-btn:hover { transform: translateY(-1px); filter: brightness(.96); box-shadow: 0 4px 12px rgba(31,50,35,.12); }
+.ann-meta-btn svg { width: 13px; height: 13px; }

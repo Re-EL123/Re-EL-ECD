@@ -15,10 +15,13 @@
     const range = end && end !== from
       ? R.date(from + 'T00:00:00') + ' to ' + R.date(end + 'T00:00:00')
       : R.date(from + 'T00:00:00');
+    const eventId = a.calendar_event_id ? String(a.calendar_event_id) : '';
+    const open = eventId ? "openCalendarEvent('" + eventId + "')" : "openCalendarDay('" + from + "')";
     return '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
-      '<span class="cal-kind-badge cal-kind-' + m.colour + '">' + R.icon(m.icon) + '<span>' + R.esc(m.label) + '</span></span>' +
-      '<span class="badge badge-muted">' + R.esc(range) + '</span>' +
-      (a.has_calendar_event ? '<span class="badge badge-green">On calendar</span>'
+      '<button type="button" class="cal-kind-badge cal-kind-' + m.colour + ' ann-meta-btn" @click="' + open + '" title="Open in the learning calendar">' + R.icon(m.icon) + '<span>' + R.esc(m.label) + '</span></button>' +
+      '<button type="button" class="badge badge-muted ann-meta-btn" @click="' + open + '" title="' + (eventId ? 'Open this event on the calendar' : 'Open this day on the calendar') + '">' + R.icon('calendar-days') + ' ' + R.esc(range) + '</button>' +
+      (a.has_calendar_event
+        ? '<button type="button" class="badge badge-green ann-meta-btn" @click="' + open + '" title="Open the linked calendar event">' + R.icon('arrow-up-right') + ' On calendar</button>'
         : (canManage ? '<button class="btn btn-sm btn-ghost" @click="act(\'POST\',\'/announcements/' + R.attr(a.id) + '/calendar-event\',{},{successMessage:\'Added to the calendar\'})">' + R.icon('calendar-plus') + ' Add to calendar</button>' : '')) +
       '</div>';
   }

@@ -4810,6 +4810,28 @@
        * from under a template and leaves select options unprocessed, so wait
        * for navigation to settle first.
        */
+      /** Open a calendar event from another page (for example an announcement). */
+      openCalendarEvent(id) {
+        if (!id) return;
+        const app = window.ReelApp || this;
+        app.calendarUi = Object.assign({}, app.calendarUi || {}, { drawerEventId: id, drawerEvent: null, drawerLoading: false });
+        if (location.hash === '#/app/calendar') this.navigate(true);
+        else location.hash = '#/app/calendar';
+      },
+
+      /** Open the calendar on a given day when a notice has no linked event. */
+      openCalendarDay(date) {
+        if (!date) return;
+        const day = String(date).slice(0, 10);
+        const app = window.ReelApp || this;
+        app.filters.from = day;
+        app.filters.to = day;
+        app.filters.rangePreset = 'custom';
+        app.calendarUi = Object.assign({}, app.calendarUi || {}, { drawerEventId: null, drawerEvent: null });
+        if (location.hash === '#/app/calendar') this.navigate(true);
+        else location.hash = '#/app/calendar';
+      },
+
       openNamedModalWhenReady(name, route) {
         const attempt = (n) => {
           const routePending = route && this.route && this.route.path !== route;
