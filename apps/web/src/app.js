@@ -4760,7 +4760,7 @@
         this.commandOpen = false;
         if (result.action) {
           if (result.route) location.hash = result.route;
-          setTimeout(() => this.runQuickAction({ modal: result.action }), 120);
+          this.runQuickAction({ modal: result.action, route: result.route });
           return;
         }
         if (result.route) location.hash = result.route;
@@ -4769,7 +4769,26 @@
       runQuickAction(action) {
         if (!action) return;
         if (action.route) location.hash = action.route;
-        if (action.modal) setTimeout(() => this.openNamedModal(action.modal), 140);
+        if (action.modal) this.openNamedModalWhenReady(action.modal, action.route);
+      },
+
+      /**
+       * A quick action can point at a page that is still loading. Opening a
+       * modal before that page finishes rendering swaps the Alpine root out
+       * from under a template and leaves select options unprocessed, so wait
+       * for navigation to settle first.
+       */
+      openNamedModalWhenReady(name, route) {
+        const attempt = (n) => {
+          const routePending = route && this.route && this.route.path !== route;
+          const pageReady = this.page && Object.keys(this.page).length > 0;
+          if (this.loading || routePending || !pageReady) {
+            if (n < 80) setTimeout(() => attempt(n + 1), 100);
+            return;
+          }
+          this.openNamedModal(name);
+        };
+        setTimeout(() => attempt(0), 80);
       },
 
       async openPlatformUser(id) {
