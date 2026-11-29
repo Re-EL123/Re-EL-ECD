@@ -154,7 +154,7 @@
       const page = ctx.page || {};
       if (name === 'enquiry') {
         ctx.openModal({ title: 'Log an enquiry', endpoint: '/admissions/enquiries', submitLabel: 'Save enquiry', size: 'wide', fields: [
-          { name: 'branchId', label: 'Branch', type: 'select', options: R.branchOptions(ctx) },
+          { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, options: R.branchOptions(ctx) },
           { name: 'source', label: 'Source', type: 'select', options: ['phone', 'walk_in', 'website', 'referral', 'social'], value: 'phone' },
           { name: 'guardianName', label: 'Guardian name', required: true },
           { name: 'guardianEmail', label: 'Guardian email', type: 'email' },
@@ -167,7 +167,7 @@
         ] });
       } else if (name === 'application') {
         ctx.openModal({ title: 'New application', endpoint: '/admissions/applications', submitLabel: 'Create application', size: 'wide', fields: [
-          { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
+          { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
           { name: 'requestedClassroomId', label: 'Requested classroom', type: 'select', options: R.classroomOptions(page) },
           { name: 'childFirstName', label: 'Child first name', required: true },
           { name: 'childLastName', label: 'Child last name', required: true },
@@ -201,7 +201,7 @@
         ] });
       } else if (name === 'enrol' && id) {
         ctx.openModal({ title: 'Enrol learner', endpoint: '/admissions/applications/' + id + '/enrol', submitLabel: 'Enrol learner', fields: [
-          { name: 'classroomId', label: 'Classroom', type: 'select', required: true, options: R.classroomOptions(page) },
+          { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, required: true, options: R.classroomOptions(page) },
           { name: 'startDate', label: 'Start date', type: 'date', value: R.today(), required: true },
           { name: 'learnerReference', label: 'Learner reference', help: 'Leave blank to generate' },
           { name: 'feePlanId', label: 'Fee plan', type: 'select', options: (page.feePlans || []).map((f) => ({ value: f.id, label: f.name })) }

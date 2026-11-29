@@ -310,7 +310,7 @@
         const periods = page.periods || [];
         const domains = page.domains || [];
         ctx.openModal({ title: 'Record term assessment', endpoint: '/assessments/learner', method: 'POST', submitLabel: 'Save assessment', size: 'wide', fields: [
-          { name: 'learnerId', label: 'Child', type: 'select', required: true, options: learners.map((l) => ({ value: l.id, label: l.first_name + ' ' + l.last_name })) },
+          { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, options: learners.map((l) => ({ value: l.id, label: l.first_name + ' ' + l.last_name })) },
           { name: 'assessmentPeriodId', label: 'Period', type: 'select', required: true, options: periods.map((p) => ({ value: p.id, label: p.name })) },
           { name: 'domainId', label: 'Domain', type: 'select', required: true, options: domains.map((d) => ({ value: d.id, label: d.name })) },
           { name: 'summary', label: 'Summary', type: 'textarea', required: true, span: 2, placeholder: 'Describe what the child can do in this domain and what they are ready to try next.' }
@@ -336,7 +336,7 @@
       });
       ctx.openModal({ title: 'Record observation', endpoint: '/assessments/observations', submitLabel: 'Save observation', size: 'wide',
         fields: [
-        { name: 'learnerId', label: 'Child', type: 'select', required: true, value: learnerId || '', options: learnerOptions },
+        { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, value: learnerId || '', options: learnerOptions },
         { name: 'objectiveId', label: 'Learning objective', type: 'searchselect', required: true, placeholder: 'Search by code or description…', options: objectiveOptions },
         { name: 'template', label: 'Use a template', type: 'select', options: (observationTemplates || []).map((t) => ({ value: t.id, label: t.name || 'Template' })), span: 2, help: 'Applying a template fills the observation text — you can still edit it.',
           onChange: (event, data) => {

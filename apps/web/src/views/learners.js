@@ -93,7 +93,7 @@
           submitLabel: 'Move children',
           successMessage: 'Children moved.',
           fields: [
-            { name: 'classroomId', label: 'Destination classroom', type: 'select', required: true, options: R.classroomOptions((ctx.page || {}).classrooms) }
+            { name: 'classroomId', label: 'Destination classroom', type: 'multiselect', oneOrMany: true, required: true, options: R.classroomOptions((ctx.page || {}).classrooms) }
           ],
           transform: (data) => ({
             ids: (ctx.selectedIds || []).slice(),
@@ -117,8 +117,8 @@
           { name: 'gender', label: 'Gender', type: 'select', options: ['female', 'male', 'other', 'prefer not to say'] },
           { name: 'homeLanguage', label: 'Home language' },
           { name: 'profileImageUrl', label: 'Profile photo', type: 'media', scope: 'learner-photo', accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif', span: 2, help: 'Optional. Stored in R2; only the URL is saved.' },
-          { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
-          { name: 'classroomId', label: 'Classroom', type: 'select', options: R.classroomOptions(ctx.page) },
+          { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
+          { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, options: R.classroomOptions(ctx.page) },
           { name: 'learnerReference', label: 'Reference', help: 'Leave blank to generate automatically' },
           { name: 'enrolmentDate', label: 'Enrolment date', type: 'date', value: R.today() },
           { name: 'notes', label: 'Notes', type: 'textarea', span: 2 }
@@ -329,7 +329,7 @@
           { name: 'gender', label: 'Gender', type: 'select', options: ['female', 'male', 'other', 'prefer not to say'], value: l.gender },
           { name: 'homeLanguage', label: 'Home language', value: l.home_language },
           { name: 'profileImageUrl', label: 'Profile photo', type: 'media', scope: 'learner-photo', accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif', value: l.profile_image_url || '', span: 2 },
-          { name: 'classroomId', label: 'Classroom', type: 'select', options: R.classroomOptions(ctx.page), value: l.classroom_id },
+          { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, options: R.classroomOptions(ctx.page), value: l.classroom_id },
           { name: 'status', label: 'Status', type: 'select', options: STATUSES, value: l.status },
           { name: 'departureDate', label: 'Departure date', type: 'date', value: (l.departure_date || '').slice(0, 10) }
         ] });

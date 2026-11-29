@@ -209,7 +209,7 @@
       if (name !== 'shift') return;
       ctx.openModal({ title: 'Add shift', endpoint: '/shifts', submitLabel: 'Create shift', size: 'wide', fields: [
         { name: 'staffIds', label: 'Staff members', type: 'multiselect', span: 2, required: true, options: R.staffOptions(ctx.page.staff), placeholder: 'Search staff…', help: 'Create the same shift for one or several staff members at once.' },
-        { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
+        { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
         { name: 'shiftDate', label: 'Date', type: 'date', required: true, value: R.today() },
         { name: 'startsAt', label: 'Starts at', type: 'datetime-local', required: true },
         { name: 'endsAt', label: 'Ends at', type: 'datetime-local', required: true },

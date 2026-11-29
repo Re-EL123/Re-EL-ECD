@@ -572,7 +572,7 @@
         ] });
       } else if (name === 'consent') {
         ctx.openModal({ title: 'Record consent', endpoint: '/consent', submitLabel: 'Save consent', fields: [
-          { name: 'learnerId', label: 'Child', type: 'select', required: true, options: (page.learners || []).map((l) => ({ value: l.id, label: l.first_name + ' ' + l.last_name })) },
+          { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, options: (page.learners || []).map((l) => ({ value: l.id, label: l.first_name + ' ' + l.last_name })) },
           { name: 'consentType', label: 'Consent type', type: 'select', required: true, options: ['photographs', 'medical_treatment', 'data_processing', 'excursions', 'research'] },
           { name: 'purpose', label: 'Purpose', required: true, span: 2 },
           { name: 'status', label: 'Status', type: 'select', options: ['granted', 'pending', 'withdrawn'], value: 'granted' }

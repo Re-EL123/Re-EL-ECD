@@ -218,8 +218,8 @@
           title: 'New invoice', endpoint: '/invoices', submitLabel: 'Create invoice', size: 'wide',
           description: 'One line item is created per invoice here. Use a fee plan to bill every enrolled child at once.',
           fields: [
-            { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
-            { name: 'learnerId', label: 'Learner', type: 'select', options: (page.learners || []).map((l) => ({ value: l.id, label: l.first_name + ' ' + l.last_name + ' · ' + l.learner_reference })) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
+            { name: 'learnerId', label: 'Learner', type: 'multiselect', oneOrMany: true, options: (page.learners || []).map((l) => ({ value: l.id, label: l.first_name + ' ' + l.last_name + ' · ' + l.learner_reference })) },
             { name: 'lineDescription', label: 'Line description', required: true, placeholder: 'Monthly care fee' },
             { name: 'unitAmount', label: 'Amount per unit', type: 'number', step: '0.01', required: true },
             { name: 'quantity', label: 'Quantity', type: 'number', step: '0.01', value: 1 },
@@ -270,7 +270,7 @@
           size: 'wide',
           fields: [
             { name: 'feePlanId', label: 'Fee plan', type: 'select', required: true, value: id || '', options: (page.feePlans || []).map((p) => ({ value: p.id, label: p.name })) },
-            { name: 'branchId', label: 'Branch', type: 'select', options: R.branchOptions(ctx) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, options: R.branchOptions(ctx) },
             { name: 'learnerIds', label: 'Children', type: 'multiselect', span: 2, options: R.learnerOptions(page.learners), placeholder: 'Search children…', help: 'Optional. Select children to bill only those children.' },
             { name: 'dueAt', label: 'Due date', type: 'date' },
             { name: 'description', label: 'Invoice note', span: 2 }
@@ -415,7 +415,7 @@
         ctx.openModal({
           title: 'New expense', endpoint: '/expenses', submitLabel: 'Save expense', size: 'wide',
           fields: [
-            { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
             { name: 'categoryId', label: 'Category', type: 'select', options: (page.categories || []).map((c) => ({ value: c.id, label: c.name })) },
             { name: 'supplierId', label: 'Supplier', type: 'select', options: (page.suppliers || []).map((s) => ({ value: s.id, label: s.name })) },
             { name: 'description', label: 'Description', required: true, span: 2 },
@@ -518,7 +518,7 @@
         ctx.openModal({
           title: 'Add stock item', endpoint: '/inventory', submitLabel: 'Add item', size: 'wide',
           fields: [
-            { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
             { name: 'name', label: 'Item name', required: true },
             { name: 'category', label: 'Category', placeholder: 'consumables' },
             { name: 'unit', label: 'Unit', value: 'units' },

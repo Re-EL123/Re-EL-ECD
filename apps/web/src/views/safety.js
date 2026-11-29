@@ -135,7 +135,7 @@
           title: 'Report incident', endpoint: '/incidents', submitLabel: 'Record incident', size: 'wide',
           description: 'Record facts, not opinions. This record may be reviewed by management and, where required, shared with a guardian.',
           fields: [
-            { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
             { name: 'incidentType', label: 'Type', type: 'select', required: true, options: INCIDENT_TYPES.map((t) => ({ value: t, label: R.titleCase(t) })) },
             { name: 'severity', label: 'Severity', type: 'select', required: true, options: SEVERITIES.map((s) => ({ value: s, label: R.titleCase(s) })) },
             { name: 'occurredAt', label: 'When', type: 'datetime-local', value: new Date().toISOString().slice(0, 16) },

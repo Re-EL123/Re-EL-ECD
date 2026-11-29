@@ -192,7 +192,7 @@
             { name: 'eventKind', label: 'Calendar event type', type: 'select', options: (Reel.calendarPlanOptions || []).length ? Reel.calendarPlanOptions : [{ value: 'announcement', label: 'General announcement' }], value: 'announcement', help: 'Choose a type when this notice should appear on the calendar.' },
             { name: 'eventDate', label: 'Event date (optional)', type: 'date', help: 'Set a date to place this on the learning calendar.' },
             { name: 'eventEndDate', label: 'End date (optional)', type: 'date', help: 'For a multi-day event, closure or registration window.' },
-            { name: 'learnerId', label: 'Child (for a birthday)', type: 'select', options: (page.learners || []).map((l) => ({ value: l.id, label: (l.first_name || '') + ' ' + (l.last_name || '') })), placeholder: 'No child selected' },
+            { name: 'learnerId', label: 'Child (for a birthday)', type: 'multiselect', oneOrMany: true, options: (page.learners || []).map((l) => ({ value: l.id, label: (l.first_name || '') + ' ' + (l.last_name || '') })), placeholder: 'No child selected' },
             { name: 'eventColour', label: 'Calendar colour', type: 'select', options: Reel.calendarColourOptions || [], value: '' },
             { name: 'eventVisibility', label: 'Visible to', type: 'select', options: Reel.calendarVisibilityOptions || [], value: 'parents' },
             { name: 'addToCalendar', label: 'Also add to the calendar', type: 'checkbox', value: true, help: 'Only applies when an event date is set. You can add it later from the announcement list.' },

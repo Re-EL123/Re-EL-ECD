@@ -878,7 +878,7 @@ window.Reel.renderGateQr = function (targetId) {
         ctx.openModal({
           title: 'Add classroom', endpoint: '/classrooms', submitLabel: 'Create classroom', size: 'wide',
           fields: [
-            { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
             { name: 'name', label: 'Classroom name', required: true },
             { name: 'ageGroup', label: 'Age group', required: true, placeholder: 'Toddlers' },
             { name: 'minAgeMonths', label: 'Minimum age (months)', type: 'number', value: 18 },
@@ -1001,7 +1001,7 @@ window.Reel.renderGateQr = function (targetId) {
             { name: 'displayName', label: 'Full name', required: true },
             { name: 'email', label: 'Email address', type: 'email', required: true },
             { name: 'roleKey', label: 'Role', type: 'select', required: true, options: roles.map((r) => ({ value: r.role_key, label: r.name })) },
-            { name: 'branchId', label: 'Branch (optional)', type: 'select', options: R.branchOptions(ctx) }
+            { name: 'branchId', label: 'Branch (optional)', type: 'multiselect', oneOrMany: true, options: R.branchOptions(ctx) }
           ]
         });
       } else if (name === 'assignRole' && id) {
@@ -1023,7 +1023,7 @@ window.Reel.renderGateQr = function (targetId) {
             { name: 'expiresAt', label: 'Expires at', type: 'datetime-local', required: true },
             { name: 'permissionKeys', label: 'Permissions', required: true, span: 2, placeholder: 'finance.read.daycare, finance.reports.daycare', help: 'Comma-separated permission keys you already hold.' },
             { name: 'reason', label: 'Reason', type: 'textarea', required: true, span: 2 },
-            { name: 'branchId', label: 'Limit to branch', type: 'select', options: R.branchOptions(ctx) }
+            { name: 'branchId', label: 'Limit to branch', type: 'multiselect', oneOrMany: true, options: R.branchOptions(ctx) }
           ],
           transform: (data) => ({
             granteeUserId: data.granteeUserId,

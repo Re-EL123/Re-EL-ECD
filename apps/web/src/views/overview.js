@@ -170,7 +170,7 @@ const focusChildren = morning.focusChildren || [];
             submitLabel: 'Share with the family',
             successMessage: 'Moment shared — the family will see it shortly.',
             fields: [
-              { name: 'learnerId', label: 'Child', type: 'select', required: true, options },
+              { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, options },
               { name: 'domainId', label: 'What was it about? (optional)', type: 'select', options: (domains || []).map((d) => ({ value: d.id, label: d.name })), placeholder: 'Pick the domain it showed' },
               { name: 'photoUrls', label: 'Photo', type: 'media', multiple: true, accept: 'image/*', capture: 'environment', scope: 'observation', ownerType: 'learner', ownerId: options.length === 1 ? options[0].value : undefined },
               { name: 'note', label: 'One sentence', type: 'textarea', span: 2, placeholder: 'Mia comforted a new friend at snack and was our kindness star.', help: 'Leave blank and we will write “Captured a lovely moment in the classroom.”' }
@@ -188,7 +188,7 @@ const focusChildren = morning.focusChildren || [];
             { name: 'firstName', label: 'First name', required: true },
             { name: 'lastName', label: 'Last name', required: true },
             { name: 'dateOfBirth', label: 'Date of birth', type: 'date', required: true },
-            { name: 'branchId', label: 'Branch', type: 'select', required: true, options: ctx.branches.map((b) => ({ value: b.id, label: b.name })) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: ctx.branches.map((b) => ({ value: b.id, label: b.name })) },
             { name: 'gender', label: 'Gender', type: 'select', options: ['female', 'male', 'other', 'prefer not to say'] },
             { name: 'homeLanguage', label: 'Home language' },
             { name: 'enrolmentDate', label: 'Enrolment date', type: 'date', value: R.today() },

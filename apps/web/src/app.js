@@ -3086,6 +3086,11 @@
         this._modalClosing = false;
         const data = {};
         (config.fields || []).forEach((field) => {
+          if (field.oneOrMany && !field.help) {
+            const noun = field.name.indexOf('branch') === 0 ? 'branches'
+              : field.name.indexOf('classroom') === 0 ? 'classrooms' : 'children';
+            field.help = 'Select one or more ' + noun + '. A single selection works as before.';
+          }
           if (field.type === 'checkbox') {
             data[field.name] = field.value === undefined ? false : field.value;
           } else if (field.type === 'multiselect' || field.type === 'checkboxes' || field.type === 'repeater' || field.multiple) {
@@ -3800,7 +3805,7 @@
               { value: 'anonymous', label: 'Anonymous — votes only, never names' },
               { value: 'class_roster', label: 'Named — this classroom’s roster' }
             ], help: 'Named sessions store which child chose what — assessment evidence, handled as such.' },
-            { name: 'classroomId', label: 'Classroom', type: 'select', options: window.Reel.classroomOptions({ classrooms }), help: 'Required for named answers — the roster comes from this class.', showIf: (d) => d.participantMode === 'class_roster' },
+            { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, options: window.Reel.classroomOptions({ classrooms }), help: 'Required for named answers — the roster comes from this class.', showIf: (d) => d.participantMode === 'class_roster' },
             { name: 'title', label: 'Session name (optional)', placeholder: 'e.g. Butterflies — shapes check' }
           ],
           transform: (data) => ({
@@ -4624,6 +4629,19 @@
               if (!Number.isNaN(parsed.getTime())) plain[field.name] = parsed.toISOString();
             }
           }
+          // One-or-many pickers: one selection keeps the original single-UUID
+          // contract; several selections create one record per extra value via
+          // fan-out, so no endpoint has to change its body shape.
+          const fanouts = [];
+          for (const field of (this.modal.fields || [])) {
+            if (!field.oneOrMany) continue;
+            const raw = plain[field.name];
+            const list = Array.isArray(raw) ? raw.filter(Boolean) : (raw ? [raw] : []);
+            plain[field.name] = list.length ? list[0] : null;
+            if (list.length > 1 && String(this.modal.method || 'POST').toUpperCase() === 'POST' && field.fanout !== false) {
+              fanouts.push({ name: field.name, values: list.slice(1) });
+            }
+          }
           let body = this.modal.transform ? this.modal.transform(plain) : plain;
           if (body && typeof body === 'object') {
             try { body = JSON.parse(JSON.stringify(body)); } catch { /* send as-is */ }
@@ -4631,6 +4649,16 @@
           let result = null;
           if (this.modal.onSubmit) result = await this.modal.onSubmit(body, this.modal.data);
           else result = await Reel.api(this.modal.method, this.modal.endpoint, body);
+          if (!this.modal.onSubmit && fanouts.length && body && typeof body === 'object') {
+            for (const item of fanouts) {
+              if (!Object.prototype.hasOwnProperty.call(body, item.name)) continue;
+              for (const value of item.values) {
+                const extraBody = JSON.parse(JSON.stringify(body));
+                extraBody[item.name] = value;
+                await Reel.api(this.modal.method, this.modal.endpoint, extraBody);
+              }
+            }
+          }
           const message = this.modal.successMessage || 'Saved successfully.';
           const onSuccess = this.modal.onSuccess;
           this.modal = null;
@@ -4933,7 +4961,7 @@
               submitLabel: 'Share with the family',
               successMessage: 'Moment shared — the family will see it shortly.',
               fields: [
-                { name: 'learnerId', label: 'Child', type: 'select', required: true, options: options.length ? options : [{ value: presetChild || '', label: 'Child' }], value: presetChild || undefined },
+                { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, options: options.length ? options : [{ value: presetChild || '', label: 'Child' }], value: presetChild || undefined },
                 { name: 'domainId', label: 'What was it about? (optional)', type: 'select', options: (domains || []).map((d) => ({ value: d.id, label: d.name })), placeholder: 'Pick the domain it showed' },
                 { name: 'photoUrls', label: 'Photo', type: 'media', multiple: true, accept: 'image/*', capture: 'environment', scope: 'observation', ownerType: 'learner' },
                 { name: 'note', label: 'One sentence', type: 'textarea', span: 2, placeholder: 'A lovely moment from today…', help: 'Leave blank and we will write “Captured a lovely moment in the classroom.”' }

@@ -658,7 +658,7 @@
         title: form.name, endpoint: '/forms/' + id + '/submit', submitLabel: 'Submit form', size: 'wide',
         descriptionHtml: R.richParagraphs(form.description || 'Complete every required question.'),
         fields: [
-          ...(children.length ? [{ name: 'learnerId', label: 'Child this relates to', type: 'select', options: children.map((c) => ({ value: c.id, label: childLabel(c) })) }] : []),
+          ...(children.length ? [{ name: 'learnerId', label: 'Child this relates to', type: 'multiselect', oneOrMany: true, options: children.map((c) => ({ value: c.id, label: childLabel(c) })) }] : []),
           ...fields
         ],
         transform: (data) => {

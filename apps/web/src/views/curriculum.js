@@ -285,8 +285,8 @@
               } },
             { name: 'title', label: 'Title', required: true, span: 2 },
             { name: 'theme', label: 'Theme' },
-            { name: 'classroomId', label: 'Classroom', type: 'select', required: true, options: R.classroomOptions(page) },
-            { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx) },
+            { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, required: true, options: R.classroomOptions(page) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx) },
             { name: 'academicPeriodId', label: 'Academic period', type: 'select', options: (page.periods || []).map((p) => ({ value: p.id, label: p.name })) },
             { name: 'objectiveIds', label: 'Objectives', type: 'multiselect', span: 2, placeholder: 'Search by code or description…', options: objectives.map((o) => ({ value: o.id, label: o.code + ' · ' + R.truncate(o.description, 48), subtitle: o.description })) },
             { name: 'preparationNotes', label: 'Preparation notes', type: 'textarea', span: 2 },
@@ -334,8 +334,8 @@
           fields: [
             { name: 'title', label: 'Title', required: true, span: 2, value: 'Copy of ' + (plan.title || '') },
             { name: 'theme', label: 'Theme', value: plan.theme },
-            { name: 'classroomId', label: 'Classroom', type: 'select', required: true, value: plan.classroom_id, options: R.classroomOptions(page) },
-            { name: 'branchId', label: 'Branch', type: 'select', required: true, value: plan.branch_id, options: R.branchOptions(ctx) },
+            { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, required: true, value: plan.classroom_id, options: R.classroomOptions(page) },
+            { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, value: plan.branch_id, options: R.branchOptions(ctx) },
             { name: 'academicPeriodId', label: 'Academic period', type: 'select', value: plan.academic_period_id, options: (page.periods || []).map((p) => ({ value: p.id, label: p.name })) },
             { name: 'objectiveIds', label: 'Objectives', type: 'multiselect', span: 2, value: plan.objective_ids || [], options: objectives.map((o) => ({ value: o.id, label: o.code + ' · ' + R.truncate(o.description, 48), subtitle: o.description })) },
             { name: 'preparationNotes', label: 'Preparation notes', type: 'textarea', span: 2, value: plan.preparation_notes }
@@ -350,7 +350,7 @@
         ] });
       } else if (name === 'period') {
         ctx.openModal({ title: 'New academic period', endpoint: '/curriculum/periods', submitLabel: 'Create period', fields: [
-          { name: 'branchId', label: 'Branch', type: 'select', options: R.branchOptions(ctx) },
+          { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, options: R.branchOptions(ctx) },
           { name: 'name', label: 'Name', required: true, placeholder: 'Term 1 2027' },
           { name: 'periodType', label: 'Type', type: 'select', options: ['term', 'semester', 'year', 'assessment'], value: 'term' },
           { name: 'startsOn', label: 'Starts on', type: 'date', required: true },
@@ -438,7 +438,7 @@
         const a = (page.rows || []).find((x) => x.id === id) || {};
         ctx.openModal({ title: 'Edit activity', endpoint: '/curriculum/activities/' + id, method: 'PATCH', submitLabel: 'Save activity', size: 'wide', fields: [
           { name: 'title', label: 'Title', required: true, span: 2, value: a.title },
-          { name: 'branchId', label: 'Branch', type: 'select', options: R.branchOptions(ctx), value: a.branch_id },
+          { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, options: R.branchOptions(ctx), value: a.branch_id },
           { name: 'ageGroup', label: 'Age group', value: a.age_group, placeholder: '3-5 years' },
           { name: 'activityType', label: 'Type', type: 'select', options: ['sensory', 'creative', 'physical', 'literacy', 'numeracy', 'music', 'outdoor', 'quiet'], value: a.activity_type },
           { name: 'durationMinutes', label: 'Duration (minutes)', type: 'number', value: a.duration_minutes || 30 },
@@ -484,7 +484,7 @@
               if (tpl && tpl.payload) Object.assign(data, tpl.payload);
             } },
           { name: 'title', label: 'Title', required: true, span: 2 },
-          { name: 'branchId', label: 'Branch', type: 'select', options: R.branchOptions(ctx) },
+          { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, options: R.branchOptions(ctx) },
           { name: 'ageGroup', label: 'Age group', placeholder: '3-5 years' },
           { name: 'activityType', label: 'Type', type: 'select', options: ['sensory', 'creative', 'physical', 'literacy', 'numeracy', 'music', 'outdoor', 'quiet'] },
           { name: 'durationMinutes', label: 'Duration (minutes)', type: 'number', value: 30 },
@@ -1217,8 +1217,8 @@
       const v = values || {};
       return [
         { name: 'title', label: 'Title', required: true, span: 2, value: v.title || '' },
-        { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx), value: v.branch_id || v.branchId || '' },
-        { name: 'classroomId', label: 'Classroom', type: 'select', options: R.classroomOptions(page), value: v.classroom_id || v.classroomId || '' },
+        { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx), value: v.branch_id || v.branchId || '' },
+        { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, options: R.classroomOptions(page), value: v.classroom_id || v.classroomId || '' },
         { name: 'lessonPlanId', label: 'Lesson plan', type: 'select', options: (page.plans || []).map((p) => ({ value: p.id, label: p.title + (p.module_title ? ' · ' + p.module_title : '') })), value: v.lesson_plan_id || v.lessonPlanId || '' },
         { name: 'activityId', label: 'Activity', type: 'select', options: (page.activities || []).map((a) => ({ value: a.id, label: a.title + (a.duration_minutes ? ' (' + a.duration_minutes + ' min)' : '') })), value: v.activity_id || v.activityId || '' },
         { name: 'assignedStaffId', label: 'Lead staff', type: 'select', options: (page.staff || []).map((s) => ({ value: s.id, label: s.display_name || s.name || 'Staff' })), value: v.assigned_staff_id || v.assignedStaffId || '' },
@@ -1239,13 +1239,13 @@
           options: Reel.calendarPlanOptions || [], value: v.event_kind || 'announcement',
           help: 'Pick the type so families see the right colour and icon.' },
         { name: 'title', label: 'Title', required: true, span: 2, value: v.title || '' },
-        { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx), value: v.branch_id || '' },
-        { name: 'classroomId', label: 'Classroom', type: 'select', options: R.classroomOptions(page), value: v.classroom_id || '' },
+        { name: 'branchId', label: 'Branch', type: 'multiselect', oneOrMany: true, required: true, options: R.branchOptions(ctx), value: v.branch_id || '' },
+        { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, options: R.classroomOptions(page), value: v.classroom_id || '' },
         { name: 'allDay', label: 'All day', type: 'checkbox', value: v.all_day === undefined ? true : Boolean(v.all_day), help: 'Turn off to set a start time.' },
         { name: 'eventDate', label: 'Date', type: 'date', required: true, value: day },
         { name: 'startsTime', label: 'Start time', type: 'time', value: time || '09:00', help: 'Used only when “All day” is off.' },
         { name: 'endsOn', label: 'End date (optional)', type: 'date', value: v.ends_on ? String(v.ends_on).slice(0, 10) : '', help: 'For bookings, closures and multi-day breaks.' },
-        { name: 'learnerId', label: 'Child (for a birthday or milestone)', type: 'select', options: (page.learners || []).map((l) => ({ value: l.id, label: (l.first_name || '') + ' ' + (l.last_name || '') })), value: v.learner_id || '' },
+        { name: 'learnerId', label: 'Child (for a birthday or milestone)', type: 'multiselect', oneOrMany: true, options: (page.learners || []).map((l) => ({ value: l.id, label: (l.first_name || '') + ' ' + (l.last_name || '') })), value: v.learner_id || '' },
         { name: 'visibility', label: 'Visible to', type: 'select', options: Reel.calendarVisibilityOptions || [], value: v.visibility || 'parents' },
         { name: 'colour', label: 'Colour', type: 'select', options: Reel.calendarColourOptions || [], value: v.colour || '' },
         { name: 'photoUrls', label: 'Photos', type: 'media', multiple: true, span: 2, scope: 'scheduled-activity',
