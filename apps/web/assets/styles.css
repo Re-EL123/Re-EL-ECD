@@ -4449,3 +4449,38 @@ body.book-reading { overflow: hidden; }
   filter: saturate(1.15); font-weight: 700;
 }
 .cal-legend-all { --marker-bg: var(--surface-2); --marker-fg: var(--text-strong); --marker-line: var(--reel-green-500); }
+
+/* ---- Today day scene: South African wildlife ---------------------------- */
+.scene-animals { color: rgba(245, 226, 184, 0.84); pointer-events: none; }
+.animal { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 2px 3px rgba(6,18,12,.45)); }
+.an-body, .an-mane, .an-head, .an-tuft { fill: currentColor; }
+.an-ear { fill: currentColor; opacity: 0.82; }
+.an-face { fill: rgba(38, 52, 40, 0.38); }
+.an-patch { fill: rgba(38, 52, 40, 0.32); }
+.an-leg, .an-line, .an-horn, .an-tusk { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.an-stripe { fill: none; stroke: rgba(38, 52, 40, 0.58); stroke-width: 2; stroke-linecap: round; }
+.an-horn { stroke-width: 1.7; }
+.an-tusk { stroke: rgba(255,255,255,0.72); stroke-width: 1.5; }
+
+@keyframes wildDrift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(9px); } }
+@keyframes wildGraze { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+@keyframes wildHop { 0%,100% { transform: translateY(0); } 25% { transform: translateY(-5px); } 55% { transform: translateY(0); } 78% { transform: translateY(-2px); } }
+@keyframes wildBreathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
+@keyframes wildTail { 0%,100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+
+.an-elephant { animation: wildDrift 13s ease-in-out infinite; }
+.an-giraffe { animation: wildGraze 8s ease-in-out infinite -2s; }
+.an-zebra { animation: wildDrift 10s ease-in-out infinite -4s; }
+.an-springbok { animation: wildHop 4.6s ease-in-out infinite; }
+.an-lion { animation: wildBreathe 5.5s ease-in-out infinite -1s; }
+.g-tail, .s-tail, .l-tail, .e-tail { transform-box: fill-box; transform-origin: 0% 50%; animation: wildTail 3.4s ease-in-out infinite; }
+.s-tail { animation-delay: -1.2s; }
+.l-tail { animation-delay: -2s; }
+.e-tail { animation-delay: -0.6s; }
+
+.day-card[data-phase="dawn"] .scene-animals,
+.day-card[data-phase="dusk"] .scene-animals { color: rgba(255, 224, 188, 0.72); }
+.day-card[data-phase="night"] .scene-animals { color: rgba(196, 214, 208, 0.42); }
+@media (prefers-reduced-motion: reduce) {
+  .animal, .g-tail, .s-tail, .l-tail, .e-tail { animation: none !important; }
+}
