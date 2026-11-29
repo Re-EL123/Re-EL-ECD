@@ -4389,3 +4389,41 @@ body.book-reading { overflow: hidden; }
 @media print {
   .cal-legend, .cal-kind-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---- Big, interactive desktop calendar ---------------------------------- */
+.cal-week-wrap, .cal-dayview { position: relative; }
+.cal-week-wrap { --cal-header: 58px; }
+.cal-dayview { --cal-header: 0px; }
+.cal-now-line {
+  position: absolute; left: 0; right: 0; z-index: 6; pointer-events: none;
+  top: calc(var(--cal-header) + (100% - var(--cal-header)) * var(--cal-now, 0));
+  height: 2px; background: #d9534f;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.45), 0 2px 8px rgba(217,83,79,.35);
+}
+.cal-now-line span {
+  position: absolute; left: 0; top: -9px; padding: 1px 7px; border-radius: 999px;
+  background: #d9534f; color: #fff; font-size: .62rem; font-weight: 700; letter-spacing: .06em;
+}
+.calendar-grid-cell[tabindex], .cal-week-cell[tabindex], .cal-day-slot[tabindex] { outline: none; }
+.calendar-grid-cell:focus-visible, .cal-week-cell:focus-visible, .cal-day-slot:focus-visible {
+  outline: 2px solid var(--reel-green-500); outline-offset: -2px;
+}
+.cal-drop-target.is-over { background: rgba(58,125,68,.12) !important; box-shadow: inset 0 0 0 2px rgba(58,125,68,.35); }
+.cal-event:hover { transform: translateX(2px); box-shadow: 0 4px 12px rgba(31,50,35,.12); }
+
+@media (min-width: 1200px) {
+  body.calendar-view .content { max-width: none; padding-inline: clamp(24px, 2.6vw, 52px); }
+  body.calendar-view .page-head { margin-bottom: 18px; }
+  body.calendar-view .cal-toolbar { padding: 18px 22px; gap: 12px; }
+  body.calendar-view .cal-toolbar-filters .select-sm { min-width: 190px; max-width: 260px; }
+  body.calendar-view .calendar-grid-cell { min-height: 152px; padding: 14px; }
+  body.calendar-view .cal-event { font-size: .84rem; padding: 6px 11px; }
+  body.calendar-view .cal-week-grid { min-width: 1180px; grid-template-columns: 86px repeat(7, minmax(150px, 1fr)); }
+  body.calendar-view .cal-week-cell { min-height: 88px; padding: 10px; }
+  body.calendar-view .cal-day-slot { min-height: 90px; padding: 12px; }
+  body.calendar-view .cal-day-block { padding: 14px; }
+  body.calendar-view .cal-agenda-row { min-height: 82px; padding: 14px 16px; }
+  body.calendar-view .cal-mini { min-width: 300px; max-width: 360px; }
+  body.calendar-view .cal-legend { gap: 8px; }
+  body.calendar-view .cal-legend-item { font-size: .72rem; padding: 5px 11px; }
+}

@@ -612,6 +612,10 @@
     const meta = (Reel && Reel.calendarKindMetaFor && Reel.calendarKindMetaFor(e && e.event_kind));
     return (meta && meta.icon) || 'calendar-days';
   }
+  function calMarkerLabel(e) {
+    const meta = (Reel && Reel.calendarKindMetaFor && Reel.calendarKindMetaFor(e && e.event_kind));
+    return (meta && meta.label) || 'Activity';
+  }
   function calEventWhen(e) {
     if (!e) return '';
     if (!e.all_day && !e.ends_on) return R.time(e.starts_at) + (e.ends_at ? ' to ' + R.time(e.ends_at) : '');
@@ -631,6 +635,16 @@
     const bits = keys.filter(([key]) => meta[key]).map(([key, label]) => '<span class="cal-cue">' + R.esc(label) + ': ' + R.esc(meta[key]) + '</span>');
     return bits.length ? '<div class="cal-circle-cues">' + bits.join('') + '</div>' : '';
   }
+  /** Current time as a 0..1 fraction of the 07:00 to 18:00 calendar day. */
+  function calNowFraction() {
+    const d = new Date();
+    const mins = d.getHours() * 60 + d.getMinutes();
+    return Math.max(0, Math.min(1, (mins - 7 * 60) / (11 * 60)));
+  }
+  function calNowLineHtml() {
+    return '<div class="cal-now-line" aria-hidden="true"><span>Now</span></div>';
+  }
+
   function calMarkerLegend() {
     const kinds = ['activity', 'announcement', 'birthday', 'milestone', 'celebration', 'tuition', 'enrolment', 'term', 'closure', 'holiday', 'circle_time'];
     return '<div class="cal-legend" aria-label="Calendar colour key">' + kinds.map((kind) => {
@@ -971,8 +985,10 @@
           const inMonth = day >= monthStart && day <= monthEnd;
           const list = (byDay[day] || []).slice().sort((a,b) => String(a.starts_at).localeCompare(String(b.starts_at)));
           const isToday = day === today;
-          h += '<div class="calendar-grid-cell cal-drop-target' + (inMonth ? '' : ' is-outside') + (isToday ? ' is-today' : '') + '" data-day="' + R.attr(day) + '" ' +
+          h += '<div class="calendar-grid-cell cal-drop-target' + (inMonth ? '' : ' is-outside') + (isToday ? ' is-today' : '') + '" data-day="' + R.attr(day) + '" tabindex="0" role="button" ' +
             '@click="if (!$event.target.closest(\'.cal-event\')) openNamedModal(\'calNewAt\',\'' + R.attr(day) + '\')" ' +
+            '@dblclick="if (!$event.target.closest(\'.cal-event\')) openNamedModal(\'calNewAt\',\'' + R.attr(day) + '\')" ' +
+            '@keydown.enter.prevent="openNamedModal(\'calNewAt\',\'' + R.attr(day) + '\')" ' +
             'ondragover="window.Reel&&window.Reel._calDragOver&&window.Reel._calDragOver(event)" ' +
             'ondrop="window.Reel&&window.Reel._calDrop&&window.Reel._calDrop(event,\'' + R.attr(day) + '\')">';
           h += '<div class="calendar-grid-day-row"><button type="button" class="calendar-grid-day-btn" @click.stop="openNamedModal(\'calFocusDay\',\'' + R.attr(day) + '\')" title="Focus this day">' + R.number(new Date(day+'T00:00:00').getDate()) + '</button>' +
@@ -1016,15 +1032,17 @@
             return m >= slotStart && m < slotEnd;
           }).sort((a,b) => String(a.starts_at).localeCompare(String(b.starts_at)));
           const calSlot = day + 'T' + calPad(hour) + ':00';
-          h += '<div class="cal-week-cell cal-drop-target" data-day="' + R.attr(day) + '" data-hour="' + hour + '" ' +
+          h += '<div class="cal-week-cell cal-drop-target" data-day="' + R.attr(day) + '" data-hour="' + hour + '" tabindex="0" role="button" ' +
             '@click="if (!$event.target.closest(\'.cal-event\')) openNamedModal(\'calNewAt\',\'' + R.attr(calSlot) + '\')" ' +
+            '@dblclick="if (!$event.target.closest(\'.cal-event\')) openNamedModal(\'calNewAt\',\'' + R.attr(calSlot) + '\')" ' +
+            '@keydown.enter.prevent="openNamedModal(\'calNewAt\',\'' + R.attr(calSlot) + '\')" ' +
             'ondragover="window.Reel&&window.Reel._calDragOver&&window.Reel._calDragOver(event)" ' +
             'ondrop="window.Reel&&window.Reel._calDrop&&window.Reel._calDrop(event,\'' + R.attr(day) + '\',' + hour + ')">';
           slotEvents.forEach((e) => { h += this.renderEventChip(ctx, e, { conflicts, compact: true }); });
           h += '</div>';
         });
       });
-      h += '</div></div>';
+      h += '</div>' + calNowLineHtml() + '</div>';
       // now indicator for current week
       if (days.indexOf(today) !== -1) {
         h += '<div class="muted small" style="margin-top:8px"><span class="badge badge-sun">Now</span> Current day highlighted in the week grid.</div>';
@@ -1044,8 +1062,10 @@
       hours.forEach((hour) => {
         const slotStart = day + 'T' + calPad(hour) + ':00';
         const slotEvents = list.filter((e) => { const m = calEventMinutes(e.starts_at); return m >= hour*60 && m < hour*60+60; });
-        h += '<div class="cal-day-row"><div class="cal-day-hour">' + calPad(hour) + ':00</div><div class="cal-day-slot cal-drop-target" data-day="' + R.attr(day) + '" data-hour="' + hour + '" ' +
+        h += '<div class="cal-day-row"><div class="cal-day-hour">' + calPad(hour) + ':00</div><div class="cal-day-slot cal-drop-target" data-day="' + R.attr(day) + '" data-hour="' + hour + '" tabindex="0" role="button" ' +
           '@click="if (!$event.target.closest(\'.cal-event\')) openNamedModal(\'calNewAt\',\'' + R.attr(slotStart) + '\')" ' +
+          '@dblclick="if (!$event.target.closest(\'.cal-event\')) openNamedModal(\'calNewAt\',\'' + R.attr(slotStart) + '\')" ' +
+          '@keydown.enter.prevent="openNamedModal(\'calNewAt\',\'' + R.attr(slotStart) + '\')" ' +
           'ondragover="window.Reel&&window.Reel._calDragOver&&window.Reel._calDragOver(event)" ' +
           'ondrop="window.Reel&&window.Reel._calDrop&&window.Reel._calDrop(event,\'' + R.attr(day) + '\',' + hour + ')">';
         if (!slotEvents.length) h += '<div class="cal-slot-empty muted small">Click to schedule</div>';
@@ -1056,7 +1076,7 @@
         });
         h += '</div></div>';
       });
-      h += '</div></div>';
+      h += '</div>' + (day === today ? calNowLineHtml() : '') + '</div>';
       return h;
     },
 
@@ -1135,6 +1155,18 @@
       h += '</div></div>';
       h += '</aside></div>';
       return h;
+    },
+
+    /** Keep the live "now" line positioned without a full page rerender. */
+    afterRender() {
+      const apply = () => {
+        const pct = calNowFraction();
+        document.querySelectorAll('.cal-week-wrap, .cal-dayview').forEach((root) => {
+          root.style.setProperty('--cal-now', String(pct));
+        });
+      };
+      apply();
+      if (!window.Reel._calNowTimer) window.Reel._calNowTimer = setInterval(apply, 60000);
     },
 
     // ----- helpers used by openModal handlers -----

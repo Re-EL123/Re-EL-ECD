@@ -779,6 +779,7 @@
 
       async navigateInner(force, seq) {
         const { path, query } = this.parseHash();
+        if (typeof document !== 'undefined') document.body.classList.toggle('calendar-view', path === '/app/calendar');
         // Overview has been merged into Today.
         if (path === '/app/overview') { location.hash = '#/app/today'; return; }
         this.selectedIds = [];
@@ -974,6 +975,9 @@
       afterRender(opts) {
         const silent = Boolean(opts && opts.silent);
         this.renderIconsNow();
+        if (this.route && this.route.view === 'calendar' && window.Reel && Reel.views && Reel.views.calendar && Reel.views.calendar.afterRender) {
+          try { Reel.views.calendar.afterRender(this); } catch (_) {}
+        }
         this.mountCharts();
         if (this.route && this.route.view === 'whiteboardDetail' && window.Reel && window.Reel.views && window.Reel.views._initWhiteboard) {
           try { window.Reel.views._initWhiteboard(this, this.page); } catch (e) { console.warn('whiteboard init failed', e); }
