@@ -645,11 +645,13 @@
     return '<div class="cal-now-line" aria-hidden="true"><span>Now</span></div>';
   }
 
-  function calMarkerLegend() {
+  function calMarkerLegend(active) {
     const kinds = ['activity', 'announcement', 'birthday', 'milestone', 'celebration', 'tuition', 'enrolment', 'term', 'closure', 'holiday', 'circle_time'];
-    return '<div class="cal-legend" aria-label="Calendar colour key">' + kinds.map((kind) => {
+    const all = '<button type="button" class="cal-legend-item cal-legend-all' + (active ? '' : ' is-active') + '" @click="openNamedModal(\'calLegendFilter\',\'all\')" aria-pressed="' + (active ? 'false' : 'true') + '">' + R.icon('calendar-days') + 'All types</button>';
+    return '<div class="cal-legend" aria-label="Calendar colour key and filter">' + all + kinds.map((kind) => {
       const m = Reel.calendarKindMetaFor(kind);
-      return '<span class="cal-legend-item cal-kind-' + m.colour + '">' + R.icon(m.icon) + R.esc(m.label) + '</span>';
+      const on = active === kind;
+      return '<button type="button" class="cal-legend-item cal-kind-' + m.colour + (on ? ' is-active' : '') + '" @click="openNamedModal(\'calLegendFilter\',\'' + kind + '\')" aria-pressed="' + (on ? 'true' : 'false') + '">' + R.icon(m.icon) + R.esc(m.label) + '</button>';
     }).join('') + '</div>';
   }
 
@@ -809,7 +811,9 @@
       h += '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'calStep\',\'prev\')" title="Previous">' + R.icon('chevron-left') + '</button>';
       h += '<button class="btn btn-sm ' + (preset === 'today' && from === R.today() && to === R.today() ? 'btn-primary' : 'btn-secondary') + '" @click="openNamedModal(\'calPreset\',\'today\')">Jump to today</button>';
       h += '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'calStep\',\'next\')" title="Next">' + R.icon('chevron-right') + '</button>';
-      h += '<div class="cal-range-label"><strong>' + R.esc(calRangeLabel(from, to)) + '</strong><span class="muted small">' + R.number(rows.length) + ' event' + (rows.length === 1 ? '' : 's') + (rows.length !== allRows.length ? ' · filtered from ' + R.number(allRows.length) : '') + '</span></div>';
+      h += '<button type="button" class="cal-range-label" @click="openNamedModal(\'calDateRange\')" title="Choose a custom date range" aria-label="Choose a custom date range">' +
+        '<strong>' + R.icon('calendar-range') + ' ' + R.esc(calRangeLabel(from, to)) + '</strong>' +
+        '<span class="muted small">' + R.number(rows.length) + ' event' + (rows.length === 1 ? '' : 's') + (rows.length !== allRows.length ? ' · filtered from ' + R.number(allRows.length) : '') + '</span></button>';
       h += '</div>';
       h += '<div class="cal-presets">';
       presets.forEach(([k, label]) => { h += '<button class="chip cal-chip ' + (preset === k ? 'active' : '') + '" @click="openNamedModal(\'calPreset\',\'' + k + '\')">' + R.esc(label) + '</button>'; });
@@ -847,7 +851,7 @@
         h += '</div>';
       }
 
-      h += calMarkerLegend();
+      h += calMarkerLegend(ctx.filters.eventKind);
       h += this.renderMiniCalendar(ctx, page, from, to);
       h += '</div>';
       return h;
@@ -1380,6 +1384,32 @@
         const from = parts[0] || page.from;
         const to = parts[1] || page.to;
         this.setRange(ctx, from, to, 'custom');
+        return;
+      }
+
+      if (name === 'calDateRange') {
+        ctx.openModal({
+          title: 'Choose date range', endpoint: '', submitLabel: 'Apply range', successMessage: 'Date range updated.',
+          fields: [
+            { name: 'from', label: 'From', type: 'date', required: true, value: page.from || R.today() },
+            { name: 'to', label: 'To', type: 'date', required: true, value: page.to || R.today() }
+          ],
+          onSubmit: async (body) => {
+            const nf = String(body.from || '').slice(0, 10);
+            let nt = String(body.to || nf).slice(0, 10);
+            if (!nf || !nt) throw new Error('Choose both dates.');
+            if (nt < nf) nt = nf;
+            this.setRange(ctx, nf, nt, 'custom');
+            return { applied: true };
+          },
+          onSuccess: () => {}
+        });
+        return;
+      }
+
+      if (name === 'calLegendFilter' && id) {
+        ctx.filters.eventKind = (id === 'all' || ctx.filters.eventKind === id) ? '' : id;
+        ctx.renderHtml(this.render(ctx, ctx.params, ctx.page)); ctx.afterRender();
         return;
       }
 
