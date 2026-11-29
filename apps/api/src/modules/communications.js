@@ -8,6 +8,68 @@ const { sendTemplate } = require('../services/email-service');
 const { parsePagination } = require('../utils/http');
 const bulk = require('../services/bulk-service');
 const { has } = require('./helpers');
+const { EVENT_KINDS, VISIBILITIES, COLOURS, KIND_META, markerRules, markerDefaults } = require('./calendar-markers');
+
+async function oneOn(client, sql, params) {
+  const result = await client.query(sql, params || []);
+  return result.rows[0] || null;
+}
+
+function dateOnly(value) {
+  if (!value) return null;
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+async function markerBranchId(ctx, announcement, body) {
+  const ids = Array.isArray(announcement.branch_ids) ? announcement.branch_ids : [];
+  if (ids.length) return ids[0];
+  if (announcement.branch_id) return announcement.branch_id;
+  if (body && body.branchId) return body.branchId;
+  const row = await ctx.db.one('SELECT id FROM branches WHERE organisation_id = $1 ORDER BY created_at LIMIT 1', [ctx.organisationId]);
+  if (!row) fail('VALIDATION', [{ field: 'eventDate', message: 'Add a branch before marking an announcement on the calendar.' }]);
+  return row.id;
+}
+
+async function syncAnnouncementEvent(ctx, client, announcement, overrides) {
+  const run = client ? (sql, params) => oneOn(client, sql, params) : (sql, params) => ctx.db.one(sql, params);
+  const body = Object.assign({}, announcement, overrides || {});
+  const date = dateOnly(overrides && overrides.eventDate !== undefined ? overrides.eventDate : announcement.event_date);
+  if (!date) return null;
+  const kind = EVENT_KINDS.includes(body.event_kind) ? body.event_kind : 'announcement';
+  const meta = KIND_META[kind] || KIND_META.announcement;
+  const defaults = markerDefaults({
+    eventKind: kind,
+    visibility: body.event_visibility || meta.visibility,
+    colour: body.event_colour || meta.colour,
+    allDay: true
+  });
+  const branchId = await markerBranchId(ctx, announcement, body);
+  const end = dateOnly((overrides && overrides.eventEndDate !== undefined ? overrides.eventEndDate : announcement.event_end_date)) || null;
+  if (end && end < date) fail('VALIDATION', [{ field: 'eventEndDate', message: 'The end date must be on or after the event date.' }]);
+  const photos = (Array.isArray(announcement.attachment_urls) ? announcement.attachment_urls : []).slice(0, 12);
+  const existing = await run('SELECT id FROM scheduled_activities WHERE source_announcement_id = $1', [announcement.id]);
+  if (existing) {
+    return run(
+      `UPDATE scheduled_activities SET title = $1, starts_at = $2, ends_on = $3, event_kind = $4,
+        visibility = $5, colour = $6, all_day = true, notes = $7, photo_urls = $8::jsonb,
+        learner_id = $10
+       WHERE id = $9 RETURNING *`,
+      [announcement.title, `${date}T00:00:00Z`, end, kind, defaults.visibility, defaults.colour,
+       announcement.body, JSON.stringify(photos), existing.id, announcement.learner_id || null]
+    );
+  }
+  return run(
+    `INSERT INTO scheduled_activities (organisation_id, branch_id, title, starts_at, ends_on, event_kind,
+       visibility, colour, all_day, notes, photo_urls, source_announcement_id, learner_id)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true,$9,$10,$11,$12) RETURNING *`,
+    [ctx.organisationId, branchId, announcement.title, `${date}T00:00:00Z`, end, kind,
+     defaults.visibility, defaults.colour, announcement.body, JSON.stringify(photos), announcement.id,
+     announcement.learner_id || null]
+  );
+}
 
 async function conversationAccess(ctx, conversationId) {
   const conversation = await ctx.db.one(
@@ -36,7 +98,8 @@ function register(router) {
     const params = [ctx.organisationId, audience, isManager ? status : 'published',
       ctx.query.branchId || null, visibilityUnrestricted, viewerBranches];
     const rows = await ctx.db.many(
-      `SELECT a.*, b.name AS branch_name, u.display_name AS created_by_name
+      `SELECT a.*, b.name AS branch_name, u.display_name AS created_by_name,
+              EXISTS (SELECT 1 FROM scheduled_activities sa WHERE sa.source_announcement_id = a.id) AS has_calendar_event
        FROM announcements a
        LEFT JOIN branches b ON b.id = a.branch_id
        LEFT JOIN users u ON u.id = a.created_by
@@ -64,8 +127,17 @@ function register(router) {
       branchIds: { type: 'array', of: 'uuid', max: 20, optional: true },
       audienceType: { type: 'string', enum: ['all', 'staff', 'parents', 'guardians', 'teachers'], optional: true },
       attachmentUrls: { type: 'array', of: 'string', max: 20, optional: true },
-      publish: { type: 'boolean', optional: true }
+      publish: { type: 'boolean', optional: true },
+      eventDate: { type: 'string', date: true, optional: true },
+      eventEndDate: { type: 'string', date: true, optional: true },
+      eventKind: { type: 'string', enum: EVENT_KINDS, optional: true },
+      eventColour: { type: 'string', enum: COLOURS, optional: true },
+      eventVisibility: { type: 'string', enum: VISIBILITIES, optional: true },
+      learnerId: { type: 'string', uuid: true, optional: true }
     });
+    if (body.eventDate && body.eventEndDate && body.eventEndDate < body.eventDate) {
+      fail('VALIDATION', [{ field: 'eventEndDate', message: 'The end date must be on or after the event date.' }]);
+    }
     const branchIds = body.branchIds && body.branchIds.length
       ? Array.from(new Set(body.branchIds))
       : (body.branchId ? [body.branchId] : []);
@@ -81,13 +153,16 @@ function register(router) {
     const publish = body.publish === true;
     const announcement = await ctx.db.one(
       `INSERT INTO announcements (organisation_id, branch_id, branch_ids, title, body, audience_type, status,
-        published_at, attachment_urls, created_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+        published_at, attachment_urls, created_by, event_date, event_end_date, event_kind, event_colour, event_visibility, learner_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
       [ctx.organisationId, branchIds.length === 1 ? branchIds[0] : null, branchIds,
         body.title, body.body, body.audienceType || 'all',
         publish ? 'published' : 'draft', publish ? new Date().toISOString() : null,
-        JSON.stringify(body.attachmentUrls || []), ctx.user.id]
+        JSON.stringify(body.attachmentUrls || []), ctx.user.id,
+        body.eventDate || null, body.eventEndDate || null, body.eventKind || 'announcement',
+        body.eventColour || null, body.eventVisibility || 'parents', body.learnerId || null]
     );
+    if (announcement.event_date) await syncAnnouncementEvent(ctx, null, announcement, { branchId: branchIds[0] || null });
     if (publish) await dispatchAnnouncement(ctx, announcement);
     await recordAudit(ctx.db, ctx, {
       action: publish ? 'announcement.published' : 'announcement.created',
@@ -104,21 +179,46 @@ function register(router) {
       title: { type: 'string', min: 3, max: 200, optional: true },
       body: { type: 'string', min: 3, max: 10000, optional: true },
       audienceType: { type: 'string', enum: ['all', 'staff', 'parents', 'guardians', 'teachers'], optional: true },
-      attachmentUrls: { type: 'array', of: 'string', max: 20, optional: true }
+      attachmentUrls: { type: 'array', of: 'string', max: 20, optional: true },
+      eventDate: { type: 'string', date: true, optional: true },
+      eventEndDate: { type: 'string', date: true, optional: true },
+      eventKind: { type: 'string', enum: EVENT_KINDS, optional: true },
+      eventColour: { type: 'string', enum: COLOURS, optional: true },
+      eventVisibility: { type: 'string', enum: VISIBILITIES, optional: true },
+      learnerId: { type: 'string', uuid: true, optional: true }
     });
     const announcement = await ctx.db.one('SELECT * FROM announcements WHERE id = $1 AND organisation_id = $2',
       [ctx.params.id, ctx.organisationId]);
     if (!announcement) throw new AppError('NOT_FOUND');
     if (announcement.status === 'published') fail('CONFLICT', null, 'Published announcements cannot be edited. Create a new announcement.');
-    await ctx.db.query(
+    const finalDate = body.eventDate === null ? null : dateOnly(body.eventDate || announcement.event_date);
+    const finalEnd = body.eventEndDate === null ? null : dateOnly(body.eventEndDate || announcement.event_end_date);
+    if (finalDate && finalEnd && finalEnd < finalDate) {
+      fail('VALIDATION', [{ field: 'eventEndDate', message: 'The end date must be on or after the event date.' }]);
+    }
+    const updated = await ctx.db.one(
       `UPDATE announcements SET title = COALESCE($1,title), body = COALESCE($2,body),
         audience_type = COALESCE($3,audience_type),
-        attachment_urls = CASE WHEN $4::jsonb IS NULL THEN attachment_urls ELSE $4::jsonb END
-       WHERE id = $5`,
+        attachment_urls = CASE WHEN $4::jsonb IS NULL THEN attachment_urls ELSE $4::jsonb END,
+        event_date = $5, event_end_date = $6,
+        event_kind = CASE WHEN $7::text IS NULL THEN event_kind ELSE $7 END,
+        event_colour = CASE WHEN $8::text IS NULL THEN event_colour ELSE $8 END,
+        event_visibility = COALESCE($9,event_visibility),
+        learner_id = CASE WHEN $11::boolean THEN $12 ELSE learner_id END
+       WHERE id = $10 RETURNING *`,
       [body.title || null, body.body || null, body.audienceType || null,
-        body.attachmentUrls ? JSON.stringify(body.attachmentUrls) : null, announcement.id]
+        body.attachmentUrls ? JSON.stringify(body.attachmentUrls) : null,
+        finalDate, finalEnd, body.eventKind || null, body.eventColour || null,
+        body.eventVisibility || null, announcement.id,
+        Object.prototype.hasOwnProperty.call(body, 'learnerId'), body.learnerId || null]
     );
-    return ctx.db.one('SELECT * FROM announcements WHERE id = $1', [announcement.id]);
+    const linked = await ctx.db.one('SELECT id FROM scheduled_activities WHERE source_announcement_id = $1', [updated.id]);
+    if (!finalDate && linked) {
+      await ctx.db.query('DELETE FROM scheduled_activities WHERE id = $1', [linked.id]);
+    } else if (finalDate) {
+      await syncAnnouncementEvent(ctx, null, updated, { eventDate: finalDate, eventEndDate: finalEnd });
+    }
+    return updated;
   }, { permission: 'announcements.manage.daycare' });
 
   router.post('/announcements/:id/publish', async (ctx) => {
@@ -126,9 +226,8 @@ function register(router) {
       [ctx.params.id, ctx.organisationId]);
     if (!announcement) throw new AppError('NOT_FOUND');
     if (announcement.status === 'published') fail('CONFLICT', null, 'This announcement is already published.');
-    await ctx.db.query(
-      "UPDATE announcements SET status = 'published', published_at = now() WHERE id = $1", [announcement.id]
-    );
+    await ctx.db.query("UPDATE announcements SET status = 'published', published_at = now() WHERE id = $1", [announcement.id]);
+    if (dateOnly(announcement.event_date)) await syncAnnouncementEvent(ctx, null, announcement, {});
     await dispatchAnnouncement(ctx, announcement);
     await recordAudit(ctx.db, ctx, {
       action: 'announcement.published', resourceType: 'announcement', resourceId: announcement.id
@@ -172,6 +271,31 @@ function register(router) {
         return { ok: true, branchId: announcement.branch_id };
       }
     });
+  }, { permission: 'announcements.manage.daycare' });
+
+  router.post('/announcements/:id/calendar-event', async (ctx) => {
+    const body = validate(ctx.body || {}, {
+      eventDate: { type: 'string', date: true, optional: true },
+      eventEndDate: { type: 'string', date: true, optional: true }
+    });
+    const announcement = await ctx.db.one('SELECT * FROM announcements WHERE id = $1 AND organisation_id = $2',
+      [ctx.params.id, ctx.organisationId]);
+    if (!announcement) throw new AppError('NOT_FOUND');
+    const existing = await ctx.db.one('SELECT * FROM scheduled_activities WHERE source_announcement_id = $1', [announcement.id]);
+    if (existing) return existing;
+    const eventDate = dateOnly(body.eventDate || announcement.event_date);
+    if (!eventDate) fail('VALIDATION', [{ field: 'eventDate', message: 'Choose a date for this announcement first.' }]);
+    const updated = await ctx.db.one(
+      'UPDATE announcements SET event_date = $1, event_end_date = $2 WHERE id = $3 RETURNING *',
+      [eventDate, dateOnly(body.eventEndDate || announcement.event_end_date), announcement.id]
+    );
+    const event = await syncAnnouncementEvent(ctx, null, updated, { eventDate, eventEndDate: body.eventEndDate });
+    await recordAudit(ctx.db, ctx, {
+      action: 'announcement.added_to_calendar', resourceType: 'scheduled_activity',
+      resourceId: event.id, metadata: { announcementId: announcement.id }
+    });
+    ctx.status = 201;
+    return event;
   }, { permission: 'announcements.manage.daycare' });
 
   router.get('/conversations', async (ctx) => {

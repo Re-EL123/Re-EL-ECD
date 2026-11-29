@@ -592,14 +592,20 @@ function register(router) {
     if (to < from) fail('VALIDATION', [{ field: 'to', message: 'The end date must be after the start date.' }]);
     const rows = await ctx.db.many(
       `SELECT sa.id, sa.title, sa.starts_at, sa.ends_at, sa.status, sa.classroom_id,
+              sa.event_kind, sa.visibility, sa.colour, sa.all_day, sa.ends_on, sa.photo_urls, sa.metadata,
+              l.first_name AS learner_first_name, l.last_name AS learner_last_name,
               a.title AS activity_title, lp.title AS lesson_plan_title,
               ap.participation_status, ap.observation_summary AS participation_summary
        FROM scheduled_activities sa
        LEFT JOIN activities a ON a.id = sa.activity_id
        LEFT JOIN lesson_plans lp ON lp.id = sa.lesson_plan_id
+       LEFT JOIN learners l ON l.id = sa.learner_id
        LEFT JOIN activity_participation ap ON ap.scheduled_activity_id = sa.id AND ap.learner_id = $4
-       WHERE sa.organisation_id = $1 AND sa.starts_at >= $2::timestamptz AND sa.starts_at < ($3::date + 1)
-         AND (sa.classroom_id = $5 OR ($5::uuid IS NULL AND sa.branch_id = $6))
+       WHERE sa.organisation_id = $1
+         AND (sa.starts_at >= $2::timestamptz OR (sa.ends_on IS NOT NULL AND sa.ends_on >= $2::date))
+         AND (sa.starts_at < ($3::date + 1) OR (sa.ends_on IS NOT NULL AND sa.ends_on <= $3::date))
+         AND sa.visibility IN ('parents','all')
+         AND (sa.classroom_id = $5 OR (sa.branch_id = $6 AND (sa.classroom_id IS NULL OR sa.event_kind <> 'activity')))
        ORDER BY sa.starts_at`,
       [ctx.organisationId, `${from}T00:00:00Z`, to, learner.id, learner.classroom_id, learner.branch_id]
     );

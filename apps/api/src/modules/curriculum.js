@@ -6,6 +6,7 @@ const { recordAudit } = require('../services/audit-service');
 const { parsePagination } = require('../utils/http');
 const bulk = require('../services/bulk-service');
 const { has, officialEnabled, isOfficial } = require('./helpers');
+const { EVENT_KINDS, VISIBILITIES, COLOURS, markerRules, markerDefaults, circleMetadata } = require('./calendar-markers');
 const { BUILTIN_TEMPLATES } = require('./templates');
 const { notifyGuardians, notifyReviewers } = require('./assessments');
 
@@ -852,9 +853,12 @@ function register(router) {
               a.description AS activity_description,
               a.age_group AS activity_age_group,
               COALESCE(pc.participation_count, 0)::int AS participation_count,
-              COALESCE(pc.participated_count, 0)::int AS participated_count
+              COALESCE(pc.participated_count, 0)::int AS participated_count,
+              sa.event_kind, sa.visibility, sa.colour, sa.all_day, sa.ends_on, sa.photo_urls, sa.metadata,
+              l.first_name AS learner_first_name, l.last_name AS learner_last_name
        FROM scheduled_activities sa
        LEFT JOIN classrooms c ON c.id = sa.classroom_id
+       LEFT JOIN learners l ON l.id = sa.learner_id
        LEFT JOIN staff_profiles sp ON sp.id = sa.assigned_staff_id
               LEFT JOIN users u ON u.id = sp.user_id
        LEFT JOIN lesson_plans lp ON lp.id = sa.lesson_plan_id
@@ -886,8 +890,14 @@ function register(router) {
       assignedStaffId: { type: 'string', uuid: true, optional: true },
       notes: { type: 'string', max: 2000, optional: true },
       recurrence: { type: 'string', enum: ['none', 'daily', 'weekly', 'biweekly', 'monthly'], optional: true },
-      repeatUntil: { type: 'string', max: 10, optional: true }
+      repeatUntil: { type: 'string', max: 10, optional: true },
+      ...markerRules(),
+      circleTime: { type: 'object', optional: true }
     });
+    const marker = markerDefaults(body);
+    if (marker.endsOn && marker.endsOn < String(body.startsAt).slice(0, 10)) {
+      fail('VALIDATION', [{ field: 'endsOn', message: 'The end date must be on or after the start date.' }]);
+    }
     const branch = await ctx.db.one('SELECT id FROM branches WHERE id = $1 AND organisation_id = $2',
       [body.branchId, ctx.organisationId]);
     if (!branch) throw new AppError('NOT_FOUND');
@@ -916,11 +926,14 @@ function register(router) {
         const end = duration === null ? null : new Date(start.getTime() + duration).toISOString();
         const inserted = await client.query(
           `INSERT INTO scheduled_activities (organisation_id, branch_id, classroom_id, lesson_plan_id, activity_id, title,
-            starts_at, ends_at, assigned_staff_id, notes)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+            starts_at, ends_at, assigned_staff_id, notes, event_kind, visibility, colour, all_day, ends_on,
+            photo_urls, metadata, learner_id)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING *`,
           [ctx.organisationId, body.branchId, body.classroomId || null, body.lessonPlanId || null,
             body.activityId || null, body.title, start.toISOString(), end, body.assignedStaffId || null,
-            body.notes || null]
+            body.notes || null, marker.eventKind, marker.visibility, marker.colour, marker.allDay,
+            marker.endsOn, JSON.stringify(marker.photoUrls),
+            JSON.stringify(circleMetadata(body)), marker.learnerId]
         );
         created.push(inserted.rows[0]);
       }
@@ -1060,9 +1073,12 @@ function register(router) {
               a.materials AS activity_materials,
               a.safety_notes AS activity_safety_notes,
               a.description AS activity_description,
-              a.age_group AS activity_age_group
+              a.age_group AS activity_age_group,
+              sa.event_kind, sa.visibility, sa.colour, sa.all_day, sa.ends_on, sa.photo_urls, sa.metadata,
+              l.first_name AS learner_first_name, l.last_name AS learner_last_name
        FROM scheduled_activities sa
        LEFT JOIN classrooms c ON c.id = sa.classroom_id
+       LEFT JOIN learners l ON l.id = sa.learner_id
        LEFT JOIN staff_profiles sp ON sp.id = sa.assigned_staff_id
               LEFT JOIN users u ON u.id = sp.user_id
        LEFT JOIN lesson_plans lp ON lp.id = sa.lesson_plan_id
@@ -1089,7 +1105,9 @@ function register(router) {
       assignedStaffId: { type: 'string', uuid: true, optional: true, nullable: true },
       startsAt: { type: 'string', datetime: true, optional: true },
       endsAt: { type: 'string', datetime: true, optional: true, nullable: true },
-      notes: { type: 'string', max: 2000, optional: true, nullable: true }
+      notes: { type: 'string', max: 2000, optional: true, nullable: true },
+      ...markerRules(),
+      circleTime: { type: 'object', optional: true }
     });
     const event = await ctx.db.one('SELECT * FROM scheduled_activities WHERE id = $1 AND organisation_id = $2',
       [ctx.params.id, ctx.organisationId]);
@@ -1113,8 +1131,16 @@ function register(router) {
          assigned_staff_id = CASE WHEN $9::boolean THEN $10 ELSE assigned_staff_id END,
          starts_at = $11,
          ends_at = $12,
-         notes = CASE WHEN $13::boolean THEN $14 ELSE notes END
-       WHERE id = $15 AND organisation_id = $16
+         notes = CASE WHEN $13::boolean THEN $14 ELSE notes END,
+         event_kind = COALESCE($15, event_kind),
+         visibility = COALESCE($16, visibility),
+         colour = COALESCE($17, colour),
+         all_day = CASE WHEN $18::boolean IS NULL THEN all_day ELSE $18 END,
+         ends_on = CASE WHEN $19::boolean THEN $20 ELSE ends_on END,
+         photo_urls = CASE WHEN $21::jsonb IS NULL THEN photo_urls ELSE $21::jsonb END,
+         metadata = CASE WHEN $22::jsonb IS NULL THEN metadata ELSE $22::jsonb END,
+         learner_id = CASE WHEN $23::boolean THEN $24 ELSE learner_id END
+       WHERE id = $25 AND organisation_id = $26
        RETURNING *`,
       [
         body.title || null,
@@ -1125,6 +1151,14 @@ function register(router) {
         Object.prototype.hasOwnProperty.call(body, 'assignedStaffId'), body.assignedStaffId || null,
         startsAt, endsAt || null,
         Object.prototype.hasOwnProperty.call(body, 'notes'), body.notes || null,
+        EVENT_KINDS.includes(body.eventKind) ? body.eventKind : null,
+        VISIBILITIES.includes(body.visibility) ? body.visibility : null,
+        COLOURS.includes(body.colour) ? body.colour : null,
+        body.allDay === null ? null : Boolean(body.allDay),
+        Object.prototype.hasOwnProperty.call(body, 'endsOn'), body.endsOn || null,
+        body.photoUrls ? JSON.stringify(body.photoUrls.slice(0, 12)) : null,
+        body.circleTime ? JSON.stringify(circleMetadata(body)) : null,
+        Object.prototype.hasOwnProperty.call(body, 'learnerId'), body.learnerId || null,
         event.id, ctx.organisationId
       ]
     );
@@ -1158,10 +1192,13 @@ function register(router) {
       : (duration !== null ? new Date(new Date(startsAt).getTime() + duration).toISOString() : event.ends_at);
     const copy = await ctx.db.one(
       `INSERT INTO scheduled_activities (organisation_id, branch_id, classroom_id, lesson_plan_id, activity_id, title,
-        starts_at, ends_at, assigned_staff_id, notes, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'scheduled') RETURNING *`,
+        starts_at, ends_at, assigned_staff_id, notes, status, event_kind, visibility, colour, all_day, ends_on,
+        photo_urls, metadata, learner_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'scheduled',$11,$12,$13,$14,$15,$16,$17,$18) RETURNING *`,
       [ctx.organisationId, event.branch_id, event.classroom_id, event.lesson_plan_id, event.activity_id,
-        body.title || event.title, startsAt, endsAt || null, event.assigned_staff_id, event.notes || null]
+        body.title || event.title, startsAt, endsAt || null, event.assigned_staff_id, event.notes || null,
+        event.event_kind || 'activity', event.visibility || 'team', event.colour || 'sky', Boolean(event.all_day),
+        event.ends_on || null, JSON.stringify(event.photo_urls || []), JSON.stringify(event.metadata || {}), event.learner_id || null]
     );
     await recordAudit(ctx.db, ctx, { action: 'curriculum.activity_duplicated', resourceType: 'scheduled_activity', resourceId: copy.id, metadata: { sourceId: event.id } });
     ctx.status = 201;

@@ -207,9 +207,12 @@
         ], emptyTitle: 'No attendance yet', emptyMessage: 'Attendance appears once the centre marks the register.' })) +
         R.card('This week at the centre', events.length ? '<div class="stack">' + events.map((event) =>
           '<div class="row" style="gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border-subtle)">' +
-            '<div style="min-width:88px"><div class="strong">' + R.date(event.starts_at) + '</div><div class="muted small">' + R.time(event.starts_at) + '</div></div>' +
-            '<div style="flex:1;min-width:0"><div class="strong">' + R.esc(event.title) + '</div>' +
-              '<div class="muted small">' + R.esc(event.lesson_plan_title || event.activity_title || 'Classroom activity') + '</div>' +
+            '<div style="min-width:88px"><div class="strong">' + R.date(event.starts_at) + '</div><div class="muted small">' + (event.all_day ? 'All day' : R.time(event.starts_at)) + '</div></div>' +
+            '<div style="flex:1;min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">' + (Reel.calendarKindBadge ? Reel.calendarKindBadge(event) : '') + '<div class="strong">' + R.esc(event.title) + '</div></div>' +
+              (event.ends_on && event.ends_on !== String(event.starts_at).slice(0, 10) ? '<div class="muted small">Until ' + R.esc(R.date(event.ends_on + 'T00:00:00')) + '</div>' : '') +
+              '<div class="muted small">' + R.esc(event.lesson_plan_title || event.activity_title || (event.learner_first_name ? 'For ' + event.learner_first_name : 'Centre notice')) + '</div>' +
+              (event.metadata && event.metadata.weather ? '<div class="muted small">Weather: ' + R.esc(event.metadata.weather) + '</div>' : '') +
+              (R.mediaList(event.photo_urls).length ? '<div class="cal-marker-photos">' + R.mediaList(event.photo_urls).slice(0, 3).map((url) => '<img src="' + R.attr(url) + '" alt="' + R.attr(event.title) + '" loading="lazy" />').join('') + '</div>' : '') +
               (event.participation_summary ? '<div class="muted small" style="margin-top:3px">' + R.esc(R.truncate(event.participation_summary, 160)) + '</div>' : '') + '</div>' +
             (event.participation_status ? '<span class="badge badge-green">' + R.esc(R.titleCase(event.participation_status)) + '</span>' : '<span class="badge badge-muted">Not yet observed</span>') +
           '</div>').join('') + '</div>' : '<p class="muted small">No activities scheduled this week yet.</p>', '') +

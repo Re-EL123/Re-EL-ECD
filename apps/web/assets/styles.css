@@ -4322,3 +4322,70 @@ body.book-reading { overflow: hidden; }
   .rhyme-now-playing .np-play { width: 38px; height: 38px; }
   .rhyme-now-playing [data-np="read"] { display: none; }
 }
+
+/* ---- Calendar markers: events, birthdays, billing, closures, circle time --- */
+.cal-kind-sky    { --marker-bg: #e7f3fb; --marker-fg: #175a73; --marker-line: #3d8fae; }
+.cal-kind-green  { --marker-bg: #e7f6ec; --marker-fg: #285f37; --marker-line: #3a7d44; }
+.cal-kind-gold   { --marker-bg: #fff6d9; --marker-fg: #745207; --marker-line: #d6ae01; }
+.cal-kind-sun    { --marker-bg: #fff3d5; --marker-fg: #7a4a05; --marker-line: #e89a2b; }
+.cal-kind-rose   { --marker-bg: #ffeaf1; --marker-fg: #8a2b52; --marker-line: #d9538a; }
+.cal-kind-plum   { --marker-bg: #f2eafb; --marker-fg: #5b3a80; --marker-line: #8b5cc0; }
+.cal-kind-clay   { --marker-bg: #ffeee3; --marker-fg: #8a4a1e; --marker-line: #e07a37; }
+.cal-kind-teal   { --marker-bg: #e2f6f3; --marker-fg: #1a6159; --marker-line: #2c9284; }
+.cal-kind-slate  { --marker-bg: #eef1f5; --marker-fg: #445266; --marker-line: #71839b; }
+.cal-kind-danger { --marker-bg: #ffebeb; --marker-fg: #9d2c2c; --marker-line: #d34a4a; }
+
+.cal-kind-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--marker-bg, #eef1f5); color: var(--marker-fg, #445266);
+  border: 1px solid var(--marker-line, #71839b);
+  font-size: .7rem; font-weight: 650; letter-spacing: .01em; line-height: 1.4;
+  white-space: nowrap;
+}
+.cal-kind-badge svg { width: 13px; height: 13px; flex: 0 0 13px; color: var(--marker-line, currentColor); }
+
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.cal-legend-item {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 999px;
+  background: var(--marker-bg, #eef1f5); color: var(--marker-fg, #445266);
+  border: 1px solid var(--marker-line, #71839b);
+  font-size: .68rem; font-weight: 600;
+}
+.cal-legend-item svg { width: 12px; height: 12px; color: var(--marker-line, currentColor); }
+
+.cal-event.cal-marker-sky, .cal-event.cal-marker-green, .cal-event.cal-marker-gold,
+.cal-event.cal-marker-sun, .cal-event.cal-marker-rose, .cal-event.cal-marker-plum,
+.cal-event.cal-marker-clay, .cal-event.cal-marker-teal, .cal-event.cal-marker-slate,
+.cal-event.cal-marker-danger {
+  background: var(--marker-bg); color: var(--marker-fg); border-color: var(--marker-line);
+}
+.cal-event-kind { display: inline-flex; align-items: center; flex: 0 0 14px; }
+.cal-event-kind svg { width: 14px; height: 14px; color: var(--marker-line, currentColor); }
+.cal-event-time { font-variant-numeric: tabular-nums; }
+
+.cal-agenda-main {
+  border-left: 3px solid transparent; padding-left: 10px; border-radius: 8px;
+}
+.cal-agenda-main[class*="cal-marker-"] { border-left-color: var(--marker-line, transparent); }
+.cal-marker-photos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.cal-marker-photos img {
+  width: 58px; height: 58px; object-fit: cover; border-radius: 10px;
+  border: 1px solid var(--border-subtle); background: var(--surface-2);
+}
+.cal-circle-cues { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.cal-cue {
+  padding: 3px 8px; border-radius: 999px; font-size: .68rem; font-weight: 600;
+  background: rgba(232,154,43,.14); color: #7a4a05; border: 1px solid rgba(232,154,43,.3);
+}
+.cal-mini-dot { background: var(--marker-line, var(--reel-sun-500)); }
+
+@media (max-width: 640px) {
+  .cal-legend { gap: 4px; }
+  .cal-legend-item { font-size: .62rem; padding: 3px 7px; }
+  .cal-marker-photos img { width: 48px; height: 48px; }
+}
+@media print {
+  .cal-legend, .cal-kind-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

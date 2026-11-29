@@ -604,6 +604,41 @@
     return ({ scheduled: 'Scheduled', in_progress: 'In progress', completed: 'Completed', cancelled: 'Cancelled' })[status] || R.titleCase(status || '');
   }
 
+  function calMarkerColour(e) {
+    const meta = (Reel && Reel.calendarKindMetaFor && Reel.calendarKindMetaFor(e && e.event_kind));
+    return (e && e.colour) || (meta && meta.colour) || 'sky';
+  }
+  function calMarkerIcon(e) {
+    const meta = (Reel && Reel.calendarKindMetaFor && Reel.calendarKindMetaFor(e && e.event_kind));
+    return (meta && meta.icon) || 'calendar-days';
+  }
+  function calEventWhen(e) {
+    if (!e) return '';
+    if (!e.all_day && !e.ends_on) return R.time(e.starts_at) + (e.ends_at ? ' to ' + R.time(e.ends_at) : '');
+    const from = R.date(e.starts_at);
+    const to = e.ends_on ? R.date(e.ends_on + 'T00:00:00') : '';
+    return from + (to && to !== from ? ' to ' + to : '') + ' - All day';
+  }
+  function calEventPhotos(e) {
+    const list = R.mediaList(e && e.photo_urls);
+    if (!list.length) return '';
+    return '<div class="cal-marker-photos">' + list.slice(0, 4).map((url) =>
+      '<img src="' + R.attr(url) + '" alt="' + R.attr((e && e.title) || 'Event photo') + '" loading="lazy" />').join('') + '</div>';
+  }
+  function calCircleCues(e) {
+    const meta = (e && e.metadata && typeof e.metadata === 'object') ? e.metadata : {};
+    const keys = [['dayOfWeek', 'Day'], ['month', 'Month'], ['weather', 'Weather'], ['season', 'Season'], ['count', 'Count'], ['pattern', 'Pattern'], ['colour', 'Colour']];
+    const bits = keys.filter(([key]) => meta[key]).map(([key, label]) => '<span class="cal-cue">' + R.esc(label) + ': ' + R.esc(meta[key]) + '</span>');
+    return bits.length ? '<div class="cal-circle-cues">' + bits.join('') + '</div>' : '';
+  }
+  function calMarkerLegend() {
+    const kinds = ['activity', 'announcement', 'birthday', 'milestone', 'celebration', 'tuition', 'enrolment', 'term', 'closure', 'holiday', 'circle_time'];
+    return '<div class="cal-legend" aria-label="Calendar colour key">' + kinds.map((kind) => {
+      const m = Reel.calendarKindMetaFor(kind);
+      return '<span class="cal-legend-item cal-kind-' + m.colour + '">' + R.icon(m.icon) + R.esc(m.label) + '</span>';
+    }).join('') + '</div>';
+  }
+
   const CAL_PREF_KEY = 'reel.calendar.prefs';
 
   function calLoadPrefs() {
@@ -641,6 +676,7 @@
       ctx.filters.staffId = ctx.filters.staffId || '';
       ctx.filters.status = ctx.filters.status || '';
       ctx.filters.moduleId = ctx.filters.moduleId || '';
+      ctx.filters.eventKind = ctx.filters.eventKind || '';
       ctx.filters.density = ctx.filters.density || prefs.density || (typeof document !== 'undefined' && document.documentElement.dataset.density === 'compact' ? 'compact' : 'comfortable');
       if (ctx.calendarUi && ctx.calendarUi.drawerEventId) {
         // keep drawer state across reloads
@@ -670,6 +706,7 @@
       if (f.staffId) rows = rows.filter((e) => String(e.assigned_staff_id || '') === String(f.staffId));
       if (f.status) rows = rows.filter((e) => String(e.status || '') === String(f.status));
       if (f.moduleId) rows = rows.filter((e) => String(e.lesson_plan_module_id || '') === String(f.moduleId));
+      if (f.eventKind) rows = rows.filter((e) => (e.event_kind || 'activity') === f.eventKind);
       return rows.sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
     },
 
@@ -700,6 +737,7 @@
 
       return R.pageHead('Learning calendar', 'Plan, run and track each day — schedule activities, open guides and capture participation.',
         '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'event\')">' + R.icon('calendar-plus') + ' Schedule activity</button>' +
+        '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'calNewItem\')">' + R.icon('calendar-days') + ' Add event / note</button>' +
         '<button class="btn btn-secondary btn-sm" onclick="window.print()">' + R.icon('printer') + ' Print</button>' +
         R.exportButtons('/exports/activity-participation') +
         R.refreshButton()) +
@@ -783,7 +821,8 @@
       h += '<select class="select select-sm" @change="openNamedModal(\'calFilter\', \'staffId|\' + $event.target.value)"><option value="">All staff</option>' + staff.map((s) => '<option value="' + R.attr(s.id) + '"' + (ctx.filters.staffId == s.id ? ' selected' : '') + '>' + R.esc(s.display_name || s.name || 'Staff') + '</option>').join('') + '</select>';
       h += '<select class="select select-sm" @change="openNamedModal(\'calFilter\', \'status|\' + $event.target.value)">' + statusOpts.map(([v,l]) => '<option value="' + R.attr(v) + '"' + (ctx.filters.status == v ? ' selected' : '') + '>' + R.esc(l) + '</option>').join('') + '</select>';
       h += '<select class="select select-sm" @change="openNamedModal(\'calFilter\', \'moduleId|\' + $event.target.value)"><option value="">All modules/plans</option>' + modules.map((m) => '<option value="' + R.attr(m.id) + '"' + (ctx.filters.moduleId == m.id ? ' selected' : '') + '>' + R.esc(m.title) + '</option>').join('') + '</select>';
-      h += (ctx.filters.classroomId || ctx.filters.staffId || ctx.filters.status || ctx.filters.moduleId ? '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'calClearFilters\')">' + R.icon('x') + ' Clear filters</button>' : '');
+      h += '<select class="select select-sm" @change="openNamedModal(\'calFilter\', \'eventKind|\' + $event.target.value)"><option value="">All calendar types</option>' + (Reel.calendarPlanOptions || []).map((o) => '<option value="' + R.attr(o.value) + '"' + (ctx.filters.eventKind == o.value ? ' selected' : '') + '>' + R.esc(o.label) + '</option>').join('') + '</select>';
+      h += (ctx.filters.classroomId || ctx.filters.staffId || ctx.filters.status || ctx.filters.moduleId || ctx.filters.eventKind ? '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'calClearFilters\')">' + R.icon('x') + ' Clear filters</button>' : '');
       h += '</div>';
 
       if (conflictCount || nowEvents) {
@@ -794,6 +833,7 @@
         h += '</div>';
       }
 
+      h += calMarkerLegend();
       h += this.renderMiniCalendar(ctx, page, from, to);
       h += '</div>';
       return h;
@@ -843,8 +883,8 @@
       const compact = o.compact;
       const now = this.isNow(e);
       const conflict = conflicts[e.id];
-      const cls = ['cal-event', calStatusClass(e.status), now ? 'is-now' : '', conflict ? 'has-conflict' : '', compact ? 'is-compact' : ''].filter(Boolean).join(' ');
-      const label = R.time(e.starts_at) + ' ' + (e.title || 'Activity');
+      const cls = ['cal-event', calStatusClass(e.status), 'cal-marker-' + calMarkerColour(e), 'cal-kind-event', now ? 'is-now' : '', conflict ? 'has-conflict' : '', compact ? 'is-compact' : ''].filter(Boolean).join(' ');
+      const label = calEventWhen(e) + ' ' + (e.title || 'Activity');
       return '<button type="button" class="' + cls + '" draggable="' + (e.status !== 'completed' && e.status !== 'cancelled') + '" ' +
         'data-event-id="' + R.attr(e.id) + '" ' +
         '@click="openNamedModal(\'calEvent\',\'' + R.attr(e.id) + '\')" ' +
@@ -852,7 +892,8 @@
         'ondragend="window.Reel && window.Reel._calDragEnd && window.Reel._calDragEnd(event)" ' +
         'title="' + R.attr(label + (conflict ? ' · Overlaps with another event' : '') + (now ? ' · Happening now' : '')) + '" ' +
         'aria-label="' + R.attr(label + ', ' + calStatusLabel(e.status)) + '">' +
-        '<span class="cal-event-time">' + R.esc(R.time(e.starts_at)) + '</span>' +
+        '<span class="cal-event-kind" title="' + R.attr(calMarkerLabel(e)) + '">' + R.icon(calMarkerIcon(e)) + '</span>' +
+        '<span class="cal-event-time">' + R.esc(e.all_day ? 'All day' : R.time(e.starts_at)) + '</span>' +
         '<span class="cal-event-title">' + R.esc(e.title || 'Activity') + '</span>' +
         (now ? '<span class="cal-event-now" title="Happening now"></span>' : '') +
         (conflict ? '<i data-lucide="alert-triangle" class="cal-event-conflict" aria-label="Overlap"></i>' : '') +
@@ -890,8 +931,10 @@
                 '@click="if (!$event.target.closest(\'button[data-action]\')) openNamedModal(\'calEvent\',\'' + R.attr(e.id) + '\')" ' +
                 '@keydown.enter.prevent="openNamedModal(\'calEvent\',\'' + R.attr(e.id) + '\')" @keydown.space.prevent="openNamedModal(\'calEvent\',\'' + R.attr(e.id) + '\')" ' +
                 'aria-label="' + R.attr((e.title || 'Activity') + ' at ' + R.time(e.starts_at) + ', ' + calStatusLabel(e.status)) + '">';
-              h += '<div class="cal-agenda-time"><div class="strong">' + R.esc(R.time(e.starts_at)) + '</div><div class="muted small">' + R.esc(e.ends_at ? R.time(e.ends_at) : '') + '</div>' + (now ? '<span class="badge badge-sun" style="margin-top:4px">Now</span>' : '') + '</div>';
-              h += '<div class="cal-agenda-main"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="strong">' + R.esc(e.title || 'Activity') + '</span>' + R.badge(e.status) + (conflict ? '<span class="badge badge-danger">Overlap</span>' : '') + '</div>' +
+              h += '<div class="cal-agenda-time"><div class="strong">' + R.esc(e.all_day ? 'All day' : R.time(e.starts_at)) + '</div><div class="muted small">' + R.esc(e.ends_on ? R.date(e.ends_on + 'T00:00:00') : (e.ends_at ? R.time(e.ends_at) : '')) + '</div>' + (now ? '<span class="badge badge-sun" style="margin-top:4px">Now</span>' : '') + '</div>';
+              h += '<div class="cal-agenda-main cal-marker-' + calMarkerColour(e) + '"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">' + (Reel.calendarKindBadge ? Reel.calendarKindBadge(e) : '') + '<span class="strong">' + R.esc(e.title || 'Activity') + '</span>' + R.badge(e.status) + (conflict ? '<span class="badge badge-danger">Overlap</span>' : '') + '</div>' +
+                (e.learner_first_name ? '<div class="muted small">For ' + R.esc(e.learner_first_name + ' ' + (e.learner_last_name || '')) + '</div>' : '') +
+                calCircleCues(e) + calEventPhotos(e) +
                 '<div class="muted small">' + R.esc(e.classroom_name || 'Whole centre') + (e.staff_name ? ' · ' + R.esc(e.staff_name) : '') + (e.lesson_plan_title ? ' · ' + R.esc(e.lesson_plan_title) : '') + (e.module_title ? ' · ' + R.esc(e.module_title) : '') + '</div>' +
                 (e.activity_materials ? '<div class="muted small">Materials: ' + R.esc(R.truncate(e.activity_materials, 80)) + '</div>' : '') +
                 '</div>';
@@ -1029,7 +1072,7 @@
       const now = this.isNow(e);
       let h = '<div class="cal-drawer-backdrop" @click.self="openNamedModal(\'calCloseDrawer\')">';
       h += '<aside class="cal-drawer" role="dialog" aria-label="Event details">';
-      h += '<div class="cal-drawer-head"><div><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">' + R.badge(e.status) + (now ? '<span class="badge badge-sun">Happening now</span>' : '') + (conflict ? '<span class="badge badge-danger">Overlap</span>' : '') + '</div><h3 style="margin:6px 0 0">' + R.esc(e.title || 'Activity') + '</h3><div class="muted small">' + R.esc(R.date(e.starts_at)) + ' · ' + R.esc(R.time(e.starts_at)) + (e.ends_at ? '–' + R.esc(R.time(e.ends_at)) : '') + '</div></div>';
+      h += '<div class="cal-drawer-head"><div><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">' + (Reel.calendarKindBadge ? Reel.calendarKindBadge(e) : '') + R.badge(e.status) + (now ? '<span class="badge badge-sun">Happening now</span>' : '') + (conflict ? '<span class="badge badge-danger">Overlap</span>' : '') + '</div><h3 style="margin:6px 0 0">' + R.esc(e.title || 'Activity') + '</h3><div class="muted small">' + R.esc(calEventWhen(e)) + '</div></div>';
       h += '<button class="btn btn-ghost btn-sm" @click="openNamedModal(\'calCloseDrawer\')" aria-label="Close">' + R.icon('x') + '</button></div>';
       h += '<div class="cal-drawer-body">';
       h += '<div class="cal-detail-grid">';
@@ -1040,7 +1083,10 @@
       h += R.detailItem('Module', moduleTitle ? R.esc(moduleTitle) : '—');
       h += R.detailItem('Participation', R.number(e.participation_count || (e.participation ? e.participation.length : 0)) + ' recorded' + (e.participated_count ? ' · ' + R.number(e.participated_count) + ' participated' : ''));
       h += '</div>';
+      if (e.learner_first_name) h += '<div class="cal-drawer-section"><h4>Child</h4><p class="muted small">' + R.esc(e.learner_first_name + ' ' + (e.learner_last_name || '')) + '</p></div>';
       if (e.notes) h += '<div class="cal-drawer-section"><h4>Notes</h4><p class="muted small">' + R.esc(e.notes) + '</p></div>';
+      if (calCircleCues(e)) h += '<div class="cal-drawer-section"><h4>Circle time</h4>' + calCircleCues(e) + '</div>';
+      if (calEventPhotos(e)) h += '<div class="cal-drawer-section"><h4>Photos</h4>' + calEventPhotos(e) + '</div>';
 
       if (e.lesson_plan_id || moduleId) {
         h += '<div class="cal-drawer-section"><h4>Teaching & context</h4><div class="stack">';
@@ -1182,9 +1228,72 @@
       ];
     },
 
+    /** Fields shared by new calendar markers and the edit drawer. */
+    markerFormFields(ctx, page, values) {
+      const v = values || {};
+      const meta = (v.metadata && typeof v.metadata === 'object') ? v.metadata : {};
+      const day = v.starts_at ? String(v.starts_at).slice(0, 10) : '';
+      const time = v.starts_at ? calToLocalInput(v.starts_at).slice(11, 16) : '';
+      return [
+        { name: 'eventKind', label: 'Calendar type', type: 'select', required: true, span: 2,
+          options: Reel.calendarPlanOptions || [], value: v.event_kind || 'announcement',
+          help: 'Pick the type so families see the right colour and icon.' },
+        { name: 'title', label: 'Title', required: true, span: 2, value: v.title || '' },
+        { name: 'branchId', label: 'Branch', type: 'select', required: true, options: R.branchOptions(ctx), value: v.branch_id || '' },
+        { name: 'classroomId', label: 'Classroom', type: 'select', options: R.classroomOptions(page), value: v.classroom_id || '' },
+        { name: 'allDay', label: 'All day', type: 'checkbox', value: v.all_day === undefined ? true : Boolean(v.all_day), help: 'Turn off to set a start time.' },
+        { name: 'eventDate', label: 'Date', type: 'date', required: true, value: day },
+        { name: 'startsTime', label: 'Start time', type: 'time', value: time || '09:00', help: 'Used only when “All day” is off.' },
+        { name: 'endsOn', label: 'End date (optional)', type: 'date', value: v.ends_on ? String(v.ends_on).slice(0, 10) : '', help: 'For bookings, closures and multi-day breaks.' },
+        { name: 'learnerId', label: 'Child (for a birthday or milestone)', type: 'select', options: (page.learners || []).map((l) => ({ value: l.id, label: (l.first_name || '') + ' ' + (l.last_name || '') })), value: v.learner_id || '' },
+        { name: 'visibility', label: 'Visible to', type: 'select', options: Reel.calendarVisibilityOptions || [], value: v.visibility || 'parents' },
+        { name: 'colour', label: 'Colour', type: 'select', options: Reel.calendarColourOptions || [], value: v.colour || '' },
+        { name: 'photoUrls', label: 'Photos', type: 'media', multiple: true, span: 2, scope: 'scheduled-activity',
+          accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif', value: R.mediaList(v.photo_urls),
+          help: 'Birthday photos, classroom moments or event posters.' },
+        { name: 'weather', label: 'Circle time: weather', type: 'select', options: ['Sunny', 'Cloudy', 'Rainy', 'Windy', 'Hot', 'Cold'].map((x) => ({ value: x, label: x })), value: meta.weather || '' },
+        { name: 'season', label: 'Circle time: season', type: 'select', options: ['Summer', 'Autumn', 'Winter', 'Spring'].map((x) => ({ value: x, label: x })), value: meta.season || '' },
+        { name: 'count', label: 'Circle time: counting', type: 'number', value: meta.count || '', help: 'Count of the day, for example 5.' },
+        { name: 'pattern', label: 'Circle time: pattern', type: 'select', options: ['Red blue', 'Clap stomp', 'Big small', 'Circle line'].map((x) => ({ value: x, label: x })), value: meta.pattern || '' },
+        { name: 'cueColour', label: 'Circle time: colour', type: 'select', options: Reel.calendarColourOptions || [], value: meta.colour || '' },
+        { name: 'notes', label: 'Notes', type: 'textarea', span: 2, value: v.notes || '' }
+      ];
+    },
+
+    /** Turn the simple date/time fields into the API's startsAt + circleTime. */
+    transformMarker(data) {
+      const out = Object.assign({}, data);
+      const date = String(out.eventDate || '').slice(0, 10);
+      const time = String(out.startsTime || '09:00').slice(0, 5);
+      out.startsAt = out.allDay ? date + 'T00:00:00Z' : new Date(date + 'T' + time + ':00').toISOString();
+      delete out.eventDate;
+      delete out.startsTime;
+      out.endsOn = out.endsOn || null;
+      const d = new Date(date + 'T00:00:00');
+      out.circleTime = {
+        dayOfWeek: Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-ZA', { weekday: 'long' }),
+        month: Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-ZA', { month: 'long' }),
+        weather: out.weather || '', season: out.season || '', count: out.count || '',
+        pattern: out.pattern || '', colour: out.cueColour || ''
+      };
+      ['weather', 'season', 'count', 'pattern', 'cueColour'].forEach((k) => { delete out[k]; });
+      return out;
+    },
+
     openModal(ctx, name, id) {
       const self = this;
       const page = ctx.page || {};
+
+      if (name === 'calNewItem') {
+        ctx.openModal({
+          title: 'Add event or note', endpoint: '/curriculum/calendar/events', submitLabel: 'Add to calendar', size: 'wide',
+          description: 'Add a birthday, payment due date, closure, holiday or classroom moment alongside the teaching schedule.',
+          fields: self.markerFormFields(ctx, page, {}),
+          transform: (data) => self.transformMarker(data),
+          onSuccess: async () => { await ctx.navigate(true); }
+        });
+        return;
+      }
 
       if (name === 'event' || name === 'calNewAt') {
         let startVal = '';
@@ -1252,7 +1361,7 @@
       }
 
       if (name === 'calClearFilters') {
-        ctx.filters.classroomId = ''; ctx.filters.staffId = ''; ctx.filters.status = ''; ctx.filters.moduleId = '';
+        ctx.filters.classroomId = ''; ctx.filters.staffId = ''; ctx.filters.status = ''; ctx.filters.moduleId = ''; ctx.filters.eventKind = '';
         ctx.renderHtml(this.render(ctx, ctx.params, ctx.page)); ctx.afterRender();
         return;
       }
@@ -1303,11 +1412,12 @@
 
       if (name === 'calEdit' && id) {
         const ev = (page.rows || []).find((e) => e.id === id) || (ctx.calendarUi && ctx.calendarUi.drawerEvent) || {};
-        ctx.openModal({ title: 'Edit / reschedule activity', endpoint: '/curriculum/calendar/events/' + id, method: 'PATCH', submitLabel: 'Save changes', size: 'wide',
-          fields: self.eventFormFields(ctx, page, ev),
+        const isMarker = ev.event_kind && ev.event_kind !== 'activity';
+        ctx.openModal({ title: isMarker ? 'Edit calendar note' : 'Edit / reschedule activity', endpoint: '/curriculum/calendar/events/' + id, method: 'PATCH', submitLabel: 'Save changes', size: 'wide',
+          fields: isMarker ? self.markerFormFields(ctx, page, ev) : self.eventFormFields(ctx, page, ev),
           transform: (data) => {
-            const out = Object.assign({}, data);
-            ['classroomId','lessonPlanId','activityId','assignedStaffId','notes','endsAt'].forEach((k) => { if (out[k] === '') out[k] = null; });
+            const out = isMarker ? self.transformMarker(data) : Object.assign({}, data);
+            ['classroomId','lessonPlanId','activityId','assignedStaffId','notes','endsAt','learnerId','visibility','colour'].forEach((k) => { if (out[k] === '') out[k] = null; });
             return out;
           },
           onSuccess: async (data) => { revealCalendarEvent(ctx, data); await ctx.navigate(true); }

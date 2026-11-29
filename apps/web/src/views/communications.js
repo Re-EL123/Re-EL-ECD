@@ -7,6 +7,22 @@
 
   const AUDIENCES = ['all', 'staff', 'parents', 'guardians', 'teachers'];
 
+  function announcementMeta(a, canManage) {
+    if (!a.event_date) return '';
+    const m = (window.Reel && Reel.calendarKindMetaFor) ? Reel.calendarKindMetaFor(a.event_kind || 'announcement') : { label: 'Event', icon: 'calendar-days', colour: 'plum' };
+    const from = String(a.event_date).slice(0, 10);
+    const end = a.event_end_date ? String(a.event_end_date).slice(0, 10) : '';
+    const range = end && end !== from
+      ? R.date(from + 'T00:00:00') + ' to ' + R.date(end + 'T00:00:00')
+      : R.date(from + 'T00:00:00');
+    return '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+      '<span class="cal-kind-badge cal-kind-' + m.colour + '">' + R.icon(m.icon) + '<span>' + R.esc(m.label) + '</span></span>' +
+      '<span class="badge badge-muted">' + R.esc(range) + '</span>' +
+      (a.has_calendar_event ? '<span class="badge badge-green">On calendar</span>'
+        : (canManage ? '<button class="btn btn-sm btn-ghost" @click="act(\'POST\',\'/announcements/' + R.attr(a.id) + '/calendar-event\',{},{successMessage:\'Added to the calendar\'})">' + R.icon('calendar-plus') + ' Add to calendar</button>' : '')) +
+      '</div>';
+  }
+
   function branchName(id, branches, fallback) {
     const branchesList = branches || [];
     const found = branchesList.find((branch) => branch.id === id);
@@ -34,6 +50,8 @@
           .then((p) => p.data).catch(() => null);
       }
       const branches = await R.api('GET', '/branches').then((p) => p.data).catch(() => []);
+      const learners = ctx.has('learners.read.daycare')
+        ? await R.api('GET', '/learners?pageSize=100').then((p) => p.data).catch(() => []) : [];
       const announcementTemplates = await R.api('GET', '/templates?kind=announcement').then((p) => (p.data && p.data.data) || []).catch(() => []);
 
       let members = [];
@@ -48,7 +66,8 @@
 
       return {
         overview: overview || {}, announcements: announcements || [], conversations: conversations || [],
-        branches, thread, selectedId, members: members.filter((m) => m.user_id), canManage, announcementTemplates
+        branches, thread, selectedId, members: members.filter((m) => m.user_id), canManage, announcementTemplates,
+        learners: learners || []
       };
     },
 
@@ -90,6 +109,7 @@
             ? a.branch_ids.map((id) => '<span class="badge badge-sky">' + R.esc(branchName(id, (page.branches || []), null)) + '</span>').join(' ')
             : (a.branch_name ? '<span class="badge badge-sky">' + R.esc(a.branch_name) + '</span>' : '<span class="badge badge-muted">All branches</span>')) +
           '<span class="muted small row-end">' + (a.published_at ? R.relative(a.published_at) : 'Created ' + R.relative(a.created_at)) + '</span></div>' +
+          announcementMeta(a, canManage) +
           '<p class="muted" style="white-space:pre-wrap">' + R.esc(a.body) + '</p>' +
           (R.mediaList(a.attachment_urls).length ? '<div class="media-grid" style="margin:10px 0">' +
             R.mediaList(a.attachment_urls).map((url) => '<div class="media-card">' +
@@ -169,12 +189,22 @@
             { name: 'audienceType', label: 'Audience', type: 'select', options: AUDIENCES.map((a) => ({ value: a, label: R.titleCase(a) })), value: 'all' },
             { name: 'branchIds', label: 'Branches', type: 'multiselect', span: 2, options: (ctx.branches || []).map((b) => ({ value: b.id, label: b.name })), placeholder: 'All branches' },
             { name: 'body', label: 'Message', type: 'textarea', required: true, span: 2 },
+            { name: 'eventKind', label: 'Calendar event type', type: 'select', options: (Reel.calendarPlanOptions || []).concat([{ value: 'announcement', label: 'General announcement' }]), value: 'announcement', help: 'Choose a type when this notice should appear on the calendar.' },
+            { name: 'eventDate', label: 'Event date (optional)', type: 'date', help: 'Set a date to place this on the learning calendar.' },
+            { name: 'eventEndDate', label: 'End date (optional)', type: 'date', help: 'For a multi-day event, closure or registration window.' },
+            { name: 'learnerId', label: 'Child (for a birthday)', type: 'select', options: (page.learners || []).map((l) => ({ value: l.id, label: (l.first_name || '') + ' ' + (l.last_name || '') })), placeholder: 'No child selected' },
+            { name: 'eventColour', label: 'Calendar colour', type: 'select', options: Reel.calendarColourOptions || [], value: '' },
+            { name: 'eventVisibility', label: 'Visible to', type: 'select', options: Reel.calendarVisibilityOptions || [], value: 'parents' },
+            { name: 'addToCalendar', label: 'Also add to the calendar', type: 'checkbox', value: true, help: 'Only applies when an event date is set. You can add it later from the announcement list.' },
             { name: 'attachmentUrls', label: 'Attachments', type: 'media', multiple: true, scope: 'announcement', accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,audio/mpeg,application/pdf,text/plain,text/csv', span: 2, help: 'Photos, video, audio or documents to include with this announcement.' },
             { name: 'publish', label: 'Publish immediately', type: 'checkbox', value: true, help: 'Notify the audience now' }
           ],
           transform: (data) => {
             const out = Object.assign({}, data);
             delete out.template;
+            const add = out.addToCalendar !== false;
+            delete out.addToCalendar;
+            if (!add) { delete out.eventKind; delete out.eventColour; delete out.eventVisibility; }
             return out;
           }
         });
@@ -202,6 +232,11 @@
             { name: 'title', label: 'Title', value: a.title, required: true, span: 2 },
             { name: 'audienceType', label: 'Audience', type: 'select', value: a.audience_type, options: AUDIENCES.map((x) => ({ value: x, label: R.titleCase(x) })) },
             { name: 'body', label: 'Message', type: 'textarea', value: a.body, required: true, span: 2 },
+            { name: 'eventKind', label: 'Calendar event type', type: 'select', options: (Reel.calendarPlanOptions || []).concat([{ value: 'announcement', label: 'General announcement' }]), value: a.event_kind || 'announcement' },
+            { name: 'eventDate', label: 'Event date (optional)', type: 'date', value: a.event_date ? String(a.event_date).slice(0, 10) : '' },
+            { name: 'eventEndDate', label: 'End date (optional)', type: 'date', value: a.event_end_date ? String(a.event_end_date).slice(0, 10) : '' },
+            { name: 'eventColour', label: 'Calendar colour', type: 'select', options: Reel.calendarColourOptions || [], value: a.event_colour || '' },
+            { name: 'eventVisibility', label: 'Visible to', type: 'select', options: Reel.calendarVisibilityOptions || [], value: a.event_visibility || 'parents' },
             { name: 'attachmentUrls', label: 'Attachments', type: 'media', multiple: true, scope: 'announcement', accept: 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime,audio/mpeg,application/pdf,text/plain,text/csv', value: R.mediaList(a.attachment_urls), span: 2 }
           ]
         });
