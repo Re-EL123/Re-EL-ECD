@@ -34,6 +34,8 @@
     route('/legal/safeguarding-disclaimer', 'public', 'legalSafeguardingDisclaimer', null, 'Safeguarding & Operational Disclaimer'),
     route('/legal/data-processing-agreement', 'public', 'legalDataProcessingAgreement', null, 'Operator / Data Processing Agreement'),
     route('/legal/breach-response', 'public', 'legalBreachResponse', null, 'Security Incident & Breach Response'),
+    route('/legal/security', 'public', 'legalSecurity', null, 'Security & Anti-Scam'),
+    route('/legal/subprocessors', 'public', 'legalSubprocessors', null, 'Sub-processors'),
     route('/gate/:slug', 'public', 'gate', null, 'Gate'),
     route('/terms', 'public', 'legalTerms', null, 'Terms of Service'),
     route('/privacy', 'public', 'legalPrivacy', null, 'Privacy Policy'),
@@ -2308,8 +2310,31 @@
        */
       async impersonateUser(userId) {
         if (!userId) return;
+        const ctx = this;
+        const cases = await Reel.api('GET', '/platform/support-cases').catch(() => ({ data: [] }));
+        const options = (cases.data || [])
+          .filter((entry) => !['resolved', 'closed'].includes(entry.status))
+          .map((entry) => ({ value: entry.id, label: entry.subject + ' · ' + (entry.organisation_name || 'Centre') }));
+        if (!options.length) {
+          this.toast('Open a support case for this centre before starting View as.', 'warn');
+          return;
+        }
+        this.openModal({
+          title: 'Start support access',
+          description: 'Support access is time-limited, recorded in the centre’s Platform access log, and notifies the centre owner. Use it only for this support case.',
+          fields: [
+            { name: 'supportCaseId', label: 'Support case', type: 'select', required: true, options, span: 2 },
+            { name: 'reason', label: 'Why access is needed', type: 'textarea', required: true, span: 2 }
+          ],
+          submitLabel: 'Open support session',
+          async onSubmit(body) { await ctx.startImpersonation(userId, body); }
+        });
+      },
+
+      async startImpersonation(userId, body) {
+        if (!userId || !body || !body.supportCaseId || !body.reason) return false;
         try {
-          const payload = await Reel.api('POST', '/platform/users/' + encodeURIComponent(userId) + '/impersonate', {});
+          const payload = await Reel.api('POST', '/platform/users/' + encodeURIComponent(userId) + '/impersonate', body);
           const data = payload.data || {};
           if (data.csrfToken && Reel.setCsrf) Reel.setCsrf(data.csrfToken);
           this.toast('Viewing as ' + (data.user ? data.user.displayName : 'user') + '. Use Return to platform to stop.');
@@ -5443,6 +5468,14 @@
         }
       },
 
+      async acceptLegal(documentSlug) {
+        try {
+          await Reel.api('POST', '/legal/acceptance', { documentSlug, version: 1 });
+          this.toast('Acceptance recorded.');
+          await this.navigate(true);
+        } catch (error) { this.toast(error.message || 'Could not record acceptance.', 'error'); }
+      },
+
       async toggleDataSaver() {
         try {
           this.dataSaver = await Reel.offline.setDataSaver(!this.dataSaver);
@@ -5634,7 +5667,8 @@
         if (!agreed) { this.signupError = 'Please accept the Terms of Service and Privacy Policy to continue.'; this.signupStep = 4; return; }
         this.signupBusy = true;
         try {
-          await Reel.api('POST', '/public/signup', { centreName, ownerName, ownerEmail, password, planKey: planKey || undefined, includeSetup: includeSetup === true });
+          await Reel.api('POST', '/public/signup', { centreName, ownerName, ownerEmail, password,
+            planKey: planKey || undefined, includeSetup: includeSetup === true, acceptDpa: agreed === true });
           this.signupDone = true;
         } catch (error) {
           this.signupError = error.message || 'We could not create your account. Please check the details and try again.';

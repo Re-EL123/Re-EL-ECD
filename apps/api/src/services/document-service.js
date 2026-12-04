@@ -106,6 +106,28 @@ const DEFAULT_DOCUMENTS = [
     sec('7. Document corrective actions', ['Keep one incident record with timeline, evidence register, containment steps and notification copies. Review root cause within ten business days, assign corrective actions with owners and due dates, verify completion, update controls and policies, and retain the record under the centre’s retention policy and any legal hold.'], ['Full playbook and templates: docs/breach-response.md.']),
     sec('Contacts', ['Re-EL: privacy@re-el.co.za · support@re-el.co.za. Information Regulator: enquiries@inforegulator.org.za · 010 023 5200 · toll free 0800 017 160. Confirm current details in the Regulator’s latest guidance.'])
   ]),
+  legal('security', 'Security & Anti-Scam', 'What we will never do, how to verify a Re-EL staff member, and how to report anything suspicious.', [
+    'This page is written for centre owners, principals and parents. Scammers impersonate software providers. If anything you receive differs from what is described here, treat it as suspicious.',
+    'Re-EL ECD staff will never ask for your password, TOTP / authenticator code, collection PIN or a payment by phone, WhatsApp, SMS or email.'
+  ], [
+    sec('Never asked for', ['Passwords, authenticator codes, collection PINs and payments are never requested by phone, WhatsApp, SMS or email. Do not share them; report the request.']),
+    sec('How support works', ['Support happens through in-app support cases. Verify a staff member by opening your own case in the workspace. Time-limited “View as” support access requires a support case reference, is visible in Settings → Platform access, expires automatically and is audited.']),
+    sec('Payments', ['Payments are only through PayFast checkout or your workspace — never to a personal account, by gift card or by crypto. We never contact parents directly for money or data outside messages the centre configured.']),
+    sec('Reporting', ['Report suspected impersonation to support@re-el.co.za and privacy@re-el.co.za with the message, number or link. Change your password and ask your administrator to revoke sessions if you think an account was compromised.']),
+    sec('How we use data', ['We do not sell personal information, market to children or families, or train third-party AI on it. Consent-gated diagnostics never include children’s names, medical notes, form answers or record identifiers.']),
+    sec('Security basics', ['Neon PostgreSQL with PITR, private Cloudflare R2 with signed URLs, salted password hashes, MFA, short-lived sessions, audited admin actions and encrypted nightly backups.']),
+    sec('Legal review status', ['The Operator / Data Processing Agreement and Breach Response Procedure are published drafts awaiting attorney and Information Officer review. They are marked as drafts on those pages.']),
+    sec('Contact', ['support@re-el.co.za · privacy@re-el.co.za · Information Regulator: enquiries@inforegulator.org.za'])
+  ]),
+  legal('subprocessors', 'Sub-processors', 'Who may process information on behalf of Re-EL ECD, and how we notify you of changes.', [
+    'Last updated: 4 December 2026. We give at least 30 days’ notice of a new sub-processor and the centre may object on reasonable grounds or terminate the affected Service.',
+    'Each provider is bound by written confidentiality and security terms. Cross-border transfers rely on POPIA section 72 safeguards or another lawful basis.'
+  ], [
+    sec('Hosting and database', ['Vercel — application and API hosting, scheduled jobs. Neon PostgreSQL — managed database, backups and PITR. GitHub Pages or another static host — web delivery.']),
+    sec('Storage and communications', ['Cloudflare R2 — private object storage for media, backups and exports with signed short-lived URLs. Resend — transactional email. textbee, Africa’s Talking or Twilio — opt-in SMS. Web Push via VAPID.']),
+    sec('Payments and analytics', ['PayFast — hosted checkout; no full card numbers stored. Google Analytics 4 and Search Console — consent-gated aggregate usage and verification. Google Fonts and Open-Meteo — presentation and weather; no child data.']),
+    sec('Governance', ['To object to a sub-processor or request contract terms, email privacy@re-el.co.za. We review this register at least annually and when a provider changes.'])
+  ]),
 
   manual('platform_super_admin', 'Platform Super Admin Manual', 'God\'s-eye administration for the whole platform.', [
     'You are the only role that sees every tenant, user, subscription, settlement and audit event. Your job is to keep the platform safe, billable and trustworthy. Everything you do is audited.'

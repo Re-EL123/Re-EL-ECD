@@ -680,6 +680,55 @@ function register(router) {
     return rows;
   }, { permission: 'audit.read.daycare' });
 
+  // Tenant-visible record of every time platform staff opened a workspace.
+  router.get('/platform-access', async (ctx) => {
+    const { page, pageSize, offset } = parsePagination(ctx.query);
+    const actions = ['platform.impersonation_started', 'platform.impersonation_stopped'];
+    const total = await ctx.db.one(
+      `SELECT COUNT(*)::int AS total FROM audit_events
+       WHERE organisation_id = $1 AND action = ANY($2::text[])`, [ctx.organisationId, actions]
+    );
+    const rows = await ctx.db.many(
+      `SELECT ae.id, ae.action, ae.occurred_at, ae.metadata, ae.resource_id,
+              u.display_name AS actor_name
+       FROM audit_events ae LEFT JOIN users u ON u.id = ae.actor_user_id
+       WHERE ae.organisation_id = $1 AND ae.action = ANY($2::text[])
+       ORDER BY ae.occurred_at DESC LIMIT $3 OFFSET $4`, [ctx.organisationId, actions, pageSize, offset]
+    );
+    const supportIds = rows.map((row) => row.metadata && row.metadata.supportCaseId).filter(Boolean);
+    const cases = supportIds.length
+      ? await ctx.db.many('SELECT id, subject, status FROM support_cases WHERE id = ANY($1::uuid[])', [supportIds])
+      : [];
+    ctx.meta.page = page;
+    ctx.meta.pageSize = pageSize;
+    ctx.meta.total = total.total;
+    return rows.map((row) => Object.assign({}, row, {
+      supportCase: cases.find((entry) => String(entry.id) === String(row.metadata && row.metadata.supportCaseId)) || null
+    }));
+  }, { permission: 'audit.read.daycare' });
+
+  router.get('/legal/acceptance', async (ctx) => ctx.db.many(
+    'SELECT document_slug, version, accepted_at FROM legal_acceptances WHERE organisation_id = $1 ORDER BY accepted_at DESC',
+    [ctx.organisationId]
+  ), { authenticated: true });
+
+  router.post('/legal/acceptance', async (ctx) => {
+    const body = validate(ctx.body || {}, {
+      documentSlug: { type: 'string', enum: ['terms', 'data-processing-agreement', 'security', 'subprocessors'] },
+      version: { type: 'number', min: 1, max: 1000, default: 1 }
+    });
+    await ctx.db.query(
+      `INSERT INTO legal_acceptances (organisation_id, document_slug, version, accepted_by, ip_address)
+       VALUES ($1,$2,$3,$4,$5) ON CONFLICT (organisation_id, document_slug, version) DO NOTHING`,
+      [ctx.organisationId, body.documentSlug, body.version, ctx.user.id, ctx.ip || null]
+    );
+    await recordAudit(ctx.db, ctx, {
+      action: 'legal.acceptance_recorded', resourceType: 'legal_document', resourceId: null,
+      metadata: { documentSlug: body.documentSlug, version: body.version }
+    });
+    return { success: true };
+  }, { permission: 'organisation.settings.manage' });
+
   router.get('/onboarding/checklist', async (ctx) => {
     const org = ctx.organisation;
     const counts = await ctx.db.one(

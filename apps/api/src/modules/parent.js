@@ -545,6 +545,29 @@ function register(router) {
        FROM learner_medical_records WHERE learner_id = $1 AND visibility_level = 'guardian'
        ORDER BY created_at DESC`, [learner.id]
     );
+    const sharedGuardians = await ctx.db.many(
+      `SELECT g.first_name, g.last_name, lg.relationship_type, lg.can_collect,
+              lg.can_receive_reports, lg.can_receive_financial_information,
+              lg.portal_access_status, lg.ends_at
+       FROM learner_guardians lg JOIN guardians g ON g.id = lg.guardian_id
+       WHERE lg.learner_id = $1 AND lg.organisation_id = $2
+       ORDER BY lg.is_primary_contact DESC NULLS LAST, g.last_name`, [learner.id, ctx.organisationId]
+    );
+    const org = await ctx.db.one('SELECT name FROM organisations WHERE id = $1', [ctx.organisationId]);
+    const accessSummary = {
+      centre: org ? org.name : 'Your centre',
+      branch: branch ? branch.name : null,
+      guardians: sharedGuardians,
+      categories: [
+        'Identity, enrolment and classroom — centre staff and guardians linked to this child.',
+        'Attendance, daily reports and development notes — centre staff; shared with you where the centre has enabled it.',
+        'Health and allergy notes — centre staff; only notes the centre marks as guardian-visible are shown to you.',
+        'Photos and videos — only where the centre holds photo consent that has not been withdrawn.',
+        'Invoices and payments — only where you gave permission to receive financial information.'
+      ],
+      note: 'You can withdraw consent at any time in Profile and consent. Withdrawing photo consent stops future sharing and retracts already published photos.',
+      audited: true
+    };
     return {
       learner: {
         id: learner.id, firstName: learner.first_name, lastName: learner.last_name,
@@ -559,7 +582,7 @@ function register(router) {
       } : null,
       classroom, branch, attendance, dailyReports: reports,
       outstandingBalance: canFinance ? roundMoney(balance.outstanding) : null,
-      medical
+      medical, accessSummary
     };
   }, { permission: 'parent.read.own' });
 

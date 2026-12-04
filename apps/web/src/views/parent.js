@@ -230,6 +230,7 @@
           R.detailItem('Email', R.esc(branch.contact_email || '—')) +
           R.detailItem('Phone', R.esc(branch.contact_phone || '—')) +
           '</div>') +
+        this.renderWhoCanSee(child.accessSummary || {}) +
         R.card('Enrolment', '<div class="detail-list">' +
           R.detailItem('Reference', '<span class="mono">' + R.esc(learner.learnerReference || '—') + '</span>') +
           R.detailItem('Status', R.badge(learner.status || '—')) +
@@ -302,6 +303,28 @@
           R.mediaList(r.photo_urls).map((url) => '<div class="media-card">' + R.mediaHtml(url, R.kindForUrl(url), { alt: 'Daily report photo' }) + '</div>').join('') + '</div>' : '') +
         reactionRow(page, 'daily_report', r.id))).join('') + '</div>' +
         (reports.length ? '' : R.emptyState('No daily reports yet', 'Daily reports appear once a teacher shares one.', '', 'notebook-pen'));
+    },
+
+    renderWhoCanSee(summary) {
+      const guardians = (summary.guardians || []).map((g) =>
+        '<div class="kpi-row"><span class="kpi-label">' + R.esc([g.first_name, g.last_name].filter(Boolean).join(' ') || 'Guardian') +
+        (g.relationship_type ? ' (' + R.esc(g.relationship_type) + ')' : '') + '</span>' +
+        '<span class="kpi-value">' + (g.can_receive_reports ? 'Reports' : '') +
+        (g.can_receive_financial_information ? ' · Fees' : '') +
+        (g.can_collect ? ' · Can collect' : '') + '</span></div>').join('');
+      return R.card('Who can see your child’s information',
+        '<div class="detail-list">' +
+          R.detailItem('Centre', R.esc(summary.centre || 'Your centre')) +
+          (summary.branch ? R.detailItem('Branch', R.esc(summary.branch)) : '') +
+          '</div>' +
+        '<p class="muted small" style="margin-top:10px">The centre and its authorised staff manage your child’s records. These people and categories apply:</p>' +
+        '<div class="kpi-list">' + (guardians || '<div class="muted small">No linked guardians listed.</div>') + '</div>' +
+        '<ul class="muted small" style="padding-left:18px;margin:10px 0">' +
+          (summary.categories || []).map((line) => '<li>' + R.esc(line) + '</li>').join('') +
+        '</ul>' +
+        '<p class="muted small">' + R.esc(summary.note || 'You can withdraw consent at any time.') + '</p>' +
+        (summary.audited ? '<p class="muted small"><i data-lucide="shield-check"></i> Access to records is logged.</p>' : '') +
+        '<a class="btn btn-sm btn-ghost" href="#/parent/settings">' + R.icon('settings') + ' Manage consent</a>');
     }
   };
 

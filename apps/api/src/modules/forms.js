@@ -842,9 +842,23 @@ function register(router) {
     await ctx.db.query(
       "UPDATE consent_records SET status = 'withdrawn', withdrawn_at = now() WHERE id = $1", [record.id]
     );
+    // Withdrawal must be meaningful: stop sharing already published photos.
+    const retracted = { dailyReports: 0, observations: 0 };
+    if (record.learner_id && /photo|image|media/i.test(String(record.consent_type || ''))) {
+      const reports = await ctx.db.query(
+        'UPDATE daily_reports SET shared_with_guardians = false WHERE learner_id = $1 AND shared_with_guardians = true',
+        [record.learner_id]
+      );
+      const observations = await ctx.db.query(
+        `UPDATE learner_observations SET photo_urls = '[]'::jsonb
+         WHERE learner_id = $1 AND jsonb_array_length(photo_urls) > 0`, [record.learner_id]
+      );
+      retracted.dailyReports = reports.rowCount || 0;
+      retracted.observations = observations.rowCount || 0;
+    }
     await recordAudit(ctx.db, ctx, {
       action: 'consent.withdrawn', resourceType: 'consent_record', resourceId: record.id,
-      metadata: { reason: body.reason || null }
+      metadata: { reason: body.reason || null, retracted }
     });
     return ctx.db.one('SELECT * FROM consent_records WHERE id = $1', [record.id]);
   }, { permission: ['consent.manage.daycare', 'parent.forms.submit.own'], permissionMode: 'any' });

@@ -13,7 +13,7 @@ test('tenant self-signup is gated by the platform allowTenantSignup setting', as
     centreName: 'Rainbow Early Learning',
     ownerName: 'Nomsa Dlamini',
     ownerEmail: 'nomsa@rainbow.local',
-    password: 'Rainbow-Pass-123!',
+    password: 'Rainbow-Pass-123!', acceptDpa: true,
     planKey: 'seedling'
   };
 
@@ -54,7 +54,7 @@ test('tenant self-signup is gated by the platform allowTenantSignup setting', as
     centreName: 'Sunrise Academy',
     ownerName: 'Sipho Ndlovu',
     ownerEmail: 'sipho@sunrise.local',
-    password: 'Sunrise-Pass-123!',
+    password: 'Sunrise-Pass-123!', acceptDpa: true,
     planKey: 'no-such-plan'
   });
   assert.equal(badPlan.status, 422, badPlan.text);
@@ -65,7 +65,7 @@ test('tenant self-signup is gated by the platform allowTenantSignup setting', as
     centreName: 'Sunrise Academy',
     ownerName: 'Sipho Ndlovu',
     ownerEmail: 'sipho@sunrise.local',
-    password: 'Sunrise-Pass-123!'
+    password: 'Sunrise-Pass-123!', acceptDpa: true,
   });
   assert.equal(reblocked.status, 403, reblocked.text);
 });
@@ -99,7 +99,7 @@ test('signup without choosing a plan still starts a real trial with limits', asy
     centreName: 'No Plan Choice Centre',
     ownerName: 'Thandi Nkosi',
     ownerEmail: 'thandi@noplan.local',
-    password: 'Noplan-Pass-123!'
+    password: 'Noplan-Pass-123!', acceptDpa: true,
     // deliberately no planKey — this is the form's previous default
   });
   assert.equal(created.status, 201, created.text);

@@ -83,7 +83,13 @@ test('impersonation can start and stop, records itself in the audit trail and ne
   const target = users.data.find((user) => user.email === 'teacher@littlesprouts.local');
   assert.ok(target);
 
-  const started = await client.post('/platform/users/' + target.id + '/impersonate', {});
+  const { organisationId } = await principal();
+  const supportCase = await client.post('/platform/support-cases', {
+    organisationId, subject: 'Support access verification', description: 'Verifying time-limited support access and tenant visibility.'
+  });
+  assert.equal(supportCase.status, 201, supportCase.text);
+  const accessBody = { supportCaseId: supportCase.data.id, reason: 'Verifying the support access flow.' };
+  const started = await client.post('/platform/users/' + target.id + '/impersonate', accessBody);
   assert.equal(started.status, 200, started.text);
   assert.equal(started.data.impersonating, true);
   assert.ok(started.data.csrfToken);
@@ -102,18 +108,18 @@ test('impersonation can start and stop, records itself in the audit trail and ne
   assert.equal(back.data.user.email, 'platform@re-el-ecd.local');
   assert.equal(back.data.impersonated, null);
 
-  const self = await client.post('/platform/users/' + me.id + '/impersonate', {});
+  const self = await client.post('/platform/users/' + me.id + '/impersonate', accessBody);
   assert.equal(self.status, 409);
 
   const otherAdmins = await client.get('/platform/users?q=platformfinance@re-el-ecd.local');
   const financeAdmin = otherAdmins.data.find((user) => user.email === 'platformfinance@re-el-ecd.local');
   if (financeAdmin) {
-    const blocked = await client.post('/platform/users/' + financeAdmin.id + '/impersonate', {});
+    const blocked = await client.post('/platform/users/' + financeAdmin.id + '/impersonate', accessBody);
     assert.equal(blocked.status, 409);
   }
 
-  const { client: tenantClient, organisationId } = await principal();
-  const denied = await tenantClient.post('/platform/users/' + target.id + '/impersonate', {}, { organisationId });
+  const { client: tenantClient } = await principal();
+  const denied = await tenantClient.post('/platform/users/' + target.id + '/impersonate', accessBody, { organisationId });
   assert.equal(denied.status, 403);
 
   const startedAudit = await db.one(

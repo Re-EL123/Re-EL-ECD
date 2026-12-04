@@ -148,6 +148,7 @@ function register(router) {
       ownerName: { type: 'string', min: 2, max: 120 },
       ownerEmail: { type: 'string', email: true, max: 255 },
       password: { type: 'string', min: 10, max: 200 },
+      acceptDpa: { type: 'boolean' },
       planKey: { type: 'string', max: 40, optional: true },
       timezone: { type: 'string', max: 64, optional: true },
       includeSetup: { type: 'boolean', optional: true }
@@ -201,6 +202,14 @@ function register(router) {
       requireEmailVerification: true,
       source: 'self-signup'
     }, null);
+
+    for (const slug of ['terms', 'data-processing-agreement']) {
+      await ctx.db.query(
+        `INSERT INTO legal_acceptances (organisation_id, document_slug, version, accepted_by, ip_address)
+         VALUES ($1,$2,1,$3,$4) ON CONFLICT (organisation_id, document_slug, version) DO NOTHING`,
+        [result.organisation.id, slug, result.owner.id, ctx.ip || null]
+      );
+    }
 
     // Verification token: hashed at rest, single use, valid for 48 hours.
     const verifyToken = randomToken(24);
@@ -1846,6 +1855,10 @@ function register(router) {
   // administrator's own session is untouched; the impersonation session is
   // revoked by the administrator (or expires after 30 minutes).
   router.post('/platform/users/:id/impersonate', async (ctx) => {
+    const body = validate(ctx.body || {}, {
+      supportCaseId: { type: 'string', uuid: true },
+      reason: { type: 'string', min: 5, max: 500 }
+    });
     const target = await ctx.db.one('SELECT * FROM users WHERE id = $1', [ctx.params.id]);
     if (!target) throw new AppError('NOT_FOUND');
     if (target.status !== 'active') {
@@ -1862,6 +1875,21 @@ function register(router) {
     if (targetIsPlatformAdmin) {
       fail('CONFLICT', null, 'Platform administrators cannot be impersonated.');
     }
+    const supportCase = await ctx.db.one(
+      "SELECT * FROM support_cases WHERE id = $1 AND status IN ('open','in_progress')", [body.supportCaseId]
+    );
+    if (!supportCase) fail('VALIDATION', [{ field: 'supportCaseId', message: 'Select an open support case.' }]);
+    if (supportCase.access_granted_until && new Date(supportCase.access_granted_until) < new Date()) {
+      fail('CONFLICT', null, 'Access consent for this support case has expired.');
+    }
+    const targetOrg = await ctx.db.one(
+      `SELECT o.id, o.name FROM memberships m JOIN organisations o ON o.id = m.organisation_id
+       WHERE m.user_id = $1 AND m.status = 'active' AND o.slug <> 're-el-platform' ORDER BY m.created_at LIMIT 1`,
+      [target.id]
+    );
+    if (!targetOrg || String(supportCase.organisation_id) !== String(targetOrg.id)) {
+      fail('VALIDATION', [{ field: 'supportCaseId', message: 'The support case must belong to the centre being accessed.' }]);
+    }
     const created = await createImpersonationSession(ctx.db, target.id, ctx.user.id, {
       ip: ctx.ip, userAgent: ctx.req.headers['user-agent'] || null
     });
@@ -1873,8 +1901,39 @@ function register(router) {
     ]);
     await recordAudit(ctx.db, ctx, {
       action: 'platform.impersonation_started', resourceType: 'user', resourceId: target.id,
-      metadata: { targetEmail: target.email, impersonatedBy: ctx.user.id }
+      organisationId: targetOrg.id,
+      metadata: { targetEmail: target.email, impersonatedBy: ctx.user.id,
+        adminEmail: ctx.user.email, supportCaseId: body.supportCaseId, reason: body.reason,
+        expiresAt: created.session.expires_at }
     });
+    // Tell the centre what is happening — trust depends on visibility.
+    const owners = await ctx.db.many(
+      `SELECT DISTINCT u.id, u.email, u.display_name FROM memberships m
+       JOIN users u ON u.id = m.user_id
+       JOIN membership_roles mr ON mr.membership_id = m.id
+       JOIN roles r ON r.id = mr.role_id
+       WHERE m.organisation_id = $1 AND m.status = 'active' AND mr.status = 'active'
+         AND r.role_key IN ('organisation_owner','principal')`, [targetOrg.id]
+    );
+    if (owners.length) {
+      await createNotification(ctx.db, { organisationId: targetOrg.id }, {
+        recipientUserIds: owners.map((owner) => owner.id),
+        type: 'support_access', title: 'Re-EL support access',
+        body: ctx.user.display_name + ' opened a time-limited support session for case ' +
+          body.supportCaseId + '. Reason: ' + body.reason,
+        organisationId: targetOrg.id, resourceType: 'support_case', resourceId: body.supportCaseId,
+        url: '/app/settings?tab=accesslog'
+      });
+      for (const owner of owners) {
+        await sendTemplate(ctx.db, 'supportAccessNotice', {
+          to: owner.email, organisationId: targetOrg.id,
+          metadata: { supportCaseId: body.supportCaseId, organisationId: targetOrg.id },
+          data: { name: owner.display_name, admin: ctx.user.display_name || ctx.user.email,
+            reason: body.reason, caseId: body.supportCaseId,
+            expiresAt: created.session.expires_at, centre: targetOrg.name }
+        });
+      }
+    }
     return {
       impersonating: true,
       user: {

@@ -13,7 +13,7 @@ Every protected request is scoped by the `X-Organisation-Id` header (or the
 `organisationId` query parameter). Membership and permissions are resolved
 server-side; a client cannot widen its scope by changing headers.
 
-Generated from the router: **515 routes** across 32 modules.
+Generated from the router: **518 routes** across 32 modules.
 
 ## Access
 
@@ -500,6 +500,13 @@ Generated from the router: **515 routes** across 32 modules.
 | POST | `/leave/:id/review` | leave.manage.daycare |
 | POST | `/leave/bulk` | leave.manage.daycare |
 
+## Legal
+
+| Method | Path | Access |
+| --- | --- | --- |
+| GET | `/legal/acceptance` | Authenticated |
+| POST | `/legal/acceptance` | organisation.settings.manage |
+
 ## Media
 
 | Method | Path | Access |
@@ -664,6 +671,12 @@ Generated from the router: **515 routes** across 32 modules.
 | POST | `/platform/users/:id/revoke-sessions` | Platform only · platform.organisations.manage |
 | POST | `/platform/users/:id/status` | Platform only · platform.organisations.manage |
 | POST | `/platform/users/bulk` | Platform only · platform.organisations.manage |
+
+## Platform Access
+
+| Method | Path | Access |
+| --- | --- | --- |
+| GET | `/platform-access` | audit.read.daycare |
 
 ## Presentations
 

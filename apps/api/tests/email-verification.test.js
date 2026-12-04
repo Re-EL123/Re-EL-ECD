@@ -13,7 +13,7 @@ async function signup(admin, email) {
     centreName: 'Verify Centre ' + Date.now(),
     ownerName: 'Verify Owner',
     ownerEmail: email,
-    password: 'Verify-Pass-2026!'
+    password: 'Verify-Pass-2026!', acceptDpa: true,
   });
   assert.equal(created.status, 201, created.text);
   return { anon, created };

@@ -764,6 +764,28 @@ const templates = {
     };
   },
 
+  supportAccessNotice(data) {
+    return {
+      subject: 'Re-EL support is viewing your workspace',
+      html: layout({
+        brand: data.brand,
+        heading: 'Support access started',
+        intro: (data.admin || 'A Re-EL administrator') + ' opened a time-limited support session for ' +
+          (data.centre || 'your centre') + '.',
+        rows: [
+          { label: 'Reason', value: data.reason || 'Support request' },
+          { label: 'Support case', value: data.caseId || '—' },
+          { label: 'Access ends', value: data.expiresAt ? new Date(data.expiresAt).toLocaleString('en-ZA') : 'within 30 minutes' }
+        ],
+        ctaLabel: 'View the platform access log',
+        ctaUrl: appLink('/#/app/settings?tab=accesslog'),
+        footer: 'You can see every support session in Settings → Platform access. If you do not recognise this, email support@re-el.co.za immediately.'
+      }),
+      text: plain(['Support access started by ' + data.admin, 'Reason: ' + data.reason,
+        'View the access log: ' + appLink('/#/app/settings?tab=accesslog')])
+    };
+  },
+
   dataExportReady(data) {
     return {
       subject: 'Your Re-EL ECD data export is ready',

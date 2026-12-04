@@ -17,7 +17,7 @@ test('a 30-day trial does not issue a payable invoice until it ends', async () =
     centreName: 'Trial Billing Centre',
     ownerName: 'Anita Trial',
     ownerEmail: 'anita@trialbilling.local',
-    password: 'Trial-Pass-123!'
+    password: 'Trial-Pass-123!', acceptDpa: true,
   });
   assert.equal(created.status, 201, created.text);
 

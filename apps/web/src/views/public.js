@@ -63,7 +63,7 @@
         '</div>' +
         '<div class="row" style="margin-top:10px;justify-content:center"><button type="button" class="link-strong small" @click="forgotOpen = !forgotOpen">Forgot password?</button></div>' +
         ((brand && brand.allowTenantSignup) ? '<div class="row" style="margin-top:10px;justify-content:center"><a class="link-strong small" href="#/signup">New centre? Create your account →</a></div>' : '') +
-        '<div class="auth-legal-links"><a href="#/legal/terms">Terms</a><span aria-hidden="true">·</span><a href="#/legal/privacy">Privacy</a><span aria-hidden="true">·</span><a href="#/legal/cookies">Cookies</a><span aria-hidden="true">·</span><a href="#/legal">Legal hub</a></div>' +
+        '<div class="auth-legal-links"><a href="#/legal/terms">Terms</a><span aria-hidden="true">·</span><a href="#/legal/privacy">Privacy</a><span aria-hidden="true">·</span><a href="#/legal/cookies">Cookies</a><span aria-hidden="true">·</span><a href="#/legal/security">Security &amp; anti-scam</a><span aria-hidden="true">·</span><a href="#/legal">Legal hub</a></div>' +
         '<div x-show="forgotOpen" x-cloak style="margin-top:10px">' +
         '<div class="alert alert-success" x-show="resetSent" x-cloak><i data-lucide="check-circle"></i><span x-text="resetSent"></span></div>' +
         '<form @submit.prevent="sendPasswordReset($event)" x-show="!resetSent">' +
@@ -261,7 +261,7 @@
       '</div></div></div>' +
       '<div class="site-wrap site-footer-disclaimer">Using Re-EL ECD does not register an ECD centre or certify legal compliance. South African government ECD registration is separate. <a href="#/legal/safeguarding-disclaimer">Read the disclaimer</a></div>' +
       '<div class="site-wrap site-footer-base"><span>© ' + new Date().getFullYear() + ' ' + R.esc(org.name || '') + '. All rights reserved.</span>' +
-      '<span class="spacer"></span><a href="#/legal/terms">Terms</a><a href="#/legal/privacy">Privacy</a><a href="#/legal/cookies">Cookies</a><a href="#/legal/data-processing-agreement">Data processing</a><a href="#/legal">Legal</a><a href="#/site/' + R.attr(slug) + '/apply">Enquire about a place</a>' +
+      '<span class="spacer"></span><a href="#/legal/terms">Terms</a><a href="#/legal/privacy">Privacy</a><a href="#/legal/cookies">Cookies</a><a href="#/legal/data-processing-agreement">Data processing</a><a href="#/legal/security">Security</a><a href="#/legal">Legal</a><a href="#/site/' + R.attr(slug) + '/apply">Enquire about a place</a>' +
       '<a class="site-parent-link" href="' + R.attr(parentHref()) + '">Parent sign-in</a><a href="' + R.attr(staffHref()) + '">Staff sign in</a></div>' +
       '</footer>';
   }
@@ -1144,7 +1144,7 @@
                 '<div class="kpi-row"><span class="kpi-label">R700 setup package</span><span class="kpi-value" x-text="signupForm.includeSetup ? \'Yes — R700 once-off (added to billing)\' : \'Not now (optional)\'"></span></div>' +
               '</div>' +
             '</div>' +
-            '<label class="check-row" style="margin-top:12px"><input type="checkbox" name="agreed" x-model="signupForm.agreed"> <span>I accept the <a href="#/legal/terms" target="_blank">Terms of Service</a> and <a href="#/legal/privacy" target="_blank">Privacy Policy</a></span></label>' +
+            '<label class="check-row" style="margin-top:12px"><input type="checkbox" name="agreed" x-model="signupForm.agreed"> <span>I accept the <a href="#/legal/terms" target="_blank">Terms of Service</a>, <a href="#/legal/privacy" target="_blank">Privacy Policy</a> and <a href="#/legal/data-processing-agreement" target="_blank">Operator / Data Processing Agreement</a>, and I confirm I may accept on behalf of this centre.</span></label>' +
           '</section>' +
 
           '<div class="signup-actions">' +
@@ -1342,7 +1342,9 @@
     ['/legal/safeguarding', 'Safeguarding'],
     ['/legal/safeguarding-disclaimer', 'Safeguarding & operational disclaimer'],
     ['/legal/data-processing-agreement', 'Operator / Data Processing Agreement'],
-    ['/legal/breach-response', 'Security incident & breach response']
+    ['/legal/breach-response', 'Security incident & breach response'],
+    ['/legal/security', 'Security & anti-scam'],
+    ['/legal/subprocessors', 'Sub-processors']
   ];
 
   // Notices are rendered above the policy body. The DPA is deliberately
@@ -1511,6 +1513,40 @@
         ['7. Document corrective actions', ['Keep one incident record with the timeline, decisions, evidence register, containment steps, copies of every notification and proof of delivery. Within ten business days of containment, review root cause and lessons with the centre, assign corrective actions with owners and due dates, and verify completion. Update controls, permissions, sub-processor information and policies; retain the record under the centre’s retention policy and any legal hold. Repeated incidents with the same cause are escalated to Re-EL’s Information Officer.']],
         ['Contacts', ['Re-EL incident and privacy contact: privacy@re-el.co.za. Support: support@re-el.co.za. Information Regulator: enquiries@inforegulator.org.za, 010 023 5200, toll free 0800 017 160; notifications are lodged at eservices.inforegulator.org.za. Confirm current details in the Regulator’s latest guidance before each incident.']]
       ]
+    },
+    security: {
+      title: 'Security & Anti-Scam',
+      eyebrow: 'Trust & safety',
+      lede: 'What we will never do, how to verify a Re-EL staff member, and how to report anything suspicious.',
+      intro: [
+        'This page is written for centre owners, principals and parents. Scammers impersonate software providers, so we set out exactly how Re-EL ECD does and does not contact you. If anything you receive differs from what is described here, treat it as suspicious.',
+        'This is a trust commitment, not a substitute for the Terms or the Operator / Data Processing Agreement. Where those documents set out legal obligations, they still apply.'
+      ],
+      sections: [
+        ['We will never ask for these', ['Re-EL ECD staff will never ask for your password, your TOTP / authenticator code, a collection PIN, or a payment by phone, WhatsApp, SMS or email. We do not need them to support you. If someone asks, do not share them and report it using the steps below.']],
+        ['How support works', ['Support requests are handled through in-app support cases in your workspace. A Re-EL staff member will not cold-message a parent or centre owner asking to log in, install software, or hand over records.', 'To verify a Re-EL staff member, sign in to your own workspace and open Support → your case. If you did not open a case, contact us through the email address on this page rather than the number or link you received.', 'Where a support case genuinely requires us to view a workspace, we use time-limited “View as” access. It is started by a named platform super administrator, requires a support case reference and reason, expires automatically, and is written to a Platform access log in your Settings that you can see. We do not do this routinely and we do not download data wholesale for our own purposes.']],
+        ['Payments', ['Payments are made only through PayFast checkout or through your own workspace — never to a personal bank account, never by EFT to an individual, and never in response to a phone call or WhatsApp message. Re-EL will not ask you to pay by gift card, voucher or cryptocurrency.', 'Your centre may collect fees from parents only through the payment methods you have configured yourself. We will never contact a parent directly to ask for money or for data outside the messages your centre has configured and sent through the platform.']],
+        ['Reporting suspected impersonation or scams', ['If someone claims to be from Re-EL ECD and asks for credentials, codes, money or children’s data: stop, do not reply, and report it to **support@re-el.co.za** and **privacy@re-el.co.za** with the message, number or link. Check your Settings → Platform access log for any support access you do not recognise.', 'If you believe an account has been compromised, change your password immediately, enable two-factor authentication, and ask your centre administrator to revoke sessions. We will investigate and, where required, report a security compromise as described in the Breach Response Procedure.']],
+        ['How we use data — honestly', ['We do not sell personal information, do not use it to market to children or families, and do not use it to train third-party AI models. Access to records is limited to what a user’s role allows, with tenant isolation and an audit trail.', 'We collect limited, consent-gated diagnostics (which screens are used, taps, scroll depth, device and browser type, and errors) to fix problems. We never put children’s names, medical notes, form answers or record identifiers into analytics. You can decline this in the consent banner.', 'Platform staff can search organisation and learner names to run the service and support centres; this is not routine monitoring of your day-to-day activity, and support access is logged and visible to you.']],
+        ['Security basics', ['Data is hosted on Neon PostgreSQL in the selected region with point-in-time restore, media in private Cloudflare R2 with signed short-lived URLs, and encrypted nightly backups in a separate private bucket. Passwords are salted and hashed; MFA is available; sessions are short-lived; administrative actions are audited.', 'The current list of hosting providers and third parties who may process data is published on the **Sub-processors** page, with a 30-day notice and objection process for changes.']],
+        ['Legal review status', ['We are honest about what has and has not been reviewed: the Operator / Data Processing Agreement and the Breach Response Procedure are published drafts awaiting review by a South African attorney and, where applicable, an appointed Information Officer. They are marked as drafts on those pages. Do not treat them as final legal advice.']],
+        ['Contact', ['Support and scam reports: support@re-el.co.za. Privacy and data requests: privacy@re-el.co.za. Information Regulator: enquiries@inforegulator.org.za.']]
+      ]
+    },
+    subprocessors: {
+      title: 'Sub-processors',
+      eyebrow: 'Transparency',
+      lede: 'Who may process information on behalf of Re-EL ECD, where, and how we notify you of changes.',
+      intro: [
+        'A sub-processor is a third party that processes personal information on our instructions. The centre is the responsible party for the information it enters; Re-EL ECD is normally the operator. This register lists the providers currently used by the Service.',
+        'Last updated: 4 December 2026. We give at least 30 days’ notice of a new sub-processor, and the centre may object on reasonable grounds or terminate the affected Service as set out in the Operator / Data Processing Agreement.'
+      ],
+      sections: [
+        ['Hosting and database', ['Vercel — application and API hosting, scheduled jobs. Neon PostgreSQL — managed database, backups and point-in-time restore. GitHub Pages or another static host — web delivery.']],
+        ['Storage and communications', ['Cloudflare R2 — private object storage for media, backups and exports, served through signed short-lived URLs. Resend — transactional email. textbee, Africa’s Talking or Twilio — SMS where a centre has enabled opt-in. Web Push via VAPID — browser notifications where opted in.']],
+        ['Payments and analytics', ['PayFast — hosted checkout and payment notifications; Re-EL never stores full card numbers. Google Analytics 4 and Google Search Console — consent-gated, aggregated usage and site verification. Google Fonts and Open-Meteo — presentation and weather by configured location; no child data is sent.']],
+        ['How we govern them', ['Each provider is bound by written confidentiality and security terms appropriate to its role. Cross-border transfers rely on POPIA section 72 safeguards or another lawful basis. We review this register at least annually and when a provider changes.', 'To object to a sub-processor or request the current contract terms, email privacy@re-el.co.za.']]
+      ]
     }
   };
 
@@ -1564,7 +1600,7 @@
         : '') + doc.intro.map((p) => '<p>' + R.esc(p) + '</p>').join('') + sections +
       '<hr><p class="small muted">Questions about this document? Email legal@re-el.co.za. For personal information requests use privacy@re-el.co.za (see Privacy Policy).</p>' +
       '</article></div></section>' +
-      '<footer class="public-footer site-footer"><div class="site-wrap site-footer-base"><span>© ' + new Date().getFullYear() + ' ' + R.esc(LEGAL_ENTITY) + '. All rights reserved.</span><span class="spacer"></span><a href="#/legal/terms">Terms</a><a href="#/legal/privacy">Privacy</a><a href="#/legal/cookies">Cookies</a><a href="#/legal/data-processing-agreement">Data processing</a><a href="#/legal/safeguarding-disclaimer">Safeguarding disclaimer</a><a href="#/login">Sign in</a></div></footer>');
+      '<footer class="public-footer site-footer"><div class="site-wrap site-footer-base"><span>© ' + new Date().getFullYear() + ' ' + R.esc(LEGAL_ENTITY) + '. All rights reserved.</span><span class="spacer"></span><a href="#/legal/terms">Terms</a><a href="#/legal/privacy">Privacy</a><a href="#/legal/cookies">Cookies</a><a href="#/legal/data-processing-agreement">Data processing</a><a href="#/legal/safeguarding-disclaimer">Safeguarding disclaimer</a><a href="#/legal/security">Security &amp; anti-scam</a><a href="#/login">Sign in</a></div></footer>');
   }
 
   function renderLegalIndex(ctx) {
@@ -1576,7 +1612,7 @@
     return platformShell(ctx, platformNav(ctx) +
       '<header class="site-page-hero"><div class="site-wrap site-page-hero-inner"><div class="site-eyebrow">Legal</div><h1>Legal hub</h1><p class="lede">Terms, privacy, cookies and the policies that govern Re-EL ECD in South Africa. Last updated ' + R.esc(LEGAL_UPDATED) + '.</p></div></header>' +
       '<section class="public-section"><div class="site-wrap">' + legalNavHtml('#/legal') + '<div class="site-card-grid" style="margin-top:18px">' + cards + '</div></div></section>' +
-      '<footer class="public-footer site-footer"><div class="site-wrap site-footer-base"><span>© ' + new Date().getFullYear() + ' ' + R.esc(LEGAL_ENTITY) + '. All rights reserved.</span><span class="spacer"></span><a href="#/legal/terms">Terms</a><a href="#/legal/privacy">Privacy</a><a href="#/legal/cookies">Cookies</a><a href="#/legal/data-processing-agreement">Data processing</a><a href="#/legal/safeguarding-disclaimer">Safeguarding disclaimer</a></div></footer>');
+      '<footer class="public-footer site-footer"><div class="site-wrap site-footer-base"><span>© ' + new Date().getFullYear() + ' ' + R.esc(LEGAL_ENTITY) + '. All rights reserved.</span><span class="spacer"></span><a href="#/legal/terms">Terms</a><a href="#/legal/privacy">Privacy</a><a href="#/legal/cookies">Cookies</a><a href="#/legal/data-processing-agreement">Data processing</a><a href="#/legal/safeguarding-disclaimer">Safeguarding disclaimer</a><a href="#/legal/security">Security &amp; anti-scam</a></div></footer>');
   }
 
   V.legalIndex = { render(ctx) { return renderLegalIndex(ctx); } };
@@ -1588,6 +1624,8 @@
   V.legalSafeguardingDisclaimer = legalDocViews('safeguarding-disclaimer');
   V.legalDataProcessingAgreement = legalDocViews('data-processing-agreement');
   V.legalBreachResponse = legalDocViews('breach-response');
+  V.legalSecurity = legalDocViews('security');
+  V.legalSubprocessors = legalDocViews('subprocessors');
 
   V.verifyEmail = {
     async load(ctx) {

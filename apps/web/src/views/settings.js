@@ -80,9 +80,11 @@ window.Reel.renderGateQr = function (targetId) {
         R.api('GET', '/push/preferences').catch(() => null),
         ctx.has('reports.export.daycare') ? R.api('GET', '/data-exports').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
         window.Reel && Reel.offline ? Reel.offline.listPacks().catch(() => []) : Promise.resolve([]),
-        window.Reel && Reel.offline ? Reel.offline.getDataSaver().catch(() => false) : Promise.resolve(false)
+        window.Reel && Reel.offline ? Reel.offline.getDataSaver().catch(() => false) : Promise.resolve(false),
+        ctx.has('audit.read.daycare') ? R.api('GET', '/platform-access').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+        R.api('GET', '/legal/acceptance').catch(() => ({ data: [] }))
       ]);
-      const [organisation, settings, onboarding, branches, themes, billing, push, dataExports, offlinePacks, dataSaver] = settled;
+      const [organisation, settings, onboarding, branches, themes, billing, push, dataExports, offlinePacks, dataSaver, platformAccess, legalAcceptance] = settled;
       return {
         organisation: organisation.status === 'fulfilled' ? organisation.value.data : null,
         settings: settings.status === 'fulfilled' ? settings.value.data : {},
@@ -93,7 +95,9 @@ window.Reel.renderGateQr = function (targetId) {
         pushPreferences: push.status === 'fulfilled' && push.value ? (push.value.data || []) : [],
         dataExports: dataExports.status === 'fulfilled' && dataExports.value ? (dataExports.value.data || []) : [],
         offlinePacks: offlinePacks.status === 'fulfilled' && offlinePacks.value ? offlinePacks.value : [],
-        dataSaver: dataSaver.status === 'fulfilled' ? dataSaver.value : false
+        dataSaver: dataSaver.status === 'fulfilled' ? dataSaver.value : false,
+        platformAccess: platformAccess.status === 'fulfilled' && platformAccess.value ? (platformAccess.value.data || []) : [],
+        legalAcceptance: legalAcceptance.status === 'fulfilled' && legalAcceptance.value ? (legalAcceptance.value.data || []) : []
       };
     },
 
@@ -114,8 +118,8 @@ window.Reel.renderGateQr = function (targetId) {
       return R.pageHead('Settings', 'How the centre is configured — the details every other screen depends on.',
         (canUpdate ? '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'organisation\')">' + R.icon('building-2') + ' Edit organisation</button>' : '') +
         (canManageBranches ? '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'branch\')">' + R.icon('plus') + ' Add branch</button>' : '')) +
-        R.tabs([{ key: 'organisation', label: 'Organisation' }, { key: 'branding', label: 'Branding' }, { key: 'branches', label: 'Branches (' + branches.length + ')' }, { key: 'operations', label: 'Operations' }, { key: 'data', label: 'Data & backups' }, { key: 'gateqr', label: 'Gate QR' }, { key: 'onboarding', label: 'Setup checklist' }, { key: 'billing', label: 'Billing & payments' }, { key: 'security', label: 'My security' }], tab) +
-        (tab === 'branches' ? this.renderBranches(ctx, page) : tab === 'branding' ? this.renderBranding(ctx, page) : tab === 'operations' ? this.renderOperations(ctx, settings, hours, attendance, notifications, retention, canManageSettings, page, myPush) : tab === 'data' ? this.renderDataExports(ctx, page) : tab === 'gateqr' ? this.renderGateQr(org) : tab === 'onboarding' ? this.renderOnboarding(onboarding) : tab === 'billing' ? this.renderBilling(ctx, page, canManageSettings) : tab === 'security' ? this.renderSecurity(ctx) : this.renderOrganisation(org, branches, settings));
+        R.tabs([{ key: 'organisation', label: 'Organisation' }, { key: 'branding', label: 'Branding' }, { key: 'branches', label: 'Branches (' + branches.length + ')' }, { key: 'operations', label: 'Operations' }, { key: 'data', label: 'Data & backups' }, { key: 'accesslog', label: 'Platform access' }, { key: 'gateqr', label: 'Gate QR' }, { key: 'onboarding', label: 'Setup checklist' }, { key: 'billing', label: 'Billing & payments' }, { key: 'security', label: 'My security' }], tab) +
+        (tab === 'branches' ? this.renderBranches(ctx, page) : tab === 'branding' ? this.renderBranding(ctx, page) : tab === 'operations' ? this.renderOperations(ctx, settings, hours, attendance, notifications, retention, canManageSettings, page, myPush) : tab === 'data' ? this.renderDataExports(ctx, page) : tab === 'accesslog' ? this.renderPlatformAccess(ctx, page) : tab === 'gateqr' ? this.renderGateQr(org) : tab === 'onboarding' ? this.renderOnboarding(onboarding) : tab === 'billing' ? this.renderBilling(ctx, page, canManageSettings) : tab === 'security' ? this.renderSecurity(ctx) : this.renderOrganisation(org, branches, settings));
     },
 
     renderSecurity(ctx) {
@@ -335,6 +339,34 @@ window.Reel.renderGateQr = function (targetId) {
           (item.complete ? '<span class="badge badge-green">Done</span>' : '<span class="badge badge-sun">To do</span>') + '</div>').join('') + '</div>');
     },
 
+    renderPlatformAccess(ctx, page) {
+      if (!ctx.has('audit.read.daycare')) {
+        return R.emptyState('Not available', 'Ask an owner or principal for access to the platform access log.', '', 'shield');
+      }
+      const rows = page.platformAccess || [];
+      const list = rows.length ? R.table({ rows, compact: true, columns: [
+        { label: 'When', render: (row) => R.date(row.occurred_at) + ' ' + R.time(row.occurred_at) },
+        { label: 'Event', render: (row) => R.esc(row.action === 'platform.impersonation_started' ? 'Support session started' : 'Support session ended') },
+        { label: 'By', render: (row) => R.esc(row.metadata && row.metadata.adminEmail ? row.metadata.adminEmail : (row.actor_name || 'Re-EL')) },
+        { label: 'Support case', render: (row) => row.supportCase ? R.esc(row.supportCase.subject) : R.esc((row.metadata && row.metadata.supportCaseId) || '—') },
+        { label: 'Reason', render: (row) => R.esc((row.metadata && row.metadata.reason) || '—') },
+        { label: 'Until', render: (row) => row.metadata && row.metadata.expiresAt ? R.time(row.metadata.expiresAt) : '—' }
+      ] }) : R.emptyState('No support access', 'No Re-EL staff member has opened a support session for this centre.', '', 'shield-check');
+
+      return R.pageHead('Platform access',
+        'Every time Re-EL support opened this workspace — who did it, why, and when it ended.') +
+        '<div class="section"><div class="alert alert-info"><i data-lucide="shield-check"></i><span>' +
+          'Support access is time-limited, requires an open support case and a stated reason, and is recorded here automatically. ' +
+          'If you do not recognise an entry, email support@re-el.co.za immediately.' +
+        '</span></div></div>' +
+        '<div class="section">' + R.card('Support sessions', list) + '</div>' +
+        '<div class="section">' + R.card('Our commitments', '<div class="detail-list">' +
+          R.detailItem('Passwords and codes', 'Re-EL will never ask for your password, TOTP code, PIN or payment by phone or email.') +
+          R.detailItem('Payments', 'Only through PayFast or your workspace — never to a personal account.') +
+          R.detailItem('Full policy', '<a href="#/legal/security">Security &amp; anti-scam</a>') +
+          '</div>') + '</div>';
+    },
+
     renderDataExports(ctx, page) {
       if (!ctx.has('reports.export.daycare')) {
         return R.emptyState('Not available', 'Ask an owner or principal for access to data exports.', '', 'shield');
@@ -359,6 +391,13 @@ window.Reel.renderGateQr = function (targetId) {
           'The export is a ZIP of CSV/JSON files for every record type, plus a media manifest with 24-hour download links. ' +
           'It contains children’s personal information, medical notes and financial records — store it securely and delete it when no longer needed.' +
         '</span></div></div>' +
+        '<div class="section">' + R.card('Legal acceptance', '<div class="detail-list">' +
+          R.detailItem('Terms of Service', (page.legalAcceptance || []).some((a) => a.document_slug === 'terms')
+            ? R.badge('accepted') : '<button class="btn btn-sm btn-secondary" @click="acceptLegal(\'terms\')">Accept</button>') +
+          R.detailItem('Operator / Data Processing Agreement', (page.legalAcceptance || []).some((a) => a.document_slug === 'data-processing-agreement')
+            ? R.badge('accepted') + ' <span class="muted small">Draft v1 — pending attorney review</span>'
+            : '<button class="btn btn-sm btn-secondary" @click="acceptLegal(\'data-processing-agreement\')">Accept draft</button>') +
+          '</div><p class="muted small" style="margin-top:10px">Acceptances are timestamped and kept for audit. The DPA is a draft pending legal review — see the <a href="#/legal/security">legal review status</a>.</p>') + '</div>' +
         '<div class="grid grid-2 section">' +
           R.card('Scheduled exports', '<div class="detail-list">' +
             R.detailItem('Status', R.badge(schedule.enabled ? 'active' : 'off')) +
