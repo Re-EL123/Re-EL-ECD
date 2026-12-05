@@ -20,7 +20,7 @@
   }
   function writeConsent(value) {
     try { window.localStorage.setItem(CONSENT_KEY, value); }
-    catch (error) { /* private browsing — remember for this page only */ }
+    catch (error) { /* private browsing, remember for this page only */ }
   }
 
   // Deploy-time config is the fallback; platform settings can override this

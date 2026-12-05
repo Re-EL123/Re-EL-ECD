@@ -37,7 +37,7 @@ window.Reel.renderGateQr = function (targetId) {
     if (prefs.types && Array.isArray(prefs.types) && prefs.types.length) {
       deviceLines.push(R.detailItem('Which alerts', prefs.types.map((t) => '<span class="badge badge-muted">' + R.esc(t.replace(/_/g, ' ')) + '</span>').join(' ')));
     }
-    return R.card('Push notifications', '<p class="muted small" style="margin-bottom:10px">Hear straight away when a report, observation or announcement is shared with you — right on this device.</p>' +
+    return R.card('Push notifications', '<p class="muted small" style="margin-bottom:10px">Hear straight away when a report, observation or announcement is shared with you, right on this device.</p>' +
       '<div class="detail-list">' + deviceLines.join('') + '</div>' +
       '<div class="btn-group" style="margin-top:12px">' +
         '<button class="btn btn-sm ' + (prefs.enabled ? 'btn-secondary' : 'btn-primary') + '" @click="pushToggle()">' + (prefs.enabled ? 'Disable on this device' : R.icon('bell') + ' Enable on this device') + '</button>' +
@@ -57,14 +57,14 @@ window.Reel.renderGateQr = function (targetId) {
       : '<span class="badge badge-muted">Hidden</span>';
     const toggle = canManage
       ? '<div class="btn-group">' + (enabled
-        ? '<button class="btn btn-sm btn-secondary" @click="act(\'PATCH\',\'/organisations/current/settings\',{settings:{ncf:{enabled:false}}},{successMessage:\'Official NCF curriculum hidden — your own content is unaffected\'})">Hide official pack</button>'
+        ? '<button class="btn btn-sm btn-secondary" @click="act(\'PATCH\',\'/organisations/current/settings\',{settings:{ncf:{enabled:false}}},{successMessage:\'Official NCF curriculum hidden, your own content is unaffected\'})">Hide official pack</button>'
         : '<button class="btn btn-sm btn-primary" @click="act(\'PATCH\',\'/organisations/current/settings\',{settings:{ncf:{enabled:true}}},{successMessage:\'Official NCF curriculum enabled for this centre\'})">' + R.icon('badge-check') + ' Enable official pack</button>') + '</div>'
       : '';
     return R.card('Official NCF curriculum', '<div class="detail-list">' +
       R.detailItem('Status', statusBadge) +
       R.detailItem('Included in your plan', '<span class="badge badge-green">Yes, at no cost</span>') +
       '</div>' +
-      '<div class="alert alert-info" style="margin:10px 0">' + R.icon('badge-check') + '<span>An official starter curriculum aligned to the <strong>South African National Curriculum Framework (Birth to Four)</strong> — official modules, play-based lesson plans and activities across the six ELDAs and three age bands. Optional: your own frameworks remain the centre of your practice. Adapt any piece into your workspace; it keeps its NCF attribution.</span></div>' +
+      '<div class="alert alert-info" style="margin:10px 0">' + R.icon('badge-check') + '<span>An official starter curriculum aligned to the <strong>South African National Curriculum Framework (Birth to Four)</strong>, official modules, play-based lesson plans and activities across the six ELDAs and three age bands. Optional: your own frameworks remain the centre of your practice. Adapt any piece into your workspace; it keeps its NCF attribution.</span></div>' +
       toggle);
   }
 
@@ -115,7 +115,7 @@ window.Reel.renderGateQr = function (targetId) {
       const attendance = settings.attendancePolicy || {};
       const notifications = settings.notificationPreferences || {};
       const retention = settings.dataRetention || {};
-      return R.pageHead('Settings', 'How the centre is configured — the details every other screen depends on.',
+      return R.pageHead('Settings', 'How the centre is configured, the details every other screen depends on.',
         (canUpdate ? '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'organisation\')">' + R.icon('building-2') + ' Edit organisation</button>' : '') +
         (canManageBranches ? '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'branch\')">' + R.icon('plus') + ' Add branch</button>' : '')) +
         R.tabs([{ key: 'organisation', label: 'Organisation' }, { key: 'branding', label: 'Branding' }, { key: 'branches', label: 'Branches (' + branches.length + ')' }, { key: 'operations', label: 'Operations' }, { key: 'data', label: 'Data & backups' }, { key: 'accesslog', label: 'Platform access' }, { key: 'gateqr', label: 'Gate QR' }, { key: 'onboarding', label: 'Setup checklist' }, { key: 'billing', label: 'Billing & payments' }, { key: 'security', label: 'My security' }], tab) +
@@ -127,7 +127,7 @@ window.Reel.renderGateQr = function (targetId) {
       const passwordCard = R.card('Password',
         '<p class="muted small">Change the password you use to sign in to Re-EL ECD. You will need your current password.</p>' +
         '<div class="btn-group" style="margin-top:12px"><button class="btn btn-secondary" @click="openNamedModal(\'changePassword\')">' + R.icon('lock') + ' Change password</button></div>');
-      const mfaCard = '<div class="card section" x-data="{ step: \'idle\', secret: \'\', otpauthUri: \'\', code: \'\', backupCodes: [], busy: false, error: null, copied: false, startSetup: async function () { var self = this; self.busy = true; self.error = null; try { var res = await window.Reel.api(\'POST\', \'/auth/mfa/setup\', {}); self.secret = (res.data || {}).secret || \'\'; self.otpauthUri = (res.data || {}).otpauthUri || \'\'; self.step = \'setup\'; setTimeout(function () { var el = document.getElementById(\'mfa-qr\'); if (el && window.QRCodeStyling) { el.innerHTML = \'\'; try { new window.QRCodeStyling({ width: 176, height: 176, margin: 2, data: self.otpauthUri, dotsOptions: { color: \'#111111\', type: \'rounded\' }, backgroundOptions: { color: \'#ffffff\' } }).append(el); } catch (e) { el.innerHTML = \'<p>QR failed to render — use the secret below.</p>\'; } } }, 80); } catch (e) { self.error = e.message || \'Could not start setup.\'; } finally { self.busy = false; } }, confirmEnable: async function () { var self = this; self.busy = true; self.error = null; try { var res = await window.Reel.api(\'POST\', \'/auth/mfa/enable\', { code: self.code }); self.backupCodes = ((res.data || {}).backupCodes) || []; self.step = \'backup\'; } catch (e) { self.error = e.message || \'That code is not right.\'; } finally { self.busy = false; } }, disable: async function () { var self = this; self.busy = true; self.error = null; try { await window.Reel.api(\'POST\', \'/auth/mfa/disable\', { code: self.code }); window.ReelApp && window.ReelApp.toast ? window.ReelApp.toast(\'Two-factor authentication is off.\', \'success\') : null; window.location.reload(); } catch (e) { self.error = e.message || \'That code is not right.\'; } finally { self.busy = false; } } }">' +
+      const mfaCard = '<div class="card section" x-data="{ step: \'idle\', secret: \'\', otpauthUri: \'\', code: \'\', backupCodes: [], busy: false, error: null, copied: false, startSetup: async function () { var self = this; self.busy = true; self.error = null; try { var res = await window.Reel.api(\'POST\', \'/auth/mfa/setup\', {}); self.secret = (res.data || {}).secret || \'\'; self.otpauthUri = (res.data || {}).otpauthUri || \'\'; self.step = \'setup\'; setTimeout(function () { var el = document.getElementById(\'mfa-qr\'); if (el && window.QRCodeStyling) { el.innerHTML = \'\'; try { new window.QRCodeStyling({ width: 176, height: 176, margin: 2, data: self.otpauthUri, dotsOptions: { color: \'#111111\', type: \'rounded\' }, backgroundOptions: { color: \'#ffffff\' } }).append(el); } catch (e) { el.innerHTML = \'<p>QR failed to render, use the secret below.</p>\'; } } }, 80); } catch (e) { self.error = e.message || \'Could not start setup.\'; } finally { self.busy = false; } }, confirmEnable: async function () { var self = this; self.busy = true; self.error = null; try { var res = await window.Reel.api(\'POST\', \'/auth/mfa/enable\', { code: self.code }); self.backupCodes = ((res.data || {}).backupCodes) || []; self.step = \'backup\'; } catch (e) { self.error = e.message || \'That code is not right.\'; } finally { self.busy = false; } }, disable: async function () { var self = this; self.busy = true; self.error = null; try { await window.Reel.api(\'POST\', \'/auth/mfa/disable\', { code: self.code }); window.ReelApp && window.ReelApp.toast ? window.ReelApp.toast(\'Two-factor authentication is off.\', \'success\') : null; window.location.reload(); } catch (e) { self.error = e.message || \'That code is not right.\'; } finally { self.busy = false; } } }">' +
         '<div class="card-head"><h3>' + R.icon('shield-check') + ' Two-factor authentication</h3>' +
           (mfa ? '<span class="badge badge-green">On</span>' : '<span class="badge badge-muted">Off</span>') + '</div>' +
         '<p class="muted small">After your password, a 6-digit code from an authenticator app on your phone. Stops a stolen password from ever opening the centre.</p>' +
@@ -141,15 +141,15 @@ window.Reel.renderGateQr = function (targetId) {
             '<code class="mono" style="display:block;word-break:break-all;font-size:0.85rem;background:var(--surface-2);padding:8px 10px;border-radius:8px" x-text="secret"></code></div></div>' +
             '<div class="field"><label class="field-label">Enter the 6-digit code it shows</label><input class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" x-model="code" placeholder="123456"></div>' +
             '<div class="btn-group"><button class="btn btn-primary" :disabled="busy" @click="$data.confirmEnable()">Turn it on</button><button class="btn btn-ghost" @click="step = \'idle\'">Cancel</button></div></div>' +
-            '<div x-show="step === \'backup\'" x-cloak><div class="alert alert-warn"><i data-lucide="alert-triangle"></i><span>These are your recovery codes — shown <strong>once</strong>. Save them somewhere safe (a manager password app, a printed card in the safe). Each works once.</span></div>' +
+            '<div x-show="step === \'backup\'" x-cloak><div class="alert alert-warn"><i data-lucide="alert-triangle"></i><span>These are your recovery codes, shown <strong>once</strong>. Save them somewhere safe (a manager password app, a printed card in the safe). Each works once.</span></div>' +
             '<div class="mono" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0">' +
               '<template x-for="code in backupCodes" :key="code"><code class="mono" style="background:var(--surface-2);padding:6px 8px;border-radius:6px;font-size:0.8rem" x-text="code"></code></template>' +
             '</div>' +
             '<button class="btn btn-primary" @click="window.location.reload()">I have saved them</button></div></div>') +
         '</div>';
       const whyCard = R.card('Why this matters',
-        '<p class="muted small">Your account can unenroll incidents, release children from the gate, publish reports to families and move money. A password alone is not enough — two factors is the same standard banks use.</p>' +
-        '<p class="muted small" style="margin-top:8px">Questions? Your principal can reset your password, but nobody can reset your authenticator — that is the point. If you lose your phone, use one of the recovery codes you saved when enabling MFA.</p>');
+        '<p class="muted small">Your account can unenroll incidents, release children from the gate, publish reports to families and move money. A password alone is not enough, two factors is the same standard banks use.</p>' +
+        '<p class="muted small" style="margin-top:8px">Questions? Your principal can reset your password, but nobody can reset your authenticator, that is the point. If you lose your phone, use one of the recovery codes you saved when enabling MFA.</p>');
       const fb = window.Reel && Reel.feedback ? Reel.feedback.prefs() : { sound: false, haptics: false };
       const feedbackCard = R.card('Feedback & cues',
         '<p class="muted small">Small sounds and device taps confirm actions. Both are off when your device asks for reduced motion.</p>' +
@@ -161,13 +161,13 @@ window.Reel.renderGateQr = function (targetId) {
     renderOrganisation(org, branches, settings) {
       return '<div class="split"><div class="stack">' +
         R.card('Organisation profile', '<div class="detail-list">' +
-          R.detailItem('Trading name', R.esc(org.name || '—')) +
-          R.detailItem('Legal name', R.esc(org.legal_name || '—')) +
-          R.detailItem('Registration number', R.esc(org.registration_number || '—')) +
+          R.detailItem('Trading name', R.esc(org.name || 'None')) +
+          R.detailItem('Legal name', R.esc(org.legal_name || 'None')) +
+          R.detailItem('Registration number', R.esc(org.registration_number || 'None')) +
           R.detailItem('Currency', R.esc(org.currency || 'ZAR')) +
           R.detailItem('Timezone', R.esc(org.timezone || 'Africa/Johannesburg')) +
           R.detailItem('Locale', R.esc(org.locale || 'en-ZA')) +
-          R.detailItem('Public slug', '<span class="mono">' + R.esc(org.slug || '—') + '</span>') +
+          R.detailItem('Public slug', '<span class="mono">' + R.esc(org.slug || 'None') + '</span>') +
           R.detailItem('Status', R.badge(org.status || 'active')) +
           '</div>') +
         R.card('Branches', R.table({ rows: branches, compact: true, columns: [
@@ -204,7 +204,7 @@ window.Reel.renderGateQr = function (targetId) {
       })();
       const orgName = R.esc((org && org.name) || 'Your centre');
       return '<div class="split"><div class="stack">' +
-        R.card('Gate QR — print once, use every day',
+        R.card('Gate QR, print once, use every day',
           '<div class="stack" style="gap:12px">' +
             '<p class="muted small" style="margin:0">This is the QR your collectors scan at the entrance, the same QR we pin on our tablet. Print it, laminate it, tape it to the gate. It never changes unless your slug changes.</p>' +
             '<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
@@ -215,7 +215,7 @@ window.Reel.renderGateQr = function (targetId) {
               '<button class="btn btn-primary" @click="window.print()">' + R.icon('printer') + ' Print A4</button>' +
               '<span class="muted small">Prints on one A4 sheet, centred, high contrast.</span>' +
             '</div>' +
-            '<p class="muted small" style="margin:10px 0 0">Your PIN never changes and is not printed here — only the centre entrance tablet or the gate URL encodes access. Collectors sign in with their own name and PIN once they scan.</p>' +
+            '<p class="muted small" style="margin:10px 0 0">Your PIN never changes and is not printed here, only the centre entrance tablet or the gate URL encodes access. Collectors sign in with their own name and PIN once they scan.</p>' +
           '</div>') +
         '</div><div class="stack">' +
         '<div class="gate-print" id="gate-print-area" style="text-align:center;padding:32px 24px;background:#ffffff;border:2px solid #1a1a1a;border-radius:18px;max-width:540px;margin:0 auto">' +
@@ -224,7 +224,7 @@ window.Reel.renderGateQr = function (targetId) {
           '<p style="font-size:0.88rem;color:#333;margin:0 0 18px">Scan with a phone to collect your child.</p>' +
           '<div id="gate-qr-holder" x-cloak x-init="setTimeout(function(){window.Reel && window.Reel.renderGateQr && window.Reel.renderGateQr(\'gate-qr-holder\')}, 80)" style="margin:0 auto;width:260px;height:260px;display:flex;align-items:center;justify-content:center;border:1px solid #ddd;padding:12px;background:#fff"></div>' +
           '<ol style="text-align:left;font-size:0.88rem;color:#222;padding-left:22px;margin:18px 0 0;line-height:1.65">' +
-            '<li>Point the phone camera at the QR — it opens instantly.</li>' +
+            '<li>Point the phone camera at the QR, it opens instantly.</li>' +
             '<li>Type your first name and the 6-digit PIN the centre gave you.</li>' +
             '<li>Tap your child’s name, then <strong>I am here</strong>.</li>' +
           '</ol>' +
@@ -289,9 +289,9 @@ window.Reel.renderGateQr = function (targetId) {
         '<div class="row" style="margin-bottom:8px">' + R.badge(b.status || 'active') +
         '<span class="badge badge-muted">' + R.esc(b.slug) + '</span></div>' +
         '<div class="detail-list">' +
-        R.detailItem('Address', R.esc(b.address || '—')) +
-        R.detailItem('Email', R.esc(b.contact_email || '—')) +
-        R.detailItem('Phone', R.esc(b.contact_phone || '—')) +
+        R.detailItem('Address', R.esc(b.address || 'None')) +
+        R.detailItem('Email', R.esc(b.contact_email || 'None')) +
+        R.detailItem('Phone', R.esc(b.contact_phone || 'None')) +
         R.detailItem('Hours', R.esc((b.opening_time || '06:30') + ' – ' + (b.closing_time || '18:00'))) +
         R.detailItem('Learners', R.number(b.learner_count)) +
         R.detailItem('Classrooms', R.number(b.classroom_count)) +
@@ -348,13 +348,13 @@ window.Reel.renderGateQr = function (targetId) {
         { label: 'When', render: (row) => R.date(row.occurred_at) + ' ' + R.time(row.occurred_at) },
         { label: 'Event', render: (row) => R.esc(row.action === 'platform.impersonation_started' ? 'Support session started' : 'Support session ended') },
         { label: 'By', render: (row) => R.esc(row.metadata && row.metadata.adminEmail ? row.metadata.adminEmail : (row.actor_name || 'Re-EL')) },
-        { label: 'Support case', render: (row) => row.supportCase ? R.esc(row.supportCase.subject) : R.esc((row.metadata && row.metadata.supportCaseId) || '—') },
-        { label: 'Reason', render: (row) => R.esc((row.metadata && row.metadata.reason) || '—') },
-        { label: 'Until', render: (row) => row.metadata && row.metadata.expiresAt ? R.time(row.metadata.expiresAt) : '—' }
+        { label: 'Support case', render: (row) => row.supportCase ? R.esc(row.supportCase.subject) : R.esc((row.metadata && row.metadata.supportCaseId) || 'None') },
+        { label: 'Reason', render: (row) => R.esc((row.metadata && row.metadata.reason) || 'None') },
+        { label: 'Until', render: (row) => row.metadata && row.metadata.expiresAt ? R.time(row.metadata.expiresAt) : ', ' }
       ] }) : R.emptyState('No support access', 'No Re-EL staff member has opened a support session for this centre.', '', 'shield-check');
 
       return R.pageHead('Platform access',
-        'Every time Re-EL support opened this workspace — who did it, why, and when it ended.') +
+        'Every time Re-EL support opened this workspace, who did it, why, and when it ended.') +
         '<div class="section"><div class="alert alert-info"><i data-lucide="shield-check"></i><span>' +
           'Support access is time-limited, requires an open support case and a stated reason, and is recorded here automatically. ' +
           'If you do not recognise an entry, email support@re-el.co.za immediately.' +
@@ -362,7 +362,7 @@ window.Reel.renderGateQr = function (targetId) {
         '<div class="section">' + R.card('Support sessions', list) + '</div>' +
         '<div class="section">' + R.card('Our commitments', '<div class="detail-list">' +
           R.detailItem('Passwords and codes', 'Re-EL will never ask for your password, TOTP code, PIN or payment by phone or email.') +
-          R.detailItem('Payments', 'Only through PayFast or your workspace — never to a personal account.') +
+          R.detailItem('Payments', 'Only through PayFast or your workspace, never to a personal account.') +
           R.detailItem('Full policy', '<a href="#/legal/security">Security &amp; anti-scam</a>') +
           '</div>') + '</div>';
     },
@@ -378,8 +378,8 @@ window.Reel.renderGateQr = function (targetId) {
         { label: 'Type', render: (row) => R.titleCase(row.reason) },
         { label: 'Status', render: (row) => R.badge(row.status) },
         { label: 'Records', render: (row) => R.number(row.entity_count || 0) },
-        { label: 'Size', render: (row) => row.file_bytes ? R.number(Math.round(row.file_bytes / 1024)) + ' KB' : '—' },
-        { label: 'Link expires', render: (row) => row.expires_at ? R.date(row.expires_at) : '—' },
+        { label: 'Size', render: (row) => row.file_bytes ? R.number(Math.round(row.file_bytes / 1024)) + ' KB' : ', ' },
+        { label: 'Link expires', render: (row) => row.expires_at ? R.date(row.expires_at) : ', ' },
         { label: '', render: (row) => row.status === 'ready'
           ? '<button class="btn btn-sm btn-secondary" @click="downloadExport(\'/data-exports/' + R.attr(row.id) + '/download\')">' + R.icon('download') + ' Download</button>'
           : row.error ? '<span class="muted small" title="' + R.attr(row.error) + '">Failed</span>' : '' }
@@ -389,15 +389,15 @@ window.Reel.renderGateQr = function (targetId) {
         '<button class="btn btn-primary btn-sm" @click="createDataExport()">' + R.icon('download') + ' Export my centre data</button>') +
         '<div class="section"><div class="alert alert-info"><i data-lucide="shield-check"></i><span>' +
           'The export is a ZIP of CSV/JSON files for every record type, plus a media manifest with 24-hour download links. ' +
-          'It contains children’s personal information, medical notes and financial records — store it securely and delete it when no longer needed.' +
+          'It contains children’s personal information, medical notes and financial records, store it securely and delete it when no longer needed.' +
         '</span></div></div>' +
         '<div class="section">' + R.card('Legal acceptance', '<div class="detail-list">' +
           R.detailItem('Terms of Service', (page.legalAcceptance || []).some((a) => a.document_slug === 'terms')
             ? R.badge('accepted') : '<button class="btn btn-sm btn-secondary" @click="acceptLegal(\'terms\')">Accept</button>') +
           R.detailItem('Operator / Data Processing Agreement', (page.legalAcceptance || []).some((a) => a.document_slug === 'data-processing-agreement')
-            ? R.badge('accepted') + ' <span class="muted small">Draft v1 — pending attorney review</span>'
+            ? R.badge('accepted') + ' <span class="muted small">Draft v1, pending attorney review</span>'
             : '<button class="btn btn-sm btn-secondary" @click="acceptLegal(\'data-processing-agreement\')">Accept draft</button>') +
-          '</div><p class="muted small" style="margin-top:10px">Acceptances are timestamped and kept for audit. The DPA is a draft pending legal review — see the <a href="#/legal/security">legal review status</a>.</p>') + '</div>' +
+          '</div><p class="muted small" style="margin-top:10px">Acceptances are timestamped and kept for audit. The DPA is a draft pending legal review, see the <a href="#/legal/security">legal review status</a>.</p>') + '</div>' +
         '<div class="grid grid-2 section">' +
           R.card('Scheduled exports', '<div class="detail-list">' +
             R.detailItem('Status', R.badge(schedule.enabled ? 'active' : 'off')) +
@@ -407,14 +407,14 @@ window.Reel.renderGateQr = function (targetId) {
             R.detailItem('Recovery point objective', '24 hours') +
             R.detailItem('Recovery time objective', '4 hours') +
             R.detailItem('Nightly copy', 'Private backup bucket, retained 30 days') +
-            R.detailItem('Restore drill', 'Quarterly — see backup runbook') +
+            R.detailItem('Restore drill', 'Quarterly, see backup runbook') +
             '</div><p class="muted small" style="margin-top:10px">Your own export is the fastest way to retrieve your information without waiting on support.</p>') +
         '</div>' +
         '<div class="section">' + R.card('Offline on this device',
           '<div class="row" style="gap:8px;justify-content:space-between;align-items:center">' +
             '<div><div class="strong">Data saver</div><p class="muted small" style="margin:2px 0 0">Use the cached app without background refresh. Nothing updates until you go online.</p></div>' +
             '<button class="btn btn-sm ' + (page.dataSaver ? 'btn-primary' : 'btn-secondary') + '" @click="toggleDataSaver()">' +
-              (page.dataSaver ? 'On — tap to turn off' : 'Off — tap to turn on') + '</button>' +
+              (page.dataSaver ? 'On, tap to turn off' : 'Off, tap to turn on') + '</button>' +
           '</div><hr style="margin:14px 0;border:0;border-top:1px solid var(--border-subtle)">' +
           '<p class="muted small">Downloaded information is stored on this device only, tied to your account and centre. It is removed when you sign out or change centres.</p>' +
           (page.offlinePacks || []).map((pack) =>
@@ -432,7 +432,7 @@ window.Reel.renderGateQr = function (targetId) {
       const workspaceSuspended = billing.workspaceSuspended === true;
       const setupFee = billing.setupFee || null;
       const suspendedBanner = workspaceSuspended
-        ? '<div class="alert alert-danger" style="margin-bottom:14px"><i data-lucide="alert-triangle"></i><span><strong>Your workspace is currently suspended.</strong> Pay the outstanding subscription invoice below to restore access automatically — no need to contact support.</span></div>'
+        ? '<div class="alert alert-danger" style="margin-bottom:14px"><i data-lucide="alert-triangle"></i><span><strong>Your workspace is currently suspended.</strong> Pay the outstanding subscription invoice below to restore access automatically, no need to contact support.</span></div>'
         : '';
       const subscription = billing.subscription || null;
       const invoices = billing.invoices || [];
@@ -455,7 +455,7 @@ window.Reel.renderGateQr = function (targetId) {
         void: { label: 'Void', cls: 'badge-muted' }
       };
       const backBanner = (ctx.query && ctx.query.payment === 'return')
-        ? '<div class="alert alert-success" style="margin-bottom:14px"><i data-lucide="check-circle"></i><span>Payment received. It may take a moment to reflect — refresh this tab if the invoice is still shown as awaiting payment.</span></div>'
+        ? '<div class="alert alert-success" style="margin-bottom:14px"><i data-lucide="check-circle"></i><span>Payment received. It may take a moment to reflect, refresh this tab if the invoice is still shown as awaiting payment.</span></div>'
         : (ctx.query && ctx.query.payment === 'cancelled')
           ? '<div class="alert alert-warning" style="margin-bottom:14px"><i data-lucide="alert-triangle"></i><span>Checkout was cancelled. The invoice stays open and nothing was charged.</span></div>'
           : '';
@@ -533,7 +533,7 @@ window.Reel.renderGateQr = function (targetId) {
         const label = state === 'over' ? 'Over limit' : state === 'grace' ? 'Grace period (' + row.graceDaysLeft + ' days left)'
           : state === 'near' ? 'Near limit' : '';
         return '<div class="plan-usage-row"><span>' + R.esc(R.titleCase(kind)) + '</span>' +
-          '<strong>' + R.esc(row.description || '—') + '</strong>' +
+          '<strong>' + R.esc(row.description || 'None') + '</strong>' +
           (label ? '<span class="badge ' + tone + '">' + label + '</span>' : '') + '</div>';
       }).join('');
       const overOrGrace = ['learners', 'staff', 'storage'].some((kind) => ['over', 'grace'].includes((planUsage[kind] || {}).state));
@@ -542,7 +542,7 @@ window.Reel.renderGateQr = function (targetId) {
         '<div class="plan-usage">' + usageRows + '</div>' +
         (overOrGrace
           ? '<div class="alert alert-warning" style="margin-top:12px"><i data-lucide="alert-triangle"></i><span>You have reached a plan limit. New learners, staff or uploads may be blocked once the 7-day grace period ends. Upgrade to keep everything running.</span></div>'
-          : '<p class="muted small" style="margin-top:10px">Limits apply to new learners, staff and uploads. Storage counts files uploaded by this centre — shared books and nursery-rhyme recordings don’t use your allowance. Existing records stay available.</p>') +
+          : '<p class="muted small" style="margin-top:10px">Limits apply to new learners, staff and uploads. Storage counts files uploaded by this centre, shared books and nursery-rhyme recordings don’t use your allowance. Existing records stay available.</p>') +
         (upgradePlans.length && canManage && platformPayfast
           ? '<div class="section"></div><div class="wb-field-label">Upgrade your plan</div><div class="plan-upgrade-list">' +
             upgradePlans.map((p) => '<button type="button" class="plan-upgrade-card" @click="upgradePlan(\'' + R.attr(p.plan_key) + '\',\'' + R.attr((subscription && subscription.billingPeriod) || 'monthly') + '\')">' +
@@ -551,7 +551,7 @@ window.Reel.renderGateQr = function (targetId) {
                 (Number(p.max_staff) ? R.number(p.max_staff) + ' staff' : 'Unlimited staff') + ' · ' +
                 (Number(p.max_storage_bytes) ? R.number(Math.round(p.max_storage_bytes / (1024 * 1024 * 1024) * 10) / 10) + ' GB' : 'Unlimited storage') + '</span>' +
               '<strong>' + R.money(((p.checkout && p.checkout.monthly && p.checkout.monthly.total) || p.monthly_price), p.currency) + ' / mo ' + R.icon('arrow-right') + '</strong></button>').join('') +
-            '<p class="muted small" style="margin-top:8px">Amounts include the PayFast processing fee — this is what you pay. Base plan price: ' +
+            '<p class="muted small" style="margin-top:8px">Amounts include the PayFast processing fee, this is what you pay. Base plan price: ' +
               upgradePlans.map((p) => R.esc(p.name) + ' ' + R.money(p.monthly_price, p.currency)).join(', ') + '.</p></div>'
           : ''),
         canManage && upgradePlans.length ? '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'upgradePlan\')">' + R.icon('arrow-up-circle') + ' Upgrade</button>' : '');
@@ -561,9 +561,9 @@ window.Reel.renderGateQr = function (targetId) {
           { label: 'Invoice', render: (row) => '<span class="mono cell-strong">' + R.esc(row.invoice_number) + '</span>' },
           { label: 'Period', render: (row) => R.esc(R.date(row.period_start)) + ' → ' + R.esc(R.date(row.period_end)) },
           { label: 'Amount', align: 'right', render: (row) => R.money(row.amount, row.currency) },
-          { label: 'Due', render: (row) => row.status === 'paid' ? '—' : (row.due_at ? R.date(row.due_at) : '—') },
+          { label: 'Due', render: (row) => row.status === 'paid' ? ', ' : (row.due_at ? R.date(row.due_at) : ', ') },
           { label: 'Status', render: (row) => '<span class="badge ' + (invoiceBadge[row.status] || invoiceBadge.issued).cls + '">' + R.esc((invoiceBadge[row.status] || invoiceBadge.issued).label) + '</span>' },
-          { label: 'Reference', render: (row) => row.payment_reference ? '<span class="mono small">' + R.esc(row.payment_reference) + '</span>' : '—' }
+          { label: 'Reference', render: (row) => row.payment_reference ? '<span class="mono small">' + R.esc(row.payment_reference) + '</span>' : ', ' }
         ], emptyTitle: 'No subscription invoices', emptyMessage: 'Invoices for your plan appear here automatically.' }), R.exportButtons('/exports/subscription-invoices'));
 
       const accountCard = R.card('How parent fees are collected',
@@ -586,7 +586,7 @@ window.Reel.renderGateQr = function (targetId) {
             '</div>' +
             (ownPayfast
               ? '<div class="detail-list" style="margin-top:10px">' +
-                  R.detailItem('Merchant id', '<span class="mono">' + R.esc(account.merchantId || '—') + '</span>') +
+                  R.detailItem('Merchant id', '<span class="mono">' + R.esc(account.merchantId || 'None') + '</span>') +
                   R.detailItem('Merchant key', account.merchantKeySet ? '<span class="badge badge-green">Saved</span>' : '<span class="badge badge-danger">Missing</span>') +
                   R.detailItem('Passphrase', account.passphraseSet ? '<span class="badge badge-green">Saved</span>' : '<span class="badge badge-muted">Not set</span>') +
                 '</div>' +
@@ -613,7 +613,7 @@ window.Reel.renderGateQr = function (targetId) {
           { label: 'Gross', align: 'right', render: (row) => R.money(row.gross_amount, row.currency) },
           { label: 'Fee', align: 'right', render: (row) => R.money(row.fee_amount, row.currency) },
           { label: 'Net', align: 'right', render: (row) => '<span class="cell-strong">' + R.money(row.net_amount, row.currency) + '</span>' },
-          { label: 'Reference', render: (row) => row.reference ? '<span class="mono small">' + R.esc(row.reference) + '</span>' : '—' }
+          { label: 'Reference', render: (row) => row.reference ? '<span class="mono small">' + R.esc(row.reference) + '</span>' : ', ' }
         ], emptyTitle: 'No payouts yet', emptyMessage: 'Once fees are collected, the platform settles them to your bank account and each payout appears here.' })) : '';
 
       return suspendedBanner + backBanner + setupCard + '<div class="section">' + subscriptionCard + '</div><div class="section">' + usageCard + '</div><div class="section">' + invoicesCard + '</div><div class="section">' + accountCard + '</div>' + (payoutHistory ? '<div class="section">' + payoutHistory + '</div>' : '');
@@ -752,7 +752,7 @@ window.Reel.renderGateQr = function (targetId) {
             { name: 'payoutAccountHolder', label: 'Account holder', required: true, value: payout.accountHolder || '' },
             { name: 'payoutBankName', label: 'Bank', required: true, value: payout.bankName || '', placeholder: 'Standard Bank' },
             { name: 'payoutBranchCode', label: 'Branch code', required: true, value: payout.branchCode || '', placeholder: '051001' },
-            { name: 'payoutAccountNumber', label: 'Account number', required: true, placeholder: payout.accountNumberLast4 ? 'Currently •••• ' + payout.accountNumberLast4 + ' — re-enter to change' : 'Your account number', help: 'Must be the actual number, not the last 4.' },
+            { name: 'payoutAccountNumber', label: 'Account number', required: true, placeholder: payout.accountNumberLast4 ? 'Currently •••• ' + payout.accountNumberLast4 + ', re-enter to change' : 'Your account number', help: 'Must be the actual number, not the last 4.' },
             { name: 'payoutAccountType', label: 'Account type', type: 'select', value: payout.accountType || 'cheque',
               options: [
                 { value: 'cheque', label: 'Current / cheque' },
@@ -775,15 +775,15 @@ window.Reel.renderGateQr = function (targetId) {
             { name: 'allowExcusedAbsence', label: 'Allow excused absence', type: 'checkbox', value: attendance.allowExcusedAbsence !== false },
             { name: 'emailAnnouncements', label: 'Email announcements', type: 'checkbox', value: notifications.emailAnnouncements !== false },
             { name: 'emailInvoices', label: 'Email invoices', type: 'checkbox', value: notifications.emailInvoices !== false },
-            { name: 'smsIncidents', label: 'SMS — high/critical safety incidents', type: 'checkbox', value: notifications.smsIncidents === true, help: 'Texts centre leaders when a serious incident is reported.' },
-            { name: 'smsPickupBrief', label: 'SMS — pickup brief', type: 'checkbox', value: notifications.smsPickupBrief === true, help: 'Texts guardians a short version of the 15:00 pickup note.' },
+            { name: 'smsIncidents', label: 'SMS, high/critical safety incidents', type: 'checkbox', value: notifications.smsIncidents === true, help: 'Texts centre leaders when a serious incident is reported.' },
+            { name: 'smsPickupBrief', label: 'SMS, pickup brief', type: 'checkbox', value: notifications.smsPickupBrief === true, help: 'Texts guardians a short version of the 15:00 pickup note.' },
             { name: 'remindersEnabled', label: 'Staff attendance reminders', type: 'checkbox', value: reminders.enabled !== false, help: 'Nudges staff to clock in, take a break and clock out. In-app and push by default.' },
             { name: 'clockInTime', label: 'Clock-in reminder', value: reminders.clockInTime || '07:30', help: 'HH:MM. Also uses the roster start time when a shift is scheduled.' },
             { name: 'breakTime', label: 'Break reminder', value: reminders.breakTime || '10:30', help: 'HH:MM. Sent only to staff who are on site and have not recorded a break.' },
             { name: 'clockOutTime', label: 'Clock-out reminder', value: reminders.clockOutTime || '16:45', help: 'HH:MM. Also uses the roster end time when a shift is scheduled.' },
-            { name: 'reminderEmail', label: 'Email attendance reminders', type: 'checkbox', value: reminders.channelEmail === true, help: 'Off by default — in-app and push are usually enough.' },
-            { name: 'reminderSms', label: 'SMS attendance reminders', type: 'checkbox', value: reminders.channelSms === true, help: 'Requires an SMS provider and the "SMS — attendance reminders" opt-in below.' },
-            { name: 'smsAttendanceReminders', label: 'SMS — attendance reminders', type: 'checkbox', value: notifications.smsAttendanceReminders === true, help: 'Allows text reminders to staff who have a phone number on their profile.' },
+            { name: 'reminderEmail', label: 'Email attendance reminders', type: 'checkbox', value: reminders.channelEmail === true, help: 'Off by default, in-app and push are usually enough.' },
+            { name: 'reminderSms', label: 'SMS attendance reminders', type: 'checkbox', value: reminders.channelSms === true, help: 'Requires an SMS provider and the "SMS, attendance reminders" opt-in below.' },
+            { name: 'smsAttendanceReminders', label: 'SMS, attendance reminders', type: 'checkbox', value: notifications.smsAttendanceReminders === true, help: 'Allows text reminders to staff who have a phone number on their profile.' },
             { name: 'exportScheduleEnabled', label: 'Scheduled data exports', type: 'checkbox', value: ((settings.exportSchedule || {}).enabled) === true, help: 'Automatically prepares a full centre export for the owner.' },
             { name: 'exportFrequency', label: 'Export frequency', type: 'select', value: ((settings.exportSchedule || {}).frequency) || 'weekly', options: [{ value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }] },
             { name: 'showFees', label: 'Show fees publicly', type: 'checkbox', value: (settings.publicWebsite || {}).showFees === true },
@@ -896,7 +896,7 @@ window.Reel.renderGateQr = function (targetId) {
           '<span class="badge badge-muted">' + R.esc(c.branch_name || '') + '</span>' +
           '<span class="badge badge-sky">' + R.esc(c.age_group || '') + '</span>' +
           (utilisation >= 85 ? '<span class="badge ' + (utilisation >= 100 ? 'badge-danger' : 'badge-warn') + '">' + R.number(utilisation) + '% full</span>' : '') +
-          (staffLow ? '<span class="badge badge-warn" title="Fewer than two staff assigned — check your ratio">' + R.icon('alert-triangle') + ' ' + R.number(Number(c.staff_count || 0)) + ' staff</span>' : '') + '</div>' +
+          (staffLow ? '<span class="badge badge-warn" title="Fewer than two staff assigned, check your ratio">' + R.icon('alert-triangle') + ' ' + R.number(Number(c.staff_count || 0)) + ' staff</span>' : '') + '</div>' +
           (children.length ? '<div class="avatar-strip" aria-label="Children in ' + R.attr(c.name) + '">' + strip + '</div>' : '') +
           '<div class="metric-bar"><span>Filled</span><div class="bar"><span style="width:' + Math.min(100, utilisation) + '%;background:' + capTone + '"></span></div><span class="val">' + R.number(c.enrolled) + '/' + R.number(c.configured_capacity) + '</span></div>' +
           '<div class="detail-list" style="margin-top:12px">' +
@@ -963,7 +963,7 @@ window.Reel.renderGateQr = function (targetId) {
       const roles = (page.roles || []).filter((r) => r.scope_type !== 'platform');
       const delegations = page.delegations || [];
       const canManage = ctx.has('access.manage.daycare');
-      return R.pageHead('Users and access', 'Who can see and do what — and the proof of how that changed.',
+      return R.pageHead('Users and access', 'Who can see and do what, and the proof of how that changed.',
         canManage ? '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'invite\')">' + R.icon('user-plus') + ' Invite someone</button>' : '') +
         '<div class="grid grid-4 section">' +
         R.statCard({ label: 'Members', value: R.number(rows.length), icon: 'users', foot: R.number(rows.filter((m) => m.status === 'active').length) + ' active' }) +
@@ -1019,8 +1019,8 @@ window.Reel.renderGateQr = function (targetId) {
 
     renderDelegations(ctx, delegations, members, canManage) {
       return R.table({ rows: delegations, columns: [
-        { label: 'Grantee', render: (d) => '<span class="cell-strong">' + R.esc(d.grantee_name || '—') + '</span><span class="cell-sub">from ' + R.esc(d.grantor_name || '—') + '</span>' },
-        { label: 'Reason', render: (d) => R.esc(d.reason || '—') },
+        { label: 'Grantee', render: (d) => '<span class="cell-strong">' + R.esc(d.grantee_name || 'None') + '</span><span class="cell-sub">from ' + R.esc(d.grantor_name || 'None') + '</span>' },
+        { label: 'Reason', render: (d) => R.esc(d.reason || 'None') },
         { label: 'Expires', render: (d) => R.dateTime(d.expires_at) },
         { label: 'Status', render: (d) => d.revoked_at ? R.badge('revoked') : (new Date(d.expires_at) < new Date() ? R.badge('expired') : R.badge('active')) },
         { label: '', align: 'right', render: (d) => canManage && !d.revoked_at && new Date(d.expires_at) > new Date() ? '<button class="btn btn-sm btn-ghost" @click="confirmAction(\'Revoke delegation\',\'The extra permissions stop immediately.\',\'/access/delegations/' + R.attr(d.id) + '/revoke\',{submitLabel:\'Revoke\',successMessage:\'Delegation revoked\'})">Revoke</button>' : '' }
@@ -1092,7 +1092,7 @@ window.Reel.renderGateQr = function (targetId) {
           { label: 'When', render: (a) => '<span class="cell-strong">' + R.dateTime(a.occurred_at) + '</span><span class="cell-sub">' + R.relative(a.occurred_at) + '</span>' },
           { label: 'Actor', render: (a) => R.esc(a.actor_name || 'System') },
           { label: 'Action', render: (a) => '<span class="mono small">' + R.esc(a.action) + '</span>' },
-          { label: 'Resource', render: (a) => R.esc(R.titleCase(a.resource_type || '—')) + (a.resource_id ? '<span class="cell-sub mono">' + R.esc(String(a.resource_id).slice(0, 8)) + '</span>' : '') },
+          { label: 'Resource', render: (a) => R.esc(R.titleCase(a.resource_type || 'None')) + (a.resource_id ? '<span class="cell-sub mono">' + R.esc(String(a.resource_id).slice(0, 8)) + '</span>' : '') },
           { label: 'Context', render: (a) => '<span class="muted small">' + R.esc(R.truncate(JSON.stringify(a.metadata || {}), 70)) + '</span>' },
           { label: '', align: 'right', render: (a) => '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'auditView\',\'' + R.attr(a.id) + '\')">Details</button>' }
         ], emptyTitle: 'No audit events', emptyMessage: 'Every change is recorded here as it happens.' }) +
@@ -1107,9 +1107,9 @@ window.Reel.renderGateQr = function (targetId) {
           R.detailItem('When', R.dateTime(row.occurred_at)) +
           R.detailItem('Actor', R.esc(row.actor_name || 'System')) +
           R.detailItem('Action', '<span class="mono">' + R.esc(row.action) + '</span>') +
-          R.detailItem('Resource type', R.esc(row.resource_type || '—')) +
-          R.detailItem('Resource id', '<span class="mono small">' + R.esc(row.resource_id || '—') + '</span>') +
-          R.detailItem('Branch id', '<span class="mono small">' + R.esc(row.branch_id || '—') + '</span>') +
+          R.detailItem('Resource type', R.esc(row.resource_type || 'None')) +
+          R.detailItem('Resource id', '<span class="mono small">' + R.esc(row.resource_id || 'None') + '</span>') +
+          R.detailItem('Branch id', '<span class="mono small">' + R.esc(row.branch_id || 'None') + '</span>') +
           '</div><div class="section"></div><h3>Metadata</h3><pre class="mono small" style="white-space:pre-wrap;background:var(--surface-2);padding:12px;border-radius:8px">' + R.esc(R.json(row.metadata || {})) + '</pre>';
         ctx.openDetail('Audit event', html);
       }
@@ -1142,7 +1142,7 @@ window.Reel.renderGateQr = function (targetId) {
       const scopeOptions = scopes.map((scope) => ({ value: scope, label: R.titleCase(scope) }));
       const bytes = (value) => {
         const size = Number(value || 0);
-        if (!size) return '—';
+        if (!size) return ', ';
         if (size >= 1024 * 1024) return (size / (1024 * 1024)).toFixed(1) + ' MB';
         if (size >= 1024) return Math.round(size / 1024) + ' KB';
         return size + ' B';

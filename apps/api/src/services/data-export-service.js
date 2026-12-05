@@ -63,7 +63,7 @@ async function collect(db, organisationId) {
   files.push({
     name: 'README.txt',
     content: [
-      'RE-EL ECD — CENTRE DATA EXPORT',
+      'RE-EL ECD, CENTRE DATA EXPORT',
       'Generated: ' + new Date().toISOString(),
       'Centre: ' + org.name + ' (' + org.slug + ')',
       '',
@@ -73,7 +73,7 @@ async function collect(db, organisationId) {
       '',
       'SENSITIVE INFORMATION: this archive contains children\'s personal information, medical notes,',
       'guardian details and financial records. Store it securely and delete it when no longer needed.',
-      'Re-EL ECD cannot recover a lost download after the link expires — request a new export instead.',
+      'Re-EL ECD cannot recover a lost download after the link expires, request a new export instead.',
       ''
     ].join('\n')
   });

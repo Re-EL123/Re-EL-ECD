@@ -99,8 +99,8 @@ break a period filter.
 
 ### Database adapter
 
-`packages/database/index.js` exposes a small pool interface — `query`, `one`,
-`many`, `withTransaction`, `getPool`, `runMigrations` — implemented twice:
+`packages/database/index.js` exposes a small pool interface, `query`, `one`,
+`many`, `withTransaction`, `getPool`, `runMigrations`, implemented twice:
 
 - **`pg`** when `DATABASE_URL` is set (Neon in production).
 - **PGlite** (`@electric-sql/pglite`, a real PostgreSQL build compiled to
@@ -124,24 +124,24 @@ required statements in CI.
 
 `apps/api/src/app.js` runs every request through the same ordered stages:
 
-1. **Request identity** — assign `requestId`, apply security headers, handle
+1. **Request identity**, assign `requestId`, apply security headers, handle
    CORS pre-flight.
-2. **Route match** — resolve method and path, attach route metadata
+2. **Route match**, resolve method and path, attach route metadata
    (permission, `public`, `platformOnly`, `authenticated`, `skipCsrf`).
-3. **Body and query parsing** — JSON with a size cap; malformed JSON becomes a
+3. **Body and query parsing**, JSON with a size cap; malformed JSON becomes a
    `422`, oversized bodies a `413`.
-4. **Session** — `loadSession` reads the `reel_session` HttpOnly cookie (or a
+4. **Session**, `loadSession` reads the `reel_session` HttpOnly cookie (or a
    bearer token), verifies the SHA-256 hash against `sessions`, and rejects
    expired or revoked sessions.
-5. **CSRF** — state-changing requests must present `X-CSRF-Token` matching the
+5. **CSRF**, state-changing requests must present `X-CSRF-Token` matching the
    session's CSRF token.
-6. **Tenancy** — the requested organisation (header or query) is validated
+6. **Tenancy**, the requested organisation (header or query) is validated
    against the caller's active memberships. A header cannot widen scope.
-7. **Authorisation** — `resolveAccess` expands roles, branch scope and active
+7. **Authorisation**, `resolveAccess` expands roles, branch scope and active
    delegations into a permission set; the router enforces the route permission.
-8. **Handler** — domain logic, always filtered by `ctx.organisationId`.
-9. **Audit** — sensitive writes append an audit event.
-10. **Response** — `{ data, meta }` on success, `{ error: { code, message,
+8. **Handler**, domain logic, always filtered by `ctx.organisationId`.
+9. **Audit**, sensitive writes append an audit event.
+10. **Response**, `{ data, meta }` on success, `{ error: { code, message,
     requestId, details } }` on failure.
 
 Route handlers never receive a raw tenant identifier from the client; they read
@@ -290,7 +290,7 @@ A future scheduler can consume these tables without changing the API surface.
 | Static | `packages/testing/ui.test.js` | Asset versioning, script order, Alpine bindings, view registration and route wiring |
 
 Integration tests boot the real pipeline on an ephemeral port against the
-embedded PostgreSQL database and seed the demonstration dataset — there are no
+embedded PostgreSQL database and seed the demonstration dataset, there are no
 mocks of the router, permission layer or SQL.
 
 `npm run check` adds lint, migration validation and API-surface validation
@@ -324,7 +324,7 @@ which extends the subscription the same way.
 **Parents pay the tenant (settlements).** Fee collection is per organisation
 and comes in two explicit modes, stored in `organisation_payment_accounts`:
 
-- `own_payfast` — the checkout uses the tenant's own PayFast merchant
+- `own_payfast`, the checkout uses the tenant's own PayFast merchant
   account, so PayFast settles directly to the tenant's bank account and no
   platform fee is taken. Merchant key and passphrase are sealed with
   AES-256-GCM (`PAYMENT_CREDENTIALS_KEY`); only the checkout signer and the
@@ -332,7 +332,7 @@ and comes in two explicit modes, stored in `organisation_payment_accounts`:
   account, never the platform's. The chosen settlement mode is pinned on
   every payment intent at creation time, so an in-flight payment still
   verifies if the account is reconfigured later.
-- `platform_collected` (the default) — the platform collects and then pays
+- `platform_collected` (the default), the platform collects and then pays
   the tenant by EFT. `platform_payouts` records each payout (gross, fee,
   net, period) so the ledger per organisation is total collections (paid
   intents whose settlement is not `own_payfast`) minus settled payouts. The
@@ -345,5 +345,5 @@ them differs. A `payment_intents` row that was started on a tenant account is
 excluded from the platform settlement ledger.
 
 Merchant credentials and payout account numbers are never returned to clients
-— only booleans and last-4 values. Every configuration change and every
+, only booleans and last-4 values. Every configuration change and every
 payout is audited.

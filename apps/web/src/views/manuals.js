@@ -59,7 +59,7 @@
         (legal.length ?
           '<section class="section"><h2>Legal documents</h2><div class="site-card-grid">' + legal.map(docCard).join('') + '</div></section>' : '') +
         '<section class="section"><div class="card"><h3>How to get the best results</h3><ol class="legal-steps">' +
-        '<li>Follow the SOPs in your role manual every day — they exist because skipping them creates the incidents and chasing you see later.</li>' +
+        '<li>Follow the SOPs in your role manual every day, they exist because skipping them creates the incidents and chasing you see later.</li>' +
         '<li>Keep records in the platform (not in chat or personal phones) so they are searchable, auditable and POPIA-safe.</li>' +
         '<li>Export reports (CSV/Excel/PDF) every Friday and file them; your audit log is your protection.</li>' +
         '<li>When a rule is unclear, ask your principal or admin before you invent a workaround.</li></ol></div></section>' +

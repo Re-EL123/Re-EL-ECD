@@ -86,7 +86,7 @@ test('pdf has valid xref offsets and survives hostile strings', () => {
     ...rows,
     { name: 'Backslash \\ and (parens)', amount: '1.00', when: '2026-11-03' }
   ];
-  const pdf = toPdf({ title: 'Attendance', subtitle: 'Little Sprouts', columns, rows: hostile, footer: 'Re-EL ECD — Little Sprouts' });
+  const pdf = toPdf({ title: 'Attendance', subtitle: 'Little Sprouts', columns, rows: hostile, footer: 'Re-EL ECD, Little Sprouts' });
   const text = pdf.toString('latin1');
   assert.equal(pdf.slice(0, 8).toString(), '%PDF-1.4');
   assert.ok(text.includes('startxref'));

@@ -251,7 +251,7 @@ function register(router) {
        ORDER BY created_at DESC LIMIT 1`,
       [ctx.organisationId, invoice.id]
     );
-    const itemName = 'Re-EL ECD — ' + subscription.plan_name + ' (' + subscription.billing_period + ')';
+    const itemName = 'Re-EL ECD, ' + subscription.plan_name + ' (' + subscription.billing_period + ')';
     const itemDescription = feeQuote
       ? organisation.name + ' (includes R' + payfastFees.round2(feeQuote.fee).toFixed(2) + ' secure online processing)'
       : organisation.name;
@@ -366,7 +366,7 @@ function register(router) {
       createdBy: ctx.user.id,
       req: ctx.req,
       scope: 'staff',
-      itemName: 'Re-EL ECD — upgrade to ' + plan.name + ' (' + body.billingPeriod + ')',
+      itemName: 'Re-EL ECD, upgrade to ' + plan.name + ' (' + body.billingPeriod + ')',
       itemDescription: ctx.organisation.name,
       returnUrl: payfast.frontendBaseUrl() + '/#/app/settings?tab=billing&payment=return',
       cancelUrl: payfast.frontendBaseUrl() + '/#/app/settings?tab=billing&payment=cancelled'
@@ -417,10 +417,10 @@ function register(router) {
        ORDER BY created_at DESC LIMIT 1`,
       [ctx.organisationId, setupFee.id]
     );
-    const itemName = 'Re-EL ECD — Once-off setup & launch package';
+    const itemName = 'Re-EL ECD, Once-off setup & launch package';
     const itemDescription = feeQuote
       ? organisation.name + ' (R' + baseAmount.toFixed(2) + ' setup + R' + payfastFees.round2(feeQuote.fee).toFixed(2) + ' secure online processing)'
-      : organisation.name + ' — once-off R' + baseAmount.toFixed(2) + ' setup';
+      : organisation.name + ', once-off R' + baseAmount.toFixed(2) + ' setup';
     if (pending) {
       const checkout = payfast.buildCheckout({
         amount: Number(pending.amount),
@@ -533,7 +533,7 @@ function register(router) {
   // --- Optional reminder digest --------------------------------------------
   // Deployments can point Vercel Cron, GitHub Actions or an uptime monitor at
   // this endpoint. It does nothing unless CRON_SECRET is configured, and it
-  // only ever flips statuses and emails owners — it never moves money.
+  // only ever flips statuses and emails owners, it never moves money.
   router.get('/internal/subscription-reminders', async (ctx) => {
     const secret = String(process.env.CRON_SECRET || '').trim();
     const auth = String(ctx.req.headers.authorization || '');

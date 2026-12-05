@@ -6,7 +6,7 @@ WHERE slug = 'terms'
   AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(sections) s WHERE s->>'heading' ILIKE '%Data exports and backups%');
 
 UPDATE documents
-SET sections = sections || '[{"heading":"Backups and exports","paragraphs":["We keep encrypted nightly backups of critical records for 30 days, alongside the managed database point-in-time restore, so information can be recovered after an accidental change. You can request a full export of your centre’s information at any time from Settings → Data & backups. Exports include children’s records and medical notes — store them securely."],"steps":[]}]'::jsonb,
+SET sections = sections || '[{"heading":"Backups and exports","paragraphs":["We keep encrypted nightly backups of critical records for 30 days, alongside the managed database point-in-time restore, so information can be recovered after an accidental change. You can request a full export of your centre’s information at any time from Settings → Data & backups. Exports include children’s records and medical notes, store them securely."],"steps":[]}]'::jsonb,
     version = version + 1, updated_at = now()
 WHERE slug = 'privacy'
   AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(sections) s WHERE s->>'heading' ILIKE '%Backups and exports%');

@@ -71,7 +71,7 @@
           { label: 'Severity', render: (i) => R.badge(i.severity) },
           { label: 'Status', render: (i) => R.badge(i.status) },
           { label: 'Open actions', align: 'right', render: (i) => Number(i.open_actions) ? '<span class="badge badge-sun">' + R.number(i.open_actions) + '</span>' : '<span class="badge badge-green">0</span>' },
-          { label: 'Reported by', render: (i) => R.esc(i.reported_by_name || '—') },
+          { label: 'Reported by', render: (i) => R.esc(i.reported_by_name || 'None') },
           { label: '', align: 'right', render: (i) => '<div class="btn-group">' +
             '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'incidentView\',\'' + R.attr(i.id) + '\')">Open</button>' +
             (canManage && i.status !== 'closed' ? '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'incidentStatus\',\'' + R.attr(i.id) + '\')">Update</button>' : '') +
@@ -90,14 +90,14 @@
         '</div>' +
         '<div class="split"><div class="stack">' +
         R.card('Documents expiring', R.table({ rows: c.expiringDocuments || [], columns: [
-          { label: 'Staff', render: (d) => '<span class="cell-strong">' + R.esc(d.display_name || '—') + '</span><span class="cell-sub">' + R.esc(d.job_title || '') + '</span>' },
+          { label: 'Staff', render: (d) => '<span class="cell-strong">' + R.esc(d.display_name || 'None') + '</span><span class="cell-sub">' + R.esc(d.job_title || '') + '</span>' },
           { label: 'Document', render: (d) => R.esc(d.title) + '<span class="cell-sub">' + R.esc(R.titleCase(d.document_type)) + '</span>' },
           { label: 'Expires', render: (d) => R.date(d.expires_at) },
           { label: 'Status', render: (d) => R.badge(d.verification_status) }
         ], emptyTitle: 'Nothing expiring', emptyMessage: 'All staff documents are valid beyond 60 days.' })) +
         '</div><div class="stack">' +
         R.card('Training due', R.table({ rows: c.trainingDue || [], compact: true, columns: [
-          { label: 'Staff', render: (t) => R.esc(t.display_name || '—') },
+          { label: 'Staff', render: (t) => R.esc(t.display_name || 'None') },
           { label: 'Course', render: (t) => R.esc(t.course_name) },
           { label: 'Expires', render: (t) => R.date(t.expires_on) }
         ], emptyTitle: 'No training expiring' })) +
@@ -174,7 +174,7 @@
               R.mediaList(i.attachment_urls).map((url) => '<div class="media-card">' +
                 R.mediaHtml(url, R.kindForUrl(url), { alt: 'Incident attachment' }) + '</div>').join('') + '</div>' : '') +
             '<div class="section"></div><div class="detail-list">' +
-            R.detailItem('Reported by', R.esc((i.reportedBy || {}).display_name || '—')) +
+            R.detailItem('Reported by', R.esc((i.reportedBy || {}).display_name || 'None')) +
             R.detailItem('Reviewed by', R.esc((i.reviewedBy || {}).display_name || 'Not yet')) +
             R.detailItem('Guardian notified', i.guardian_notified_at ? R.dateTime(i.guardian_notified_at) : 'No') +
             R.detailItem('Restricted', i.restricted ? 'Yes' : 'No') +

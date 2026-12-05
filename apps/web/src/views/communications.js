@@ -180,7 +180,7 @@
         ctx.openModal({
           title: 'New announcement', endpoint: '/announcements', submitLabel: 'Create announcement', size: 'wide',
           fields: [
-            { name: 'template', label: 'Start from template', type: 'select', options: announcementTemplates.map((t) => ({ value: t.id, label: t.name })), span: 2, help: 'Applying a template fills the fields below — you can still edit them.',
+            { name: 'template', label: 'Start from template', type: 'select', options: announcementTemplates.map((t) => ({ value: t.id, label: t.name })), span: 2, help: 'Applying a template fills the fields below, you can still edit them.',
               onChange: (event, data) => {
                 const tpl = announcementTemplates.find((t) => t.id === event.target.value);
                 if (!tpl || !tpl.payload) return;

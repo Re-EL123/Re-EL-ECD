@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Backfill: collectors who had already collected a child were working fine
--- before the approval workflow existed — keep them approved and trusted.
+-- before the approval workflow existed, keep them approved and trusted.
 -- Guardians' own photo-bearing additions were the verification the workflow
 -- now requires, so they're grandfathered in too. Nothing else changes, and
 -- brand-new collectors still default to pending approval.

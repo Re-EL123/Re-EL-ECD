@@ -62,7 +62,7 @@
         : '') + R.exportButtons('/exports/modules');
       const headActions = newButton + R.refreshButton();
       const emptyNote = modules.length && !shown.length ? '<p class="muted small" style="margin:18px 0;text-align:center">Nothing matches “' + esc(query || theme) + '”. <a href="#/app/modules">Clear filters</a></p>' : '';
-      return R.pageHead('Learning modules', 'Group lesson plans into a themed journey — everything the children will live, in the order they will live it.', headActions) +
+      return R.pageHead('Learning modules', 'Group lesson plans into a themed journey, everything the children will live, in the order they will live it.', headActions) +
         R.teachingNav(ctx, 'modules') +
         '<div class="grid grid-3 section">' +
         R.statCard({ label: 'Modules', value: R.number(modules.length), icon: 'blocks', foot: R.number(published) + ' published' }) +
@@ -80,7 +80,7 @@
             const official = isOfficialRow(module);
             const actions = official
               ? '<a class="btn btn-sm btn-secondary" href="' + href + '">Preview ' + R.icon('arrow-right') + '</a>' +
-                '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/curriculum/adopt\',{kind:\'module\',id:\'' + R.attr(module.id) + '\'},{successMessage:\'Adopted to your workspace — the module and its plans are yours to edit\'})">' + R.icon('copy') + ' Adapt</button>' +
+                '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/curriculum/adopt\',{kind:\'module\',id:\'' + R.attr(module.id) + '\'},{successMessage:\'Adopted to your workspace, the module and its plans are yours to edit\'})">' + R.icon('copy') + ' Adapt</button>' +
                 '<button class="btn btn-sm btn-ghost" @click="openModuleGuide(\'' + R.attr(module.id) + '\')">' + R.icon('book-open') + ' Teach / Guide</button>' +
                 '<button class="btn btn-sm btn-ghost" @click="downloadExport(\'/learning-modules/' + R.attr(module.id) + '/teacher-guide\')">' + R.icon('file-down') + ' Teacher guide</button>'
               : (canCreate ? '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'moduleEdit\',\'' + R.attr(module.id) + '\')">' + R.icon('pencil') + ' Edit</button>' : '') +
@@ -172,7 +172,7 @@
       const headActions = official
         ? '<a class="btn btn-ghost btn-sm" href="#/app/modules">' + R.icon('arrow-left') + ' All modules</a>' +
           '<button class="btn btn-secondary btn-sm" @click="downloadExport(\'/learning-modules/' + R.attr(id) + '/teacher-guide\')">' + R.icon('file-down') + ' Teacher guide (PDF)</button>' +
-          '<button class="btn btn-primary btn-sm" @click="act(\'POST\',\'/curriculum/adopt\',{kind:\'module\',id:\'' + R.attr(id) + '\'},{successMessage:\'Adopted to your workspace — the module and its plans are yours to edit\'})">' + R.icon('copy') + ' Adapt to my centre</button>'
+          '<button class="btn btn-primary btn-sm" @click="act(\'POST\',\'/curriculum/adopt\',{kind:\'module\',id:\'' + R.attr(id) + '\'},{successMessage:\'Adopted to your workspace, the module and its plans are yours to edit\'})">' + R.icon('copy') + ' Adapt to my centre</button>'
         : '<a class="btn btn-ghost btn-sm" href="#/app/modules">' + R.icon('arrow-left') + ' All modules</a>' +
           (canCreate ? '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'moduleEdit\')">' + R.icon('pencil') + ' Edit</button>' : '') +
           publishAction +
@@ -183,12 +183,12 @@
         R.statCard({ label: 'Status', value: isOfficialRow(module) ? 'Official' : R.titleCase(module.status || 'draft'), icon: 'info', tone: module.status === 'published' ? 'green' : 'sun' }) +
         R.statCard({ label: 'Duration', value: module.duration_weeks ? R.number(module.duration_weeks) + ' weeks' : 'Open-ended', icon: 'hourglass', tone: 'sky' }) +
         R.statCard({ label: 'Plans', value: R.number(plans.length), icon: 'notebook-pen', tone: 'plum' }) +
-        R.statCard({ label: 'Theme', value: module.theme || '—', icon: 'palette', foot: module.age_group || 'All ages' }) +
+        R.statCard({ label: 'Theme', value: module.theme || 'None', icon: 'palette', foot: module.age_group || 'All ages' }) +
         '</div>' +
         R.card('Lesson plans, in order',
           plans.length
             ? this.renderPlanTable(ctx, module, plans)
-            : R.emptyState('No plans yet', 'Add an existing plan, or create a new one — it joins the end of the sequence.',
+            : R.emptyState('No plans yet', 'Add an existing plan, or create a new one, it joins the end of the sequence.',
               canCreate ? '<button class="btn btn-primary" @click="openNamedModal(\'plan\')">New plan in module</button>' : '', 'notebook-pen'),
           (canCreate && !official ? '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'addPlan\')">' + R.icon('list-plus') + ' Add existing plan</button>' : '')) +
         (canCreate && !official
@@ -215,7 +215,7 @@
       return R.table({ rows, columns: [
         { label: '#', align: 'right', render: (plan) => '<span class="mono cell-strong">' + plan.position + '</span>' },
         { label: 'Plan', render: (plan) => '<span class="cell-strong">' + R.esc(plan.title) + '</span><span class="cell-sub">' + R.esc(plan.theme || '') + '</span>' },
-        { label: 'Classroom', render: (plan) => R.esc(plan.classroom_name || '—') },
+        { label: 'Classroom', render: (plan) => R.esc(plan.classroom_name || 'None') },
         { label: 'Objectives', render: (plan) => '<span class="badge badge-muted">' + R.number((plan.objective_ids || []).length) + '</span>' },
         { label: 'Status', render: (plan) => (isOfficialRow(plan) ? ' ' + NCF_OFFICIAL + ' ' : '') + R.badge(plan.status) },
         { label: '', align: 'right', render: (plan) => '<div class="btn-group">' +
@@ -255,7 +255,7 @@
         }
         ctx.openModal({
           title: 'Add an existing plan', endpoint: '/learning-modules/' + module.id + '/plans', submitLabel: 'Add plan', size: 'wide',
-          description: 'The plan keeps everything about it — classroom, objectives and status — and simply joins the end of this module’s sequence.',
+          description: 'The plan keeps everything about it, classroom, objectives and status, and simply joins the end of this module’s sequence.',
           fields: [
             { name: 'planId', label: 'Lesson plan', type: 'searchselect', required: true, span: 2, placeholder: 'Search by title…', options: candidates.map((plan) => ({ value: plan.id, label: plan.title + (plan.classroom_name ? ' · ' + plan.classroom_name : ''), subtitle: plan.theme || 'No theme' })) }
           ]

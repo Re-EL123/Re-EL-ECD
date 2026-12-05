@@ -11,7 +11,7 @@ function createIconsWhenReady() {
 window.addEventListener('DOMContentLoaded', createIconsWhenReady);
 setTimeout(createIconsWhenReady, 1500);
 
-// Register the offline service worker after load — offline is a bonus, not a blocker.
+// Register the offline service worker after load, offline is a bonus, not a blocker.
 window.addEventListener('load', function () {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () { /* non-fatal */ });

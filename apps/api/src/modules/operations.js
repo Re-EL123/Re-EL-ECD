@@ -24,7 +24,7 @@ const REPORT_CATALOGUE = [
   { key: 'safety_register', name: 'Safety register', description: 'Incidents, severity and corrective actions.', permission: 'safety.read.daycare' },
   { key: 'occupancy', name: 'Occupancy and capacity', description: 'Configured capacity against enrolled learners.', permission: 'reports.read.daycare' },
   { key: 'admissions_funnel', name: 'Admissions funnel', description: 'Enquiries and applications by stage.', permission: 'admissions.read.daycare' },
-  { key: 'collection_register', name: 'Collection register', description: 'Every collection and denied attempt — who, when, by what authority.', permission: 'collections.read.daycare' }
+  { key: 'collection_register', name: 'Collection register', description: 'Every collection and denied attempt, who, when, by what authority.', permission: 'collections.read.daycare' }
 ];
 
 function inferExportFormat(key) {
@@ -569,7 +569,7 @@ function register(router) {
           subtitle: 'From ' + from + ' to ' + to,
           columns,
           rows,
-          footer: 'Re-EL ECD — ' + (organisation ? organisation.name : ''),
+          footer: 'Re-EL ECD, ' + (organisation ? organisation.name : ''),
           generatedAt: new Date()
         });
         type = 'application/pdf';
@@ -834,14 +834,14 @@ function register(router) {
           organisationName: organisation.name,
           guardianName: guardian.display_name,
           firstChild,
-          message: childList + ' had a wonderful week and the app has more than the numbers tell — fresh photos, little moments and Friday’s note are all on the family portal. Open it when you have a quiet minute.'
+          message: childList + ' had a wonderful week and the app has more than the numbers tell, fresh photos, little moments and Friday’s note are all on the family portal. Open it when you have a quiet minute.'
         },
         metadata: { kind: 'family_nudge', days: days || 7 }
       });
       await createNotification(db, null, {
         recipientUserIds: [userId], type: 'family_nudge', organisationId: organisation.id,
         title: 'A note from your centre',
-        body: childList + ' had a wonderful week — the photos and moments are waiting on the family portal.',
+        body: childList + ' had a wonderful week, the photos and moments are waiting on the family portal.',
         url: '/parent/overview'
       });
       return { sent: !!(result && result.status === 'sent'), emailed: guardian.email };
@@ -1028,8 +1028,8 @@ function register(router) {
               .replace(/[.…]\s*$/, '').trim().slice(0, 80)
           : null;
         lines.push(subject
-          ? '💬 Ask ' + first + ' about “' + subject + '” — dinner will bring out something special.'
-          : '💬 Ask ' + first + ' to show you something from today — the moment is in the app.');
+          ? '💬 Ask ' + first + ' about “' + subject + '”, dinner will bring out something special.'
+          : '💬 Ask ' + first + ' to show you something from today, the moment is in the app.');
         const title = 'Tonight at pickup: ' + first;
         const body = lines.join('\n');
         for (const guardian of guardians) {
@@ -1047,7 +1047,7 @@ function register(router) {
             resourceId: moment ? moment.id : (report && report.id) || null
           });
           if (pickupSms && guardian.phone) {
-            const sms = 'Re-EL ECD: Tonight at pickup — ' + first + ' had ' +
+            const sms = 'Re-EL ECD: Tonight at pickup, ' + first + ' had ' +
               (report && report.mood ? 'a ' + report.mood + ' day' : 'a lovely day') + '. ' +
               (subject ? 'Ask about ' + subject + '.' : 'Ask them to show you something from today.');
             const delivery = (created || []).find((row) => row.recipient_user_id === guardian.user_id);
@@ -1100,7 +1100,7 @@ function register(router) {
       for (const guardian of guardians) {
         const days = Math.floor((Date.now() - new Date(guardian.joined_at).getTime()) / 86400000);
         const activation = guardian.activation || {};
-        // Existing families predate the journey — stamp the markers instead
+        // Existing families predate the journey, stamp the markers instead
         // of sending "your first week" two months in, then skip them for good.
         if (days > 7 && !(activation.welcomeSentAt && activation.day3SentAt && activation.previewDigestSentAt && activation.day7SentAt)) {
           await innerCtx.db.query(
@@ -1136,7 +1136,7 @@ function register(router) {
             await createNotification(innerCtx.db, innerCtx, {
               recipientUserIds: [guardian.user_id], type: 'parent_welcome', organisationId: organisation.id,
               title: 'Welcome to ' + organisation.name,
-              body: 'Your family portal is ready — photos and moments from ' + firstChild + '’s classroom are on the way.',
+              body: 'Your family portal is ready, photos and moments from ' + firstChild + '’s classroom are on the way.',
               url: '/parent/overview'
             });
             await saveActivation({ welcomeSentAt: new Date().toISOString() });
@@ -1358,11 +1358,11 @@ async function buildReport(ctx, key, from, to) {
                 COALESCE(c.name, 'Unassigned') AS classroom,
                 ce.event_type,
                 ce.collector_name,
-                COALESCE(ac.relationship, '—') AS relationship,
+                COALESCE(ac.relationship, ', ') AS relationship,
                 ce.verification_method,
                 u.display_name AS verified_by,
                 CASE WHEN ce.late THEN 'Yes' ELSE 'No' END AS late,
-                CASE WHEN ce.override_by IS NOT NULL THEN 'Yes — ' || left(ce.override_reason, 80) ELSE 'No' END AS overridden,
+                CASE WHEN ce.override_by IS NOT NULL THEN 'Yes, ' || left(ce.override_reason, 80) ELSE 'No' END AS overridden,
                 ce.denial_reason,
                 CASE WHEN ce.parent_notified_at IS NOT NULL THEN 'Yes' ELSE 'No' END AS parent_notified,
                 CASE WHEN ce.signature_captured THEN 'Yes' ELSE 'No' END AS signature

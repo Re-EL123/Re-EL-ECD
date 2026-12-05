@@ -63,7 +63,7 @@
           { label: 'Assignee', render: (t) => R.esc(t.assignee_name || 'Unassigned') },
           { label: 'Checklist', render: (t) => Number(t.checklist_total)
             ? '<span class="badge ' + (Number(t.checklist_done) === Number(t.checklist_total) ? 'badge-success' : 'badge-muted') + '">' + R.number(t.checklist_done) + '/' + R.number(t.checklist_total) + '</span>'
-            : '<span class="muted small">—</span>' },
+            : '<span class="muted small">, </span>' },
           { label: 'Due', render: (t) => '<span class="' + (t.due_at && new Date(t.due_at) < new Date() && !['done', 'cancelled'].includes(t.status) ? 'badge badge-danger' : '') + '">' + R.date(t.due_at) + '</span>' },
           { label: '', align: 'right', render: (t) => '<div class="btn-group">' +
             (['open', 'in_progress', 'blocked'].includes(t.status) ? '<button class="btn btn-sm btn-secondary" @click="actUndoable(\'PATCH\',\'/tasks/' + R.attr(t.id) + '\',{status:\'done\'},{successMessage:\'Task completed\'},{status:\'' + R.attr(t.status) + '\'})">Done</button>' : '') +
@@ -199,7 +199,7 @@
       const report = page.report;
       const digestSection = ctx.has('organisation.settings.manage')
         ? '<div class="section"></div>' + R.card('Family digests',
-            '<p class="muted small" style="margin:0 0 10px">Friday “week at the centre” email to every opted-in guardian, and a branded per-child PDF of the month’s observations — generating and sending are one click.</p>' +
+            '<p class="muted small" style="margin:0 0 10px">Friday “week at the centre” email to every opted-in guardian, and a branded per-child PDF of the month’s observations, generating and sending are one click.</p>' +
             '<div class="btn-group">' +
               '<button type="button" class="btn btn-primary btn-sm" @click="runWeeklyDigest()" :disabled="automationDigestBusy"><span class="spinner" x-show="automationDigestBusy" style="width:14px;height:14px"></span><i data-lucide="mail" x-show="!automationDigestBusy"></i> Send weekly digest now</button>' +
               '<button type="button" class="btn btn-secondary btn-sm" @click="runPortfolioDigest()" :disabled="automationDigestBusy"><span class="spinner" x-show="automationDigestBusy" style="width:14px;height:14px"></span><i data-lucide="file-text" x-show="!automationDigestBusy"></i> Send monthly portfolio digest now</button>' +
@@ -222,7 +222,7 @@
         ? '<div class="section"></div>' + R.card('The gate, last seven days',
             '<div class="stack">' +
               ((patterns.heavy || []).length
-                ? '<div class="muted small" style="margin-bottom:4px">Children collected by 3+ different adults — check-in with these families:</div>' +
+                ? '<div class="muted small" style="margin-bottom:4px">Children collected by 3+ different adults, check-in with these families:</div>' +
                   (patterns.heavy || []).map((h) => '<div class="row" style="justify-content:space-between;gap:10px;padding:7px 10px;background:var(--surface-2);border-radius:12px">' +
                     '<div style="min-width:0"><div class="strong" style="font-size:0.86rem">' + R.esc(h.child) + '</div><div class="muted small">' + R.esc(h.classroom || '') + ' · ' + R.number(h.collectors) + ' collectors</div></div>' +
                     '<span class="badge badge-sun">' + R.esc((h.collector_names || []).slice(0, 2).join(', ')) + '</span></div>').join('')
@@ -233,7 +233,7 @@
                 '<span class="badge ' + ((patterns.denied || []).length ? 'badge-danger' : 'badge-muted') + '">' + R.number((patterns.denied || []).length) + ' denied attempts</span>' +
               '</div>' +
               ((patterns.holds || []).length
-                ? '<div class="alert alert-danger" style="margin-top:10px;align-items:center">' + R.icon('shield-alert') + '<div style="flex:1"><strong>Holds in place</strong><div class="muted small">' + patterns.holds.map((h) => R.esc(h.child) + ' — ' + R.esc(h.collection_hold_reason)).join(' · ') + '</div></div></div>'
+                ? '<div class="alert alert-danger" style="margin-top:10px;align-items:center">' + R.icon('shield-alert') + '<div style="flex:1"><strong>Holds in place</strong><div class="muted small">' + patterns.holds.map((h) => R.esc(h.child) + ', ' + R.esc(h.collection_hold_reason)).join(' · ') + '</div></div></div>'
                 : '') +
             '</div>', '<span class="badge badge-sky">Gate</span>')
         : '';
@@ -273,7 +273,7 @@
           return R.esc(String(value));
         }
       }));
-      return R.pageHead('Reports', 'The numbers behind the decisions — exported, dated and auditable.',
+      return R.pageHead('Reports', 'The numbers behind the decisions, exported, dated and auditable.',
         R.exportButtons('/reports/' + (selected || 'enrolment_summary'), 'from=' + encodeURIComponent(page.from) + '&to=' + encodeURIComponent(page.to))) +
         digestSection +
         patternCard +
@@ -294,7 +294,7 @@
           { label: 'Report', render: (j) => '<span class="mono small">' + R.esc(j.report_key) + '</span>' },
           { label: 'Status', render: (j) => R.badge(j.status) },
           { label: 'Rows', align: 'right', render: (j) => R.number(j.row_count) },
-          { label: 'Requested by', render: (j) => R.esc(j.requested_by_name || '—') },
+          { label: 'Requested by', render: (j) => R.esc(j.requested_by_name || 'None') },
           { label: 'When', render: (j) => R.relative(j.created_at) }
         ], emptyTitle: 'No report jobs', emptyMessage: 'Export a report to record a job.' }));
     },
@@ -326,7 +326,7 @@
       control + (opts.help ? '<div class="hint">' + R.esc(opts.help) + '</div>' : '') + '</div>';
   }
 
-  // Suggestions for the button-link fields. Any value is still allowed — these
+  // Suggestions for the button-link fields. Any value is still allowed, these
   // just save the owner from remembering the page paths.
   const SITE_LINK_OPTIONS = [
     { value: '/apply', label: 'Enquiry form' },
@@ -498,7 +498,7 @@
     renderHomePanel(ctx, slug, canManage) {
       return '<div class="site-editor-panel" x-show="siteTab === \'home\'" x-cloak>' +
         editorCard('Hero', '<div class="form-grid">' +
-          editorField('Badge', 'siteDraft.hero.badge', { placeholder: 'Registered ECD centre', help: 'Only claim registration you can prove. Re-EL ECD does not verify or certify ECD registration — see the Safeguarding & Operational Disclaimer.' }) +
+          editorField('Badge', 'siteDraft.hero.badge', { placeholder: 'Registered ECD centre', help: 'Only claim registration you can prove. Re-EL ECD does not verify or certify ECD registration, see the Safeguarding & Operational Disclaimer.' }) +
           editorField('Headline', 'siteDraft.hero.headline', { span: true, placeholder: 'Where little minds grow' }) +
           editorField('Subheadline', 'siteDraft.hero.subheadline', { span: true, textarea: true, rows: 3, placeholder: 'A warm, play-based early learning home.' }) +
           editorField('Button label', 'siteDraft.hero.cta', { placeholder: 'Book a visit' }) +
@@ -632,7 +632,7 @@
 
     renderGalleryPanel(ctx, slug, canManage) {
       return '<div class="site-editor-panel" x-show="siteTab === \'gallery\'" x-cloak>' +
-        editorCard('Gallery', '<p class="muted small">Upload as many photos and videos as you like. Select several files at once and each one becomes a gallery item — you can add captions afterwards. The first item is also used as the social sharing image when no dedicated image is set.</p>' +
+        editorCard('Gallery', '<p class="muted small">Upload as many photos and videos as you like. Select several files at once and each one becomes a gallery item, you can add captions afterwards. The first item is also used as the social sharing image when no dedicated image is set.</p>' +
           '<div class="site-gallery-actions">' +
             '<label class="btn btn-primary site-file-btn">' + R.icon('upload') + ' Upload multiple photos & videos' +
               '<input type="file" multiple accept="image/*,video/*" @change="uploadSiteGallery($event)">' +
@@ -703,7 +703,7 @@
             '<button type="button" class="btn btn-secondary" @click="window.Reel.downloadQr($el, \'svg\')" ' + qrButtonAttrs + '>' + R.icon('file-down') + ' Download SVG</button>' +
             '<button type="button" class="btn btn-primary" @click="window.Reel.downloadQr($el, \'png\')" ' + qrButtonAttrs + '>' + R.icon('download') + ' Download PNG</button>' +
           '</div>' +
-          '<p class="muted small" style="margin-top:12px">Print the QR code for the gate, the foyer or a flyer. Anyone who scans it lands straight on your website. The code is generated in your browser with your colours and logo — nothing leaves this page.</p>',
+          '<p class="muted small" style="margin-top:12px">Print the QR code for the gate, the foyer or a flyer. Anyone who scans it lands straight on your website. The code is generated in your browser with your colours and logo, nothing leaves this page.</p>',
           pagePreview(slug, 'home')) +
         '</div>';
     },
@@ -862,7 +862,7 @@
       if (name === 'domain') {
         ctx.openModal({
           title: 'Add custom domain', endpoint: '/website/domains', submitLabel: 'Add domain',
-          description: 'Enter the hostname without https:// — for example www.littlesprouts.co.za. We will show the exact DNS records to publish next.',
+          description: 'Enter the hostname without https://, for example www.littlesprouts.co.za. We will show the exact DNS records to publish next.',
           fields: [{ name: 'domainName', label: 'Domain name', required: true, span: 2, placeholder: 'www.example.co.za' }]
         });
       }
@@ -895,12 +895,12 @@
             '<div class="row" style="margin-bottom:8px">' + (rule.active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-muted">Paused</span>') +
             '<span class="badge badge-sky mono">' + R.esc(rule.trigger_event) + '</span></div>' +
             '<div class="detail-item" style="margin-bottom:8px"><div class="d-label">Action</div><div class="d-value">' + R.esc(R.titleCase(action.type || 'not set')) + (action.message ? ' · ' + R.esc(R.truncate(action.message, 80)) : '') + '</div></div>' +
-            (conditionKeys.length ? '<div class="muted small">Conditions: ' + R.esc(conditionKeys.map((k) => k + '=' + conditions[k]).join(', ')) + '</div>' : '<div class="muted small">No conditions — runs on every event.</div>') +
+            (conditionKeys.length ? '<div class="muted small">Conditions: ' + R.esc(conditionKeys.map((k) => k + '=' + conditions[k]).join(', ')) + '</div>' : '<div class="muted small">No conditions, runs on every event.</div>') +
             '<div class="muted small" style="margin-top:8px">Created ' + R.relative(rule.created_at) + '</div>',
             '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'rule\')">' + R.icon('copy-plus') + ' Duplicate</button>');
         }).join('') + '</div>' : R.emptyState('No automation yet', 'Start with an overdue invoice reminder or an absence notification.', '<button class="btn btn-primary" @click="openNamedModal(\'rule\')">Create a rule</button>', 'zap')) +
         '<div class="section"></div>' + R.card('What automation can do', '<div class="grid grid-3">' +
-          '<div><div class="strong" style="font-size:0.86rem">Send notifications</div><p class="muted small">Tell the right people when something happens — an absence, an overdue invoice, a new application.</p></div>' +
+          '<div><div class="strong" style="font-size:0.86rem">Send notifications</div><p class="muted small">Tell the right people when something happens, an absence, an overdue invoice, a new application.</p></div>' +
           '<div><div class="strong" style="font-size:0.86rem">Create tasks</div><p class="muted small">Give a named person a follow-up with a due date, instead of hoping someone notices.</p></div>' +
           '<div><div class="strong" style="font-size:0.86rem">Stay auditable</div><p class="muted small">Every rule is recorded, so you can see why a message was sent and who configured it.</p></div>' +
           '</div>');

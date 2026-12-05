@@ -797,10 +797,10 @@ function render(resource, ctx, organisationName) {
   return {
     buffer: exportService.toPdf({
       title,
-      subtitle: (resource.subtitle || '') + (organisationName ? ' — ' + organisationName : ''),
+      subtitle: (resource.subtitle || '') + (organisationName ? ', ' + organisationName : ''),
       columns: resource.columns,
       rows,
-      footer: 'Re-EL ECD — ' + (organisationName || 'Platform'),
+      footer: 'Re-EL ECD, ' + (organisationName || 'Platform'),
       generatedAt: new Date()
     }),
     type: 'application/pdf',

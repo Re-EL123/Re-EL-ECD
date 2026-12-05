@@ -100,7 +100,7 @@ test('signup without choosing a plan still starts a real trial with limits', asy
     ownerName: 'Thandi Nkosi',
     ownerEmail: 'thandi@noplan.local',
     password: 'Noplan-Pass-123!', acceptDpa: true,
-    // deliberately no planKey — this is the form's previous default
+    // deliberately no planKey, this is the form's previous default
   });
   assert.equal(created.status, 201, created.text);
   assert.equal(created.data.trialDays, 30);

@@ -108,8 +108,8 @@ function roundMoney(value) {
 
 /**
  * “Today” in the organisation's timezone, plus the UTC instants bounding the
- * local day. The app never trusts the server's clock TZ — Vercel runs UTC
- * while South African users are on SAST, two hours apart — so every “today”
+ * local day. The app never trusts the server's clock TZ, Vercel runs UTC
+ * while South African users are on SAST, two hours apart, so every “today”
  * window is derived from the org's own timezone via Intl.
  */
 function tzOffsetMs(date, timeZone) {

@@ -47,7 +47,7 @@
       + '" style="gap:6px;padding:6px 10px" @click="react(\'' + type + '\',\'' + R.attr(id) + '\',\'' + reaction + '\')">' + emoji + ' <span>' + R.number(counts[reaction] || 0) + '</span></button>';
     return '<div class="row" style="gap:6px;margin-top:10px">' +
       btn('heart', '❤️') + btn('thumb', '👍') + btn('more', '💬') +
-      '<span class="muted small" style="align-self:center">' + (my ? 'You reacted — tap again to undo' : 'Show the centre you saw this') + '</span>' +
+      '<span class="muted small" style="align-self:center">' + (my ? 'You reacted, tap again to undo' : 'Show the centre you saw this') + '</span>' +
       '</div>';
   }
 
@@ -103,7 +103,7 @@
           '<span class="muted small">' + R.esc(R.ageYears(c.dateOfBirth)) + ' old</span></div>' +
           '<div class="detail-list">' +
           R.detailItem('Today', c.attendanceToday ? R.titleCase(c.attendanceToday.attendance_status) : 'Not marked yet') +
-          R.detailItem('Checked in', c.attendanceToday && c.attendanceToday.check_in_at ? R.time(c.attendanceToday.check_in_at) : '—') +
+          R.detailItem('Checked in', c.attendanceToday && c.attendanceToday.check_in_at ? R.time(c.attendanceToday.check_in_at) : ', ') +
           (c.canViewFinance ? R.detailItem('Balance', R.money(c.outstandingBalance)) : '') +
           R.detailItem('Latest observation', c.latestObservation ? R.date(c.latestObservation.observation_date) : 'None yet') +
           '</div>',
@@ -131,7 +131,7 @@
           '<div class="detail-list">' +
           R.detailItem('Reference', '<span class="mono">' + R.esc(c.learnerReference) + '</span>') +
           R.detailItem('Age', R.esc(R.ageYears(c.dateOfBirth))) +
-          R.detailItem('Relationship', R.esc(c.relationship || '—')) +
+          R.detailItem('Relationship', R.esc(c.relationship || 'None')) +
           '</div>',
           '<a class="btn btn-sm btn-primary" href="#/parent/children/' + R.attr(c.id) + '" title="Open this child">Open</a>')).join('') + '</div>' +
         (children.length ? '' : R.emptyState('No children linked', 'Contact the centre if a child is missing.', '', 'users'));
@@ -201,8 +201,8 @@
         R.card('Attendance record', R.table({ rows: attendance, compact: true, columns: [
           { label: 'Date', render: (a) => R.date(a.attendance_date) },
           { label: 'Status', render: (a) => R.badge(a.attendance_status) },
-          { label: 'In', render: (a) => a.check_in_at ? R.time(a.check_in_at) : '—' },
-          { label: 'Out', render: (a) => a.check_out_at ? R.time(a.check_out_at) : '—' },
+          { label: 'In', render: (a) => a.check_in_at ? R.time(a.check_in_at) : ', ' },
+          { label: 'Out', render: (a) => a.check_out_at ? R.time(a.check_out_at) : ', ' },
           { label: 'Reason', render: (a) => R.esc(a.absence_reason || '') }
         ], emptyTitle: 'No attendance yet', emptyMessage: 'Attendance appears once the centre marks the register.' })) +
         R.card('This week at the centre', events.length ? '<div class="stack">' + events.map((event) =>
@@ -219,21 +219,21 @@
         R.card('Medical notes shared with you', medical.length ? '<div class="stack">' + medical.map((m) => '<div class="detail-item"><div class="d-label">' + R.esc(R.titleCase(m.record_type)) + '</div><div style="white-space:pre-wrap">' + R.esc(m.details) + '</div></div>').join('') + '</div>' : '<p class="muted small">No medical notes have been shared.</p>') +
         '</div><div class="stack">' +
         R.card('Your relationship', '<div class="detail-list">' +
-          R.detailItem('Relationship', R.esc(relationship.type || '—')) +
+          R.detailItem('Relationship', R.esc(relationship.type || 'None')) +
           R.detailItem('Can collect', R.esc(relationship.canCollect ? 'Yes' : 'No')) +
           R.detailItem('Receives reports', R.esc(relationship.canReceiveReports ? 'Yes' : 'No')) +
           R.detailItem('Receives financial information', R.esc(relationship.canReceiveFinancialInformation ? 'Yes' : 'No')) +
           '</div>') +
         R.card('The centre', '<div class="detail-list">' +
-          R.detailItem('Branch', R.esc(branch.name || '—')) +
-          R.detailItem('Address', R.esc(branch.address || '—')) +
-          R.detailItem('Email', R.esc(branch.contact_email || '—')) +
-          R.detailItem('Phone', R.esc(branch.contact_phone || '—')) +
+          R.detailItem('Branch', R.esc(branch.name || 'None')) +
+          R.detailItem('Address', R.esc(branch.address || 'None')) +
+          R.detailItem('Email', R.esc(branch.contact_email || 'None')) +
+          R.detailItem('Phone', R.esc(branch.contact_phone || 'None')) +
           '</div>') +
         this.renderWhoCanSee(child.accessSummary || {}) +
         R.card('Enrolment', '<div class="detail-list">' +
-          R.detailItem('Reference', '<span class="mono">' + R.esc(learner.learnerReference || '—') + '</span>') +
-          R.detailItem('Status', R.badge(learner.status || '—')) +
+          R.detailItem('Reference', '<span class="mono">' + R.esc(learner.learnerReference || 'None') + '</span>') +
+          R.detailItem('Status', R.badge(learner.status || 'None')) +
           R.detailItem('Enrolled', R.date(learner.enrolmentDate)) +
           '</div>') +
         '</div></div>';
@@ -254,11 +254,11 @@
             ? '<div class="alert alert-info" style="margin-top:12px;align-items:center;font-size:0.86rem">' + R.icon('sparkles') + '<div style="flex:1"><span class="muted small">We’re watching for next</span><div class="strong">' + R.esc(nextObjective.description) + '</div></div></div>'
             : '<div class="alert alert-success" style="margin-top:12px;align-items:center;font-size:0.86rem">' + R.icon('check-circle-2') + '<div style="flex:1"><strong>Walking confidently in this domain</strong><div class="muted small">Everything we hoped to see, we’ve seen.</div></div></div>') +
           (seenObjectives.length
-            ? '<div class="stack" style="margin-top:12px"><div class="muted small" style="margin-bottom:4px">Seen in the classroom — small wins we noticed:</div>' + seenObjectives.slice(0, 6).map((o) =>
+            ? '<div class="stack" style="margin-top:12px"><div class="muted small" style="margin-bottom:4px">Seen in the classroom, small wins we noticed:</div>' + seenObjectives.slice(0, 6).map((o) =>
                 '<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border-subtle);gap:10px">' +
                 '<span style="font-size:0.84rem">' + R.esc(o.description) + '</span>' +
                 '<span class="badge badge-green" style="white-space:nowrap">Seen ' + R.date((o.lastObservation && o.lastObservation.observation_date) || new Date()) + '</span></div>').join('') + '</div>'
-            : '<p class="muted small" style="margin-top:12px">Fresh eyes on this one — expect our first moments soon.</p>'));
+            : '<p class="muted small" style="margin-top:12px">Fresh eyes on this one, expect our first moments soon.</p>'));
       }).join('') + '</div>' +
         '<div class="section"></div>' + R.card('Recent observations', (progress.observations || []).length ? '<div class="stack">' + (progress.observations || []).slice(0, 10).map((o) =>
           '<div class="row" style="gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border-subtle)">' +
@@ -270,7 +270,7 @@
             '</div>' +
           '</div>').join('') + '</div>' : '<p class="muted small">No observations published yet.</p>') +
         '<div class="section"></div>' + R.card('Published assessments', R.table({ rows: assessments, columns: [
-          { label: 'Period', render: (a) => R.esc(a.period_name || '—') },
+          { label: 'Period', render: (a) => R.esc(a.period_name || 'None') },
           { label: 'Domain', render: (a) => R.esc(a.domain_name || 'All domains') },
           { label: 'Summary', render: (a) => R.esc(R.truncate(a.summary || '', 120)) },
           { label: 'Published', render: (a) => R.date(a.published_at) }
@@ -293,9 +293,9 @@
       return '<div class="stack section">' + reports.map((r) => R.card(R.date(r.report_date),
         '<div class="row" style="margin-bottom:8px">' + (r.mood ? '<span class="badge badge-sun">' + R.esc(R.titleCase(r.mood)) + '</span>' : '') + '</div>' +
         '<div class="detail-list">' +
-        R.detailItem('Meals', R.esc(r.meals || '—')) +
-        R.detailItem('Naps', R.esc(r.naps || '—')) +
-        R.detailItem('Toileting', R.esc(r.toileting || '—')) +
+        R.detailItem('Meals', R.esc(r.meals || 'None')) +
+        R.detailItem('Naps', R.esc(r.naps || 'None')) +
+        R.detailItem('Toileting', R.esc(r.toileting || 'None')) +
         '</div>' +
         (r.activities_summary ? '<p class="muted small" style="margin-top:10px"><strong>Activities:</strong> ' + R.esc(r.activities_summary) + '</p>' : '') +
         (r.notes ? '<p class="muted small" style="white-space:pre-wrap"><strong>Notes:</strong> ' + R.esc(r.notes) + '</p>' : '') +
@@ -418,10 +418,10 @@
                   '<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border-subtle);gap:10px">' +
                   '<span style="font-size:0.84rem">' + R.esc(o.description) + '</span>' +
                   '<span class="badge badge-green" style="white-space:nowrap">Seen ' + R.number(o.observationCount) + '×</span></div>').join('') + '</div>'
-              : '<p class="muted small" style="margin-top:10px">Fresh eyes on this one — expect our first moments soon.</p>'));
+              : '<p class="muted small" style="margin-top:10px">Fresh eyes on this one, expect our first moments soon.</p>'));
         }).join('') + '</div>' : R.emptyState('Progress not shared', 'The centre has not enabled progress reports for your account.', '', 'lock')) +
         '<div class="section"></div>' + R.card('Published assessments', R.table({ rows: page.assessments || [], columns: [
-          { label: 'Period', render: (a) => R.esc(a.period_name || '—') },
+          { label: 'Period', render: (a) => R.esc(a.period_name || 'None') },
           { label: 'Domain', render: (a) => R.esc(a.domain_name || 'All domains') },
           { label: 'Summary', render: (a) => R.esc(R.truncate(a.summary || '', 120)) },
           { label: 'Published', render: (a) => R.date(a.published_at) }
@@ -482,10 +482,10 @@
         R.table({ rows: attendance.rows || [], columns: [
           { label: 'Date', render: (a) => '<span class="cell-strong">' + R.date(a.attendance_date) + '</span>' },
           { label: 'Status', render: (a) => R.badge(a.attendance_status) },
-          { label: 'In by', render: (a) => a.check_in_at ? (a.brought_by_name ? R.esc(a.brought_by_name) + (a.brought_by_unverified ? ' <span class="badge badge-sun" style="white-space:nowrap">unverified</span>' : '') : '<span class="muted small">—</span>') : '—' },
-          { label: 'Checked in', render: (a) => a.check_in_at ? R.time(a.check_in_at) : '—' },
-          { label: 'Checked out', render: (a) => a.check_out_at ? R.time(a.check_out_at) : '—' },
-          { label: 'Reason', render: (a) => R.esc(a.absence_reason || '—') }
+          { label: 'In by', render: (a) => a.check_in_at ? (a.brought_by_name ? R.esc(a.brought_by_name) + (a.brought_by_unverified ? ' <span class="badge badge-sun" style="white-space:nowrap">unverified</span>' : '') : '<span class="muted small">, </span>') : ', ' },
+          { label: 'Checked in', render: (a) => a.check_in_at ? R.time(a.check_in_at) : ', ' },
+          { label: 'Checked out', render: (a) => a.check_out_at ? R.time(a.check_out_at) : ', ' },
+          { label: 'Reason', render: (a) => R.esc(a.absence_reason || 'None') }
         ], emptyTitle: 'No attendance in this range', emptyMessage: 'Try a wider date range.' }) +
         R.card('Who may collect ' + R.esc((page.child && page.child.firstName) || 'your child'),
           '<div class="stack">' +
@@ -494,7 +494,7 @@
               '<div class="row" style="gap:12px;align-items:center;padding:10px;border:1px solid var(--border-subtle);border-radius:14px">' +
                 R.avatar(c, c.name, { size: 52, square: true, tip: c.name + ' · ' + R.titleCase(c.relationship || 'collector') }) +
                 '<div style="min-width:0;flex:1"><div class="strong">' + R.esc(c.name) + '</div><div class="muted small">' + R.esc(c.relationship) + ' · ' + R.esc((c.policy || 'photo_id').replace(/_/g, ' ')) + '</div>' +
-                  (!c.pin_created_at ? '<div class="muted small" style="color:var(--danger)">No gate code — they cannot sign in. Press New code.</div>' : '') + '</div>' +
+                  (!c.pin_created_at ? '<div class="muted small" style="color:var(--danger)">No gate code, they cannot sign in. Press New code.</div>' : '') + '</div>' +
                 '<div class="stack" style="gap:4px;align-items:flex-end">' +
                   '<span class="badge ' + (c.approval_status === 'approved' ? (c.is_trusted ? 'badge-green' : 'badge-sky') : 'badge-sun') + '">' +
                     (c.approval_status === 'approved' ? (c.is_trusted ? 'Trusted' : 'Approved') : 'Waiting for the centre') + '</span>' +
@@ -509,8 +509,8 @@
           '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'collectorAdd\',\'' + R.attr((page.child && page.child.id) || '') + '\')">' + R.icon('user-plus') + ' Add collector</button>') +
         R.card('Collection history', R.table({ rows: page.collections || [], compact: true, columns: [
           { label: 'When', render: (r) => '<span class="cell-strong">' + R.dateTime(r.recorded_at) + '</span>' + (r.late ? '<span class="cell-sub" style="color:var(--danger)">Late</span>' : '') },
-          { label: 'Who collected', render: (r) => '<span class="strong">' + R.esc(r.collector_name || '—') + '</span>' + (r.collector_relationship ? '<span class="cell-sub">' + R.esc(r.collector_relationship) + '</span>' : '') },
-          { label: 'Method', render: (r) => R.esc(({ gate_qr: 'Centre QR', pin_manual: 'Parent-given code', manual_release: 'Signed at reception' }[r.verification_method]) || (r.verification_method || '—').replace(/_/g, ' ')) },
+          { label: 'Who collected', render: (r) => '<span class="strong">' + R.esc(r.collector_name || 'None') + '</span>' + (r.collector_relationship ? '<span class="cell-sub">' + R.esc(r.collector_relationship) + '</span>' : '') },
+          { label: 'Method', render: (r) => R.esc(({ gate_qr: 'Centre QR', pin_manual: 'Parent-given code', manual_release: 'Signed at reception' }[r.verification_method]) || (r.verification_method || 'None').replace(/_/g, ' ')) },
           { label: 'Verified by', render: (r) => R.esc(r.verified_by_name || 'staff') },
           { label: '', render: (r) => r.overridden ? '<span class="badge badge-danger">Override</span>' : '' }
         ], emptyTitle: 'Nothing recorded yet', emptyMessage: 'Collection records appear here the moment the gate registers them.' }));
@@ -520,10 +520,10 @@
       if (name === 'collectorAdd' && id) {
         ctx.openModal({
           title: 'Add someone who may collect',
-          description: 'Every collector gets a 6-digit-style code they type at the gate QR — without the correct code they cannot authenticate and the centre will not release. Add a photo and they are also trusted on sight.',
+          description: 'Every collector gets a 6-digit-style code they type at the gate QR, without the correct code they cannot authenticate and the centre will not release. Add a photo and they are also trusted on sight.',
           endpoint: '/parent/children/' + id + '/collectors',
           submitLabel: 'Add collector',
-          successMessage: 'Collector added — press New code on their card any time to replace the code you chose.',
+          successMessage: 'Collector added, press New code on their card any time to replace the code you chose.',
           fields: [
             { name: 'name', label: 'Full name', required: true, span: 2, placeholder: 'e.g. Gogo Miriam Johnson' },
             { name: 'relationship', label: 'Relationship', required: true, placeholder: 'Grandmother, uncle, driver…' },
@@ -568,17 +568,17 @@
     render(ctx, params, page) {
       const children = page.children || [];
       const waiting = children.filter((c) => c.pending_scan_id);
-      return R.pageHead('Pickup', 'One QR at the centre gate — everyone proves themselves there, you included.',
+      return R.pageHead('Pickup', 'One QR at the centre gate, everyone proves themselves there, you included.',
         '<a class="btn btn-secondary btn-sm" href="#/parent/children">' + R.icon('key-round') + ' Collection codes</a>') +
         (waiting.length ? '<div class="section"></div><div class="alert alert-info" style="align-items:center">' + R.icon('bell') +
           '<div style="flex:1"><strong>Waiting for reception</strong><div class="muted small">' +
-          waiting.map((c) => R.esc(c.first_name)).join(', ') + ' — reception has your scan. They will bring your child out.</div></div></div>' : '') +
+          waiting.map((c) => R.esc(c.first_name)).join(', ') + ', reception has your scan. They will bring your child out.</div></div></div>' : '') +
         '<div class="section"></div>' +
         R.card('Your gate code',
           '<div class="row" style="gap:14px;align-items:center;flex-wrap:wrap">' +
-            '<div style="flex:1;min-width:260px"><p class="muted small" style="margin:0">At the centre, scan the printed QR <strong>at the gate</strong> with your phone camera — it opens the gate page only for someone standing there. Type your <strong>first name</strong> and <strong>your own code</strong>, then tap Arriving or Collecting on your child. The code never works on its own: no correct code, no authentication, no collection.</p>' +
+            '<div style="flex:1;min-width:260px"><p class="muted small" style="margin:0">At the centre, scan the printed QR <strong>at the gate</strong> with your phone camera, it opens the gate page only for someone standing there. Type your <strong>first name</strong> and <strong>your own code</strong>, then tap Arriving or Collecting on your child. The code never works on its own: no correct code, no authentication, no collection.</p>' +
             (page.hasGateCode ? '<p class="muted small" style="margin:6px 0 0">You have a code. Generating a new one stops the old code working.</p>'
-              : '<p class="muted small" style="margin:6px 0 0"><strong>You have no code yet</strong> — you cannot sign in at the gate without one. Generate it now.</p>') +
+              : '<p class="muted small" style="margin:6px 0 0"><strong>You have no code yet</strong>, you cannot sign in at the gate without one. Generate it now.</p>') +
             '</div>' +
             '<div class="btn-group">' +
               '<button class="btn btn-primary" @click="parentGateCode()">' + R.icon('key-round') + (page.hasGateCode ? ' New gate code' : ' Get my gate code') + '</button>' +
@@ -587,7 +587,7 @@
         (!children.length ? R.emptyState('No children linked yet', 'Once the centre links your children to your account they appear here.', '', 'users') : '') +
         '<div class="grid grid-2 section">' + children.map((c) => this.childCard(c)).join('') + '</div>' +
         R.card('Someone else collecting? Share a code.',
-          '<p class="muted small" style="margin:0 0 10px">Open your child’s page — everyone on the “Who may collect” list has a <strong>New code</strong> button. Generate the 6-digit code, share it with them, and at the gate they scan the centre QR, type their first name and the code. The centre sees them as verified the moment the code matches. You can generate a fresh code any time — old ones stop working.</p>' +
+          '<p class="muted small" style="margin:0 0 10px">Open your child’s page, everyone on the “Who may collect” list has a <strong>New code</strong> button. Generate the 6-digit code, share it with them, and at the gate they scan the centre QR, type their first name and the code. The centre sees them as verified the moment the code matches. You can generate a fresh code any time, old ones stop working.</p>' +
           '<a class="btn btn-secondary btn-sm" href="#/parent/children">Open my children</a>');
     },
 
@@ -746,7 +746,7 @@
       const overdue = invoices.filter((i) => ['overdue', 'partially_paid', 'issued'].includes(i.status) && Number(i.total_amount) > Number(i.amount_paid));
       const paymentState = ctx.query && ctx.query.payment;
       const banner = paymentState === 'return'
-        ? '<div class="alert alert-info section">' + R.icon('clock') + '<span>Thank you — we are confirming your payment with PayFast. Refresh this page in a moment; the invoice updates as soon as the confirmation arrives.</span></div>'
+        ? '<div class="alert alert-info section">' + R.icon('clock') + '<span>Thank you, we are confirming your payment with PayFast. Refresh this page in a moment; the invoice updates as soon as the confirmation arrives.</span></div>'
         : paymentState === 'cancelled'
           ? '<div class="alert alert-warn section">' + R.icon('alert-circle') + '<span>Payment cancelled. Nothing has been charged. You can try again whenever you are ready.</span></div>'
           : '';
@@ -834,17 +834,17 @@
         '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'password\')">' + R.icon('key-round') + ' Change password</button>') +
         '<div class="split section"><div class="stack">' +
         R.card('Your profile', '<div class="detail-list">' +
-          R.detailItem('Name', R.esc(user.displayName || '—')) +
-          R.detailItem('Email', R.esc(user.email || '—')) +
-          R.detailItem('Last sign-in', user.lastLoginAt ? R.dateTime(user.lastLoginAt) : '—') +
-          R.detailItem('Organisation', R.esc(organisation.name || '—')) +
+          R.detailItem('Name', R.esc(user.displayName || 'None')) +
+          R.detailItem('Email', R.esc(user.email || 'None')) +
+          R.detailItem('Last sign-in', user.lastLoginAt ? R.dateTime(user.lastLoginAt) : ', ') +
+          R.detailItem('Organisation', R.esc(organisation.name || 'None')) +
           '</div><p class="muted small" style="margin-top:10px">To change your name or email, contact the centre office so the change is recorded.</p>') +
         R.card('Consent records', R.table({ rows: consents, columns: [
           { label: 'Child', render: (c) => R.esc((c.first_name || '') + ' ' + (c.last_name || '')) },
           { label: 'Consent', render: (c) => '<span class="cell-strong">' + R.esc(R.titleCase(c.consent_type)) + '</span><span class="cell-sub">' + R.esc(R.truncate(c.purpose, 80)) + '</span>' },
           { label: 'Status', render: (c) => R.badge(c.status) },
-          { label: 'Granted', render: (c) => c.granted_at ? R.date(c.granted_at) : '—' },
-          { label: 'Withdrawn', render: (c) => c.withdrawn_at ? R.date(c.withdrawn_at) : '—' },
+          { label: 'Granted', render: (c) => c.granted_at ? R.date(c.granted_at) : ', ' },
+          { label: 'Withdrawn', render: (c) => c.withdrawn_at ? R.date(c.withdrawn_at) : ', ' },
           { label: '', align: 'right', render: (c) => c.status !== 'withdrawn' ? '<button class="btn btn-sm btn-ghost" @click="confirmAction(\'Withdraw consent\',\'Withdrawing consent stops the centre using this permission. The record stays for audit.\',\'/consent/' + R.attr(c.id) + '/withdraw\',{body:{reason:\'Withdrawn by guardian from the parent portal\'},submitLabel:\'Withdraw\',successMessage:\'Consent withdrawn\'})">Withdraw</button>' : '' }
         ], emptyTitle: 'No consent records', emptyMessage: 'Consents recorded by the centre will appear here.' })) +
         '</div><div class="stack">' +

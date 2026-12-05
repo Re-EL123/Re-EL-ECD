@@ -303,9 +303,9 @@
       const templateGallery = this.renderTemplateGallery(canManage, forms.length < 4);
       const emptyHint = forms.length ? '' :
         '<div class="card form-empty-guide"><h3>Create your first form in three steps</h3>' +
-        '<ol class="muted small"><li><strong>Pick a template</strong> — admission, medical, photo consent, incident or feedback.</li>' +
-        '<li><strong>Adjust the questions</strong> — rename, reorder or remove anything. Keys are created for you.</li>' +
-        '<li><strong>Choose who can see it</strong> — staff-only, public link, or listed on your website.</li></ol></div>';
+        '<ol class="muted small"><li><strong>Pick a template</strong>, admission, medical, photo consent, incident or feedback.</li>' +
+        '<li><strong>Adjust the questions</strong>, rename, reorder or remove anything. Keys are created for you.</li>' +
+        '<li><strong>Choose who can see it</strong>, staff-only, public link, or listed on your website.</li></ol></div>';
 
       const statusHeader = (label, value) => '<button type="button" class="th-sort' + (sort === value ? ' active' : '') + '" @click="setFilter(\'formSort\',\'' + value + '\')">' + label +
         (sort === value ? ' ' + R.icon(sort === 'submissions' ? 'arrow-down' : 'arrow-up') : '') + '</button>';
@@ -377,7 +377,7 @@
         '<button type="button" class="btn btn-sm btn-secondary" @click="copyToClipboard(\'' + R.attr(publicUrl) + '\',\'Public link\')">' + R.icon('copy') + ' Copy</button>' +
         '<a class="btn btn-sm btn-ghost" href="' + R.attr(publicHref(orgSlug, form.slug)) + '" target="_blank" rel="noopener">' + R.icon('external-link') + ' View</a></div>' +
         '<div class="form-public-qr" x-init="window.Reel.mountQr($el)" data-qr-data="' + R.attr(publicUrl) + '" data-size="120" data-name="' + R.attr(form.name) + '"></div>' +
-        '<p class="muted small">Scan to open the form — handy for posters and the front desk.</p></div>' : '';
+        '<p class="muted small">Scan to open the form, handy for posters and the front desk.</p></div>' : '';
       const fieldList = fields.length
         ? '<div class="form-field-list">' + fields.map((field) =>
           '<div class="form-field-row"><span class="mono badge badge-muted">' + R.esc(field.key) + '</span>' +
@@ -487,7 +487,7 @@
           endpoint: '/forms',
           submitLabel: 'Create form',
           size: 'wide',
-          description: 'Pick a ready-made template or start from scratch. Write questions in plain language — internal keys are generated for you.',
+          description: 'Pick a ready-made template or start from scratch. Write questions in plain language, internal keys are generated for you.',
           fields: [
             { name: 'preset', label: 'Start from a template', type: 'preset', span: 2, value: 'blank', presets: FORM_PRESETS, help: 'Choosing a template replaces the questions below with a sensible starting set. You can edit every one.' },
             { name: 'name', label: 'Form name', required: true, placeholder: 'Learner enrolment', help: 'Shown to families and staff.' },

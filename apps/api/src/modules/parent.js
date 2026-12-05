@@ -104,12 +104,12 @@ function register(router) {
       collectorType: { type: 'string', enum: ['family', 'driver', 'taxi'], optional: true },
       vehicleDescription: { type: 'string', max: 200, optional: true },
       licencePlate: { type: 'string', max: 30, optional: true },
-      pin: { type: 'string', min: 4, max: 12, regex: /^[0-9]{4,12}$/, message: 'The collection code is 4–12 digits and required — without it nobody can authenticate at the gate.' }
+      pin: { type: 'string', min: 4, max: 12, regex: /^[0-9]{4,12}$/, message: 'The collection code is 4–12 digits and required, without it nobody can authenticate at the gate.' }
     });
     // The house policy, held firmly: a photo means the centre trusts you
     // automatically; the mandatory code means the parent has delegated gate
     // access to this person directly. Every collector can prove themselves
-    // at the gate with name + code — no code, no entry.
+    // at the gate with name + code, no code, no entry.
     const policy = body.policy || (body.photoUrl ? 'photo_id' : 'pin');
     const autoApprove = Boolean(body.photoUrl) || Boolean(body.pin);
     const row = await ctx.db.one(
@@ -171,7 +171,7 @@ function register(router) {
   // --- Pickup ------------------------------------------------------------------
   // The gate QR is the single physical checkpoint. The app never records
   // custody remotely: it shows each child's live state and gives the guardian
-  // their own 6-digit gate code — at the centre they scan the QR, type their
+  // their own 6-digit gate code, at the centre they scan the QR, type their
   // first name + code, and act there exactly like every other collector.
 
   router.get('/parent/pickup', async (ctx) => {
@@ -199,7 +199,7 @@ function register(router) {
     return { children, date: today(), gateSlug: org ? org.slug : null, hasGateCode: Boolean(me && me.has_code) };
   }, { permission: 'parent.read.own' });
 
-  // The guardian's own gate code — shown once, stored hashed. Generating a new
+  // The guardian's own gate code, shown once, stored hashed. Generating a new
   // one replaces the old immediately, same as collector codes.
   router.post('/parent/my-gate-code', async (ctx) => {
     const guardian = await ctx.db.one(
@@ -275,7 +275,7 @@ function register(router) {
   router.get('/parent/children/:id/collections', async (ctx) => {
     const { learner } = await childOrFail(ctx, ctx.params.id);
     // The QR gate writes gate_scans; the pre-QR flow wrote
-    // learner_collection_events. Both are custody records — show both.
+    // learner_collection_events. Both are custody records, show both.
     const rows = await ctx.db.many(
       `SELECT * FROM (
         SELECT g.id, 'collection'::text AS event_type, g.released_at AS recorded_at,
@@ -427,7 +427,7 @@ function register(router) {
         recipientUserIds: [resource.recorded_by], type: 'guardian_reaction',
         title: guardianFirst + ' ' + verb + ' ' + childFirst + '’s moment',
         body: body.reaction === 'more'
-          ? guardianFirst + ' asked to know more about the ' + (body.resourceType === 'observation' ? 'observation' : 'daily report') + ' from ' + sharedDate + ' — one short reply goes a long way.'
+          ? guardianFirst + ' asked to know more about the ' + (body.resourceType === 'observation' ? 'observation' : 'daily report') + ' from ' + sharedDate + ', one short reply goes a long way.'
           : guardianFirst + ' was moved by your update for ' + childFirst + ' from ' + sharedDate + '.',
         resourceType: body.resourceType === 'observation' ? 'learner_observation' : 'daily_report',
         resourceId: resource.id, url: '/app/today'
@@ -439,7 +439,7 @@ function register(router) {
   router.get('/parent/overview', async (ctx) => {
     const ids = await guardianLearnerIds(ctx);
     // Only guardians explicitly allowed to receive financial information see
-    // a balance — the same rule already used by the invoices endpoint.
+    // a balance, the same rule already used by the invoices endpoint.
     const financeIds = new Set(await financeLearnerIds(ctx));
     const children = [];
     for (const id of ids) {
@@ -539,7 +539,7 @@ function register(router) {
         )
       : null;
     // Guardians only ever see medical notes the centre deliberately marked as
-    // guardian-visible — never internal staff or medical notes.
+    // guardian-visible, never internal staff or medical notes.
     const medical = await ctx.db.many(
       `SELECT id, record_type, details, visibility_level, effective_from, effective_until
        FROM learner_medical_records WHERE learner_id = $1 AND visibility_level = 'guardian'
@@ -559,11 +559,11 @@ function register(router) {
       branch: branch ? branch.name : null,
       guardians: sharedGuardians,
       categories: [
-        'Identity, enrolment and classroom — centre staff and guardians linked to this child.',
-        'Attendance, daily reports and development notes — centre staff; shared with you where the centre has enabled it.',
-        'Health and allergy notes — centre staff; only notes the centre marks as guardian-visible are shown to you.',
-        'Photos and videos — only where the centre holds photo consent that has not been withdrawn.',
-        'Invoices and payments — only where you gave permission to receive financial information.'
+        'Identity, enrolment and classroom, centre staff and guardians linked to this child.',
+        'Attendance, daily reports and development notes, centre staff; shared with you where the centre has enabled it.',
+        'Health and allergy notes, centre staff; only notes the centre marks as guardian-visible are shown to you.',
+        'Photos and videos, only where the centre holds photo consent that has not been withdrawn.',
+        'Invoices and payments, only where you gave permission to receive financial information.'
       ],
       note: 'You can withdraw consent at any time in Profile and consent. Withdrawing photo consent stops future sharing and retracts already published photos.',
       audited: true
@@ -749,7 +749,7 @@ function register(router) {
       createdBy: ctx.user.id,
       req: ctx.req,
       scope: 'parent',
-      itemName: 'School fees — ' + invoice.invoice_number
+      itemName: 'School fees, ' + invoice.invoice_number
     });
 
     await recordAudit(ctx.db, ctx, {

@@ -1,11 +1,11 @@
 'use strict';
 
 /**
- * Re-EL feedback layer — the shared language for "that worked", "watch out",
+ * Re-EL feedback layer, the shared language for "that worked", "watch out",
  * and "what can I do next". Dependency-free classic script.
  *
  *   haptic(pattern)   navigator.vibrate (Android); silent no-op elsewhere
- *   sound(kind)       short WebAudio tones — no audio files, no network
+ *   sound(kind)       short WebAudio tones, no audio files, no network
  *   symbol(kind)      floating ✓ / ! glyph beside the action
  *   sheet(...)        mobile action sheet with keyboard + backdrop support
  *   swipe(el, opts)   left/right swipe with live visual reveal

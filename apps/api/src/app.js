@@ -37,7 +37,7 @@ function applyCors(req, res) {
   // echoed back with credentials allowed; requests without an origin (curl,
   // server-to-server) still receive `*`.
   // Public website endpoints are read by families on tenant-owned domains and
-  // never use the session cookie, so they must NOT get credentialed CORS —
+  // never use the session cookie, so they must NOT get credentialed CORS, 
   // reflecting any origin with credentials would let any site ride a
   // victim's session if a public route ever touches one. Origin is echoed
   // without credentials; server-to-server gets `*`.

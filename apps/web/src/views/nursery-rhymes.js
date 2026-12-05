@@ -100,7 +100,7 @@
         '<button class="btn btn-sm btn-ghost" @click="rhymeMoreMenu($event.currentTarget)">' + R.icon('more-horizontal') + ' More</button>' +
         R.refreshButton();
       let html = R.pageHead('Nursery rhymes',
-        'Traditional songs for singing, clapping and calm moments — ' + R.number(lib.all.length) + ' complete rhymes with lyrics you can read, print and play.',
+        'Traditional songs for singing, clapping and calm moments, ' + R.number(lib.all.length) + ' complete rhymes with lyrics you can read, print and play.',
         headActions);
       html += R.teachingNav(ctx, 'nursery-rhymes');
 
@@ -174,7 +174,7 @@
                 '<button type="button" class="btn btn-sm btn-ghost rhyme-more" @click="rhymeMenu(\'' + id + '\', $event.currentTarget)" aria-label="More options for ' + R.attr(rhyme.title) + '">' + R.icon('more-horizontal') + '</button>' +
               '</div>'
             : '<div class="rhyme-no-audio">' +
-                '<span>' + R.icon('headphones') + ' No recording yet — add one to share it with every centre.</span>' +
+                '<span>' + R.icon('headphones') + ' No recording yet, add one to share it with every centre.</span>' +
                 '<div class="row" style="gap:8px;flex-wrap:wrap">' +
                   '<button type="button" class="btn btn-sm btn-secondary" @click="requestRhyme(\'' + id + '\')">' + R.icon('bell') + ' Request this song</button>' +
                   '<button type="button" class="btn btn-sm btn-ghost" @click="recordRhymeAudio(\'' + id + '\')">' + R.icon('mic') + ' Record your own</button>' +
@@ -195,7 +195,7 @@
       html += '</div>';
 
       html += '<div class="card section rhyme-about"><h2>About these lyrics &amp; the audio links</h2>' +
-        '<p class="muted small">Every verse is written out in full from the traditional public-domain wording (variations exist by region). Recordings and sheet music are licensed separately — the links below take you to the source collections. Your centre can also add its own rhymes from the <strong>Add a rhyme</strong> button.</p>' +
+        '<p class="muted small">Every verse is written out in full from the traditional public-domain wording (variations exist by region). Recordings and sheet music are licensed separately, the links below take you to the source collections. Your centre can also add its own rhymes from the <strong>Add a rhyme</strong> button.</p>' +
         '<div class="row" style="gap:8px;flex-wrap:wrap">' + lib.collections.map((c) =>
           '<a class="btn btn-sm btn-secondary" href="' + R.attr(c.url) + '" target="_blank" rel="noopener noreferrer">' + R.icon('external-link') + ' ' + R.esc(c.label) + '</a>').join('') +
         '</div></div>';

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * SMS delivery — provider-agnostic, best-effort, auditable.
+ * SMS delivery, provider-agnostic, best-effort, auditable.
  *
  * Providers (SMS_PROVIDER):
  *   textbee        - keyless-to-start Android gateway, dev/staging (300 SMS/month free)

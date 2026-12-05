@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Gate flow: one QR, one scan, one tap — with the safety rails held.
+ * Gate flow: one QR, one scan, one tap, with the safety rails held.
  *
  * Drop-off auto-registers the register; collection records a verified
  * arrival that a staff member must release; custody holds block collection
@@ -66,7 +66,7 @@ test('gate arrive: auto-checks the child in with the verified bringer', async ()
   assert.match(row.brought_by_name, /Gogo/);
 });
 
-test('gate arrive: idempotent — a second tap updates nothing and does not error', async () => {
+test('gate arrive: idempotent, a second tap updates nothing and does not error', async () => {
   const res = await createClient().post(`/gate/${ORG}/arrive`, { ...GOGO, learnerId: amelia });
   assert.equal(res.status, 200);
   assert.equal(res.data.wasAlreadyIn, true);
@@ -146,7 +146,7 @@ test('parent-set collection PIN works at the gate', async () => {
   });
   assert.equal(noPin.status, 422, 'a collector without a code is refused at creation');
 
-  // A guardian adds a collector with their own code — the person walks up,
+  // A guardian adds a collector with their own code, the person walks up,
   // types their first name and the code, and the gate verifies them.
   const added = await parent.post(`/parent/children/${amelia}/collectors`, {
     name: 'Code Uncle', relationship: 'Uncle', pin: '246810'
@@ -173,7 +173,7 @@ test('parent gate code: the guardian signs in at the centre QR with their own PI
   await db.query("DELETE FROM gate_scans WHERE learner_id = $1 AND confirmed_at::date = CURRENT_DATE", [amelia]);
   await db.query("DELETE FROM learner_attendance WHERE learner_id = $1 AND attendance_date = CURRENT_DATE", [amelia]);
 
-  // The app never records custody remotely — it hands the parent their own code.
+  // The app never records custody remotely, it hands the parent their own code.
   const code = await parent.post('/parent/my-gate-code', {});
   assert.equal(code.status, 200);
   assert.match(code.data.pin, /^[0-9]{6}$/);
@@ -188,7 +188,7 @@ test('parent gate code: the guardian signs in at the centre QR with their own PI
   assert.deepEqual(signin.data.children.map((c) => c.id), [amelia]);
   assert.equal(signin.data.collector.relationship, 'Parent');
 
-  // Arriving at the gate checks Amelia in under Sarah's name — verified.
+  // Arriving at the gate checks Amelia in under Sarah's name, verified.
   const arrive = await createClient().post(`/gate/${ORG}/arrive`, { name: 'Sarah', pin: code.data.pin, learnerId: amelia });
   assert.equal(arrive.status, 200);
   const row = (await principal.get('/learner-attendance')).data.rows.find((r) => r.learner_id === amelia);
@@ -304,7 +304,7 @@ test('custody hold blocks collection at the scan and again at release', async ()
 });
 
 test('a second collector on the same child (driver) can run the same flow', async () => {
-  // Sipho the driver arrives to collect — different PIN, same child.
+  // Sipho the driver arrives to collect, different PIN, same child.
   const res = await createClient().post(`/gate/${ORG}/signin`, SIPHO);
   assert.equal(res.status, 200);
   assert.deepEqual(res.data.children.map((c) => c.id), [amelia]);
@@ -347,7 +347,7 @@ test('bulk register skips already-checked-in children and preserves their bringe
   const before = checkIn.data.records[0];
   assert.ok(before.check_in_at, 'today check-in stamps the arrival time');
 
-  // Now a bulk submit that includes this child again — the register must
+  // Now a bulk submit that includes this child again, the register must
   // refuse to silently overwrite the custody evidence.
   const bulk = await principal.post('/learner-attendance/register', {
     records: [{ learnerId: free.id, status: 'present' }]
@@ -439,7 +439,7 @@ test('manual release: full custody evidence, code verification, hold block, perm
     await db.query("UPDATE authorised_collectors SET status = 'revoked' WHERE id = $1", [collector]);
   }
 
-  // Teachers cannot release without the gate — that is the whole point.
+  // Teachers cannot release without the gate, that is the whole point.
   const teacher = createClient();
   await teacher.login('teacher@littlesprouts.local');
   const denied = await teacher.post(`/learner-attendance/record/${recordId}/manual-release`, { reason: 'Teacher should never reach this.' });
@@ -455,7 +455,7 @@ test('manual release: full custody evidence, code verification, hold block, perm
   assert.equal(audit.metadata.signatureCaptured, true);
   assert.equal(audit.metadata.collectorVerifiedByCode, true);
 
-  // Custody hold blocks the manual release too — no path around a hold.
+  // Custody hold blocks the manual release too, no path around a hold.
   let held = await db.one(
     `SELECT l.id FROM learners l
      LEFT JOIN learner_attendance a ON a.learner_id = l.id AND a.attendance_date = CURRENT_DATE
@@ -473,7 +473,7 @@ test('manual release: full custody evidence, code verification, hold block, perm
     }
   }
   assert.ok(held);
-  await db.query('UPDATE learners SET collection_hold_reason = $2 WHERE id = $1', [held.id, 'Family court order — test']);
+  await db.query('UPDATE learners SET collection_hold_reason = $2 WHERE id = $1', [held.id, 'Family court order, test']);
   try {
     await principal.post('/learner-attendance/register', { records: [{ learnerId: held.id, status: 'present' }] });
     const heldRow = (await principal.get('/learner-attendance')).data.rows.find((r) => r.learner_id === held.id);

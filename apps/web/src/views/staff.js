@@ -47,7 +47,7 @@
           { label: 'Staff member', render: (s) => '<div class="row" style="gap:10px">' + R.mediaThumb(s.avatar_url, s.display_name) + '<div><a class="cell-strong" href="#/app/staff/' + R.attr(s.id) + '">' + R.esc(s.display_name) + '</a><span class="cell-sub mono">' + R.esc(s.employee_reference) + '</span></div></div>' },
           { label: 'Role', render: (s) => R.esc(s.job_title) },
           { label: 'Classrooms', render: (s) => (s.classrooms || []).map((c) => '<span class="badge badge-muted">' + R.esc(c.name) + '</span>').join(' ') || '<span class="muted">Unassigned</span>' },
-          { label: 'Contact', render: (s) => R.esc(s.email || '—') + '<span class="cell-sub">' + R.esc(s.phone || '') + '</span>' },
+          { label: 'Contact', render: (s) => R.esc(s.email || 'None') + '<span class="cell-sub">' + R.esc(s.phone || '') + '</span>' },
           { label: 'Status', render: (s) => R.badge(s.employment_status) },
           { label: 'Last sign in', render: (s) => s.last_login_at ? R.relative(s.last_login_at) : '<span class="muted">Never</span>' },
           { label: '', align: 'right', render: (s) => '<a class="btn btn-sm btn-secondary" href="#/app/staff/' + R.attr(s.id) + '">Open</a>' }
@@ -62,7 +62,7 @@
             options: R.memberOptions(eligible), placeholder: 'Search invited staff accounts…',
             help: 'Active accounts with a staff role, invited under Users and access, that do not yet have a profile.' }
         : { name: 'email', label: 'Work email', type: 'email', required: true,
-            help: 'No eligible accounts yet — invite a colleague under Users and access first.' };
+            help: 'No eligible accounts yet, invite a colleague under Users and access first.' };
       ctx.openModal({ title: 'Add staff profile', endpoint: '/staff', submitLabel: 'Create profile', size: 'wide',
         description: 'Choose an active account with a staff role. Its name, email and photo come from the account; invite someone under Users and access first if they are not listed.',
         fields: [
@@ -118,7 +118,7 @@
         '</div><div class="stack">' +
         R.card('Documents', R.table({ rows: s.documents || [], compact: true, columns: [
           { label: 'Document', render: (d) => '<span class="cell-strong">' + R.esc(d.title) + '</span><span class="cell-sub">' + R.esc(R.titleCase(d.document_type)) + '</span>' },
-          { label: 'File', render: (d) => d.file_url ? '<a class="btn btn-sm btn-ghost" href="' + R.attr(d.file_url) + '" target="_blank" rel="noopener">' + R.icon('external-link') + ' Open</a>' : '<span class="muted">—</span>' },
+          { label: 'File', render: (d) => d.file_url ? '<a class="btn btn-sm btn-ghost" href="' + R.attr(d.file_url) + '" target="_blank" rel="noopener">' + R.icon('external-link') + ' Open</a>' : '<span class="muted">, </span>' },
           { label: 'Expires', render: (d) => R.date(d.expires_at) },
           { label: 'Status', render: (d) => R.badge(d.verification_status) },
           { label: '', align: 'right', render: (d) => d.verification_status !== 'verified' && canManage ? '<button class="btn btn-sm btn-secondary" @click="act(\'POST\',\'/staff/' + R.attr(s.id) + '/documents/' + R.attr(d.id) + '/verify\',{verificationStatus:\'verified\'},{successMessage:\'Document verified\'})">Verify</button>' : '' }
@@ -195,9 +195,9 @@
         (shiftActions.length ? R.bulkBar(shiftActions, { hint: 'Completed and cancelled shifts are left untouched.' }) : '') +
         R.table({ rows: page.rows || [], selectable: shiftActions.length > 0, columns: [
           { label: 'Date', render: (s) => '<span class="cell-strong">' + R.date(s.shift_date) + '</span>' },
-          { label: 'Staff', render: (s) => R.esc(s.staff_name || '—') + '<span class="cell-sub">' + R.esc(s.job_title || '') + '</span>' },
+          { label: 'Staff', render: (s) => R.esc(s.staff_name || 'None') + '<span class="cell-sub">' + R.esc(s.job_title || '') + '</span>' },
           { label: 'Hours', render: (s) => R.time(s.starts_at) + ' – ' + R.time(s.ends_at) + '<span class="cell-sub">' + R.number(s.break_minutes) + ' min break</span>' },
-          { label: 'Classroom', render: (s) => R.esc(s.classroom_name || '—') + '<span class="cell-sub">' + R.esc(s.branch_name || '') + '</span>' },
+          { label: 'Classroom', render: (s) => R.esc(s.classroom_name || 'None') + '<span class="cell-sub">' + R.esc(s.branch_name || '') + '</span>' },
           { label: 'Status', render: (s) => R.badge(s.status) },
           { label: '', align: 'right', render: (s) => '<div class="btn-group">' +
             (s.status === 'draft' ? '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/shifts/' + R.attr(s.id) + '/approve\',{},{successMessage:\'Shift approved\'})">Approve</button>' : '') +
@@ -304,7 +304,7 @@
             if (!e) return '<span class="badge badge-muted">Not clocked in</span>';
             return R.badge(e.event_type === 'clock_in' || e.event_type === 'break_end' ? 'on_site' : e.event_type === 'break_start' ? 'on_break' : 'clocked_out');
           } },
-          { label: 'Last event', render: (s) => latest[s.id] ? R.time(latest[s.id].recorded_at) : '—' },
+          { label: 'Last event', render: (s) => latest[s.id] ? R.time(latest[s.id].recorded_at) : ', ' },
           { label: '', align: 'right', render: (s) => {
             if (!canRecord) return '';
             const e = latest[s.id];
@@ -362,7 +362,7 @@
           { label: 'Dates', render: (l) => R.date(l.starts_on) + ' – ' + R.date(l.ends_on) },
           { label: 'Reason', render: (l) => R.esc(R.truncate(l.reason, 60)) },
           { label: 'Status', render: (l) => R.badge(l.status) },
-          { label: 'Reviewed by', render: (l) => R.esc(l.reviewed_by_name || '—') },
+          { label: 'Reviewed by', render: (l) => R.esc(l.reviewed_by_name || 'None') },
           { label: '', align: 'right', render: (l) => l.status === 'pending' && canReview ? '<div class="btn-group">' +
             '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/leave/' + R.attr(l.id) + '/review\',{decision:\'approved\'},{successMessage:\'Leave approved\'})">Approve</button>' +
             '<button class="btn btn-sm btn-danger" @click="act(\'POST\',\'/leave/' + R.attr(l.id) + '/review\',{decision:\'rejected\'},{successMessage:\'Leave rejected\'})">Reject</button></div>' : '' }

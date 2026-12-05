@@ -2,7 +2,7 @@
 
 /**
  * Teacher "Today" workspace + morning cockpit: one payload that powers a
- * unified day view — people/context (register, absentees, gate, focus),
+ * unified day view, people/context (register, absentees, gate, focus),
  * a time-ordered timeline of today's scheduled blocks enriched with their
  * lesson plan, activity, module/sequence context and guide, plus the
  * evidence/wrap-up signals needed to close the loop.
@@ -13,7 +13,7 @@ const { assignedClassroomIds, has, orgDayBounds } = require('./helpers');
 /**
  * Fail closed. A staff member with no classroom assignments can only see
  * centre-wide data when they hold an org-wide read; otherwise they get an
- * intentionally empty day (nothing scheduled, no children) — never the whole
+ * intentionally empty day (nothing scheduled, no children), never the whole
  * centre's PII.
  */
 // A reports permission lets someone read aggregate numbers; it does not grant

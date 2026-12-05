@@ -1,4 +1,4 @@
--- 045 — Teaching loops: guide resume positions, the teaching-session ledger,
+-- 045, Teaching loops: guide resume positions, the teaching-session ledger,
 -- and whiteboard ↔ plan/step linkage.
 
 -- 1) Guide resume positions (per user, per plan). Small hot table; upsert on every step change.

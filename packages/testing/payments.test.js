@@ -77,7 +77,7 @@ test('buildCheckout produces a signed payload with a formatted amount', () => {
   process.env.PAYFAST_SANDBOX = 'true';
   const checkout = payfast.buildCheckout({
     amount: 1250.5,
-    itemName: 'School fees — INV-001',
+    itemName: 'School fees, INV-001',
     reference: 'ECD-TEST',
     email: 'parent@example.com',
     nameFirst: 'Sarah',

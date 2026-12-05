@@ -10,7 +10,7 @@ function requestId() {
  * Client IP for rate limiting and audit logs. A raw X-Forwarded-For first
  * entry is attacker-controlled, so trust the edge instead: Vercel (and similar
  * platforms) overwrite `x-real-ip` with the true client IP, and append the
- * real peer LAST in the XFF chain — take the rightmost entry that looks like
+ * real peer LAST in the XFF chain, take the rightmost entry that looks like
  * an IP. Never trust a client-supplied leftmost entry.
  */
 const IP_RE = /^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-fA-F:]{2,45}$/;

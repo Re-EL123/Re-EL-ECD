@@ -124,7 +124,7 @@ async function beginFormUpload(ctx, { organisationId, formId, uploadedBy, filena
       message: `This file is too large. The limit is ${Math.round(described.maxBytes / (1024 * 1024))} MB.`
     }]);
   }
-  // Only after the payload is known-good do we require configured storage —
+  // Only after the payload is known-good do we require configured storage, 
   // a bad MIME type is always a 422, unconfigured storage is a 409.
   if (!storage.isConfigured()) {
     fail('CONFLICT', null, 'File storage is not configured yet.');
@@ -831,7 +831,7 @@ function register(router) {
     const record = await ctx.db.one('SELECT * FROM consent_records WHERE id = $1 AND organisation_id = $2',
       [ctx.params.id, ctx.organisationId]);
     if (!record) throw new AppError('NOT_FOUND');
-    // A parent may only withdraw consent for a child linked to them — never
+    // A parent may only withdraw consent for a child linked to them, never
     // any consent record in the organisation. Staff with consent.manage.daycare
     // may act org-wide.
     if (!has(ctx, 'consent.manage.daycare')) {

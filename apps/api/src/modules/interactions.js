@@ -62,7 +62,7 @@ function csvEsc(value) {
 /**
  * Classroom-scoped access for a presentation session. Org-wide staff
  * (learners.read.daycare) and the session's creator keep access; an assigned
- * staff member only sees sessions for their own classrooms — never the
+ * staff member only sees sessions for their own classrooms, never the
  * whole centre's evidence.
  */
 async function assertPresentationAccess(ctx, session) {
@@ -160,7 +160,7 @@ function register(router) {
     return row;
   }, { permission: 'curriculum.create.daycare' });
 
-  // The roster used for class_roster sessions — ids + names only, nothing else.
+  // The roster used for class_roster sessions, ids + names only, nothing else.
   router.get('/presentations/sessions/:id/roster', async (ctx) => {
     const session = await getSession(ctx, ctx.params.id);
     await assertPresentationAccess(ctx, session);
@@ -289,11 +289,11 @@ function register(router) {
         lines.push([session.title || (plan && plan.title) || 'Live check', plan && plan.title, agg.title || agg.type, agg.type, 'Total votes', (agg.aggregate && agg.aggregate.total) || 0, '', ''].map(csvEsc).join(','));
         if (agg.aggregate && Array.isArray(agg.aggregate.options)) {
           agg.aggregate.options.forEach((opt, i) => {
-            lines.push([session.title || (plan && plan.title) || 'Live check', plan && plan.title, agg.title || agg.type, agg.type, 'Option ' + (i + 1) + ' — ' + opt, (agg.aggregate.counts && agg.aggregate.counts[i]) || 0, '', ''].map(csvEsc).join(','));
+            lines.push([session.title || (plan && plan.title) || 'Live check', plan && plan.title, agg.title || agg.type, agg.type, 'Option ' + (i + 1) + ', ' + opt, (agg.aggregate.counts && agg.aggregate.counts[i]) || 0, '', ''].map(csvEsc).join(','));
           });
         }
       }
-      if (!(snapshot.steps || []).length) lines.push([session.title || 'Live check', plan && plan.title, '', 'anonymous', 'Votes', 'No aggregate snapshot yet — close the session first', '', ''].map(csvEsc).join(','));
+      if (!(snapshot.steps || []).length) lines.push([session.title || 'Live check', plan && plan.title, '', 'anonymous', 'Votes', 'No aggregate snapshot yet, close the session first', '', ''].map(csvEsc).join(','));
     }
     const body = lines.join('\r\n');
     await recordAudit(ctx.db, ctx, { action: 'presentation.export', resourceType: 'presentation_session', resourceId: session.id, metadata: { participantMode: session.participant_mode } });
@@ -316,7 +316,7 @@ function register(router) {
     const snapshot = await buildSnapshot(ctx, row);
     await ctx.db.query('UPDATE presentation_sessions SET aggregate_snapshot = $1::jsonb WHERE id = $2', [JSON.stringify(snapshot), row.id]);
     // Evidence for the classroom: draft observations from roster responses,
-    // never published automatically — a human reviews in the normal flow.
+    // never published automatically, a human reviews in the normal flow.
     let evidence = { drafts: 0 };
     if (row.participant_mode === 'class_roster') {
       try { evidence = await draftEvidence(ctx, row); } catch (e) { console.warn('live-check evidence drafting failed:', e && e.message); }
@@ -351,7 +351,7 @@ function register(router) {
   }
 
   // Draft observations from roster-tagged evidence: one per (child, step, objective)
-  // the child has a scored answer for. Drafts, always — a teacher reviews them.
+  // the child has a scored answer for. Drafts, always, a teacher reviews them.
   async function draftEvidence(ctx, session) {
     const plan = await ctx.db.one('SELECT title FROM lesson_plans WHERE id = $1', [session.lesson_plan_id]).catch(() => null);
     const room = session.classroom_id
@@ -396,8 +396,8 @@ function register(router) {
           if (!branchId) continue;
           const text = (ok
             ? 'Live check in “' + ((plan && plan.title) || 'the guide') + '”: answered “' + step.title + '” correctly.'
-            : 'Live check in “' + ((plan && plan.title) || 'the guide') + '”: struggled with “' + step.title + '” — worth a targeted look.')
-            + ' Auto-drafted from the interactive slide — review and publish or discard.';
+            : 'Live check in “' + ((plan && plan.title) || 'the guide') + '”: struggled with “' + step.title + '”, worth a targeted look.')
+            + ' Auto-drafted from the interactive slide, review and publish or discard.';
           await ctx.db.query(
             `INSERT INTO learner_observations (organisation_id, branch_id, learner_id, objective_id, observation_date, context, observation_text, assessment_status, visibility_status, recorded_by)
              VALUES ($1,$2,$3,$4,CURRENT_DATE,$5,$6,'draft','internal',$7)`,
@@ -412,7 +412,7 @@ function register(router) {
 
   router.post('/presentations/sessions/:id/responses', async (ctx) => {
     // One member may submit at most 120 responses to one session per 10 minutes
-    // — enough for a class of 30 answering 3 questions, not a poll-flood.
+    //, enough for a class of 30 answering 3 questions, not a poll-flood.
     const flood = rateLimit('livecheck-resp:' + ctx.params.id + ':' + ctx.user.id, 120, 10 * 60 * 1000);
     if (!flood.allowed) throw new AppError('RATE_LIMITED');
     const session = await getSession(ctx, ctx.params.id);
@@ -487,7 +487,7 @@ function register(router) {
     return { id: row.id, position: row.position, type: row.step_type, title: row.title, body: row.body, interactive: row.interactive_data || {} };
   }, { permission: 'curriculum.create.daycare' });
 
-  // A child's live-check history — staff-only; guardians see published observations only.
+  // A child's live-check history, staff-only; guardians see published observations only.
   router.get('/learners/:id/live-checks', async (ctx) => {
     // Enforces org + (daycare read | assigned classroom | parent link) instead
     // of org-only, so live-check history is never visible centre-wide.
@@ -527,7 +527,7 @@ function register(router) {
     return { deleted: result.rowCount || 0 };
   }, { permission: 'organisation.settings.manage' });
 
-  // Platform item analysis: which interactive slides trip children up most —
+  // Platform item analysis: which interactive slides trip children up most, 
   // AGGREGATE ONLY over official (NCF) content. No child ever appears here.
   router.get('/platform/item-analysis', async (ctx) => {
     const steps = await ctx.db.many(

@@ -57,7 +57,7 @@ async function provisionOrganisation(db, input, actorUserId) {
       [org.id, branch.id, input.slug]
     );
     if (input.planKey) {
-      // Never attach an archived or unknown plan — that would leave the new
+      // Never attach an archived or unknown plan, that would leave the new
       // centre with no entitlements while still promising a trial.
       const plan = (await client.query(
         "SELECT id FROM subscription_plans WHERE plan_key = $1 AND status = 'active'", [input.planKey]

@@ -6,7 +6,7 @@
  * Browser events are batched and consent-gated. Every string is scrubbed here
  * as well as in the client: no email addresses, phone numbers, record IDs or
  * free text from forms ever reach storage. There is no user or organisation
- * identifier — only a short-lived, rotating anonymous session key.
+ * identifier, only a short-lived, rotating anonymous session key.
  */
 
 const { validate } = require('../../../../packages/contracts/validate');
@@ -26,7 +26,7 @@ function scrub(value, max, labelChars, stripTokens) {
     .replace(UUID_RE, ':id')
     .replace(EMAIL_RE, ':email')
     .replace(PHONE_RE, ':number');
-  // Only free-text fields get token scrubbing — event names and labels are
+  // Only free-text fields get token scrubbing, event names and labels are
   // allowlisted identifiers, not secrets.
   if (stripTokens) text = text.replace(LONG_TOKEN_RE, ':token');
   if (labelChars) text = text.replace(/[^A-Za-z0-9 :._\/-]/g, '');

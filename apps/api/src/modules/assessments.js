@@ -139,7 +139,7 @@ function register(router) {
     if (!['draft', 'submitted'].includes(observation.assessment_status)) {
       fail('CONFLICT', null, 'Published observations cannot be edited. Record an amendment instead.');
     }
-    // Only the author or a publisher may edit — a read-only reviewer cannot
+    // Only the author or a publisher may edit, a read-only reviewer cannot
     // quietly rewrite the very evidence they are supposed to be checking.
     if (observation.recorded_by !== ctx.user.id && !has(ctx, 'assessments.publish.daycare')) throw new AppError('FORBIDDEN');
     if (body.objectiveId) {
@@ -200,7 +200,7 @@ function register(router) {
     if (!observation) throw new AppError('NOT_FOUND');
     if (!observation.objective_id) fail('VALIDATION', [{ field: 'objectiveId', message: 'Pick the learning objective this observation shows.' }]);
     if (!observation.context || observation.context.trim().length < 2) {
-      fail('VALIDATION', [{ field: 'context', message: 'Add the context (indoor play, story time, snack…) — proof of learning beats tick boxes.' }]);
+      fail('VALIDATION', [{ field: 'context', message: 'Add the context (indoor play, story time, snack…), proof of learning beats tick boxes.' }]);
     }
     if (!['draft', 'submitted'].includes(observation.assessment_status)) {
       fail('CONFLICT', null, 'Only draft or submitted observations can be submitted for review.');
@@ -307,9 +307,9 @@ function register(router) {
       ...result.observation,
       photosWithheld: result.photosWithheld,
       message: !result.canPublish
-        ? 'Moment saved — the principal will review it before the family sees it.'
+        ? 'Moment saved, the principal will review it before the family sees it.'
         : (result.photosWithheld
-          ? 'Moment shared without the photo — the centre does not yet hold photo consent for this child.'
+          ? 'Moment shared without the photo, the centre does not yet hold photo consent for this child.'
           : (result.publishedPhotos.length ? 'Moment shared with ' + result.publishedPhotos.length + ' photo' + (result.publishedPhotos.length === 1 ? '' : 's') + '.' : 'Moment shared without a photo.'))
     };
   }, { permission: ['assessments.create.assigned', 'assessments.create.assigned'], permissionMode: 'any' });
@@ -418,7 +418,7 @@ function register(router) {
       );
       return { learnerId: learner.id, paragraph: '', saved: false };
     }
-    if (paragraph.length < 10) fail('VALIDATION', [{ field: 'paragraph', message: 'Give us at least a sentence — ten characters minimum.' }]);
+    if (paragraph.length < 10) fail('VALIDATION', [{ field: 'paragraph', message: 'Give us at least a sentence, ten characters minimum.' }]);
     await ctx.db.query(
       `INSERT INTO monthly_arcs (organisation_id, learner_id, period_month, paragraph, created_by)
        VALUES ($1,$2,$3::date,$4,$5)
@@ -501,7 +501,7 @@ function register(router) {
       summary: { type: 'string', min: 5, max: 5000 }
     });
     const learner = await getLearner(ctx, body.learnerId);
-    // Links must belong to this organisation — never attach work to another
+    // Links must belong to this organisation, never attach work to another
     // tenant's term periods or to foreign curriculum content.
     const period = await ctx.db.one('SELECT id FROM assessment_periods WHERE id = $1 AND organisation_id = $2',
       [body.assessmentPeriodId, ctx.organisationId]);
@@ -518,7 +518,7 @@ function register(router) {
       [learner.id, body.assessmentPeriodId, body.domainId]
     );
     if (existing) {
-      // A published term assessment can only be re-written by a publisher —
+      // A published term assessment can only be re-written by a publisher, 
       // never silently overwritten by a create-only role.
       if (existing.assessment_status === 'published' && !canPublish) throw new AppError('FORBIDDEN');
       if (canPublish) {
@@ -783,7 +783,7 @@ async function progressFor(ctx, learner) {
       domains.set(objective.domain_name, { name: objective.domain_name, objectives: [], observed: 0 });
     }
     const domain = domains.get(objective.domain_name);
-    // Moments may carry only a domain (no objective) — count those too.
+    // Moments may carry only a domain (no objective), count those too.
     const related = observations.filter((o) =>
       (o.objective_id && o.objective_id === objective.id) ||
       (!o.objective_id && o.domain_id && o.domain_id === objective.domain_id));
@@ -853,7 +853,7 @@ function renderProgressReport(ctx, report) {
       '<tr><td class="mono">' + escapeHtml(objective.code) + '</td>' +
       '<td>' + escapeHtml(objective.description) + '</td>' +
       '<td>' + (objective.lastObservation ? '<span class="yes">Observed</span>' : '<span class="no">Not yet observed</span>') + '</td>' +
-      '<td>' + (objective.lastObservation ? escapeHtml(dayOf(objective.lastObservation.observation_date)) : '—') + '</td></tr>'
+      '<td>' + (objective.lastObservation ? escapeHtml(dayOf(objective.lastObservation.observation_date)) : ', ') + '</td></tr>'
     )).join('');
     return '<section><h3>' + escapeHtml(domain.name) + '</h3>' +
       '<p class="muted">' + domain.observed + ' of ' + domain.total + ' objectives observed.</p>' +
@@ -861,7 +861,7 @@ function renderProgressReport(ctx, report) {
       rows + '</tbody></table></section>';
   }).join('');
   const narrative = report.observations.slice(0, 40).map((o) => (
-    '<li><strong>' + escapeHtml(dayOf(o.observation_date)) + '</strong> — ' +
+    '<li><strong>' + escapeHtml(dayOf(o.observation_date)) + '</strong>, ' +
     escapeHtml(o.observation_text) + (o.context ? ' <em>(' + escapeHtml(o.context) + ')</em>' : '') + '</li>'
   )).join('');
   return '<article class="progress-report">' +
@@ -895,7 +895,7 @@ function progressDocument(ctx, report) {
     const paragraphs = [domain.observed + ' of ' + domain.objectives.length + ' objectives observed in this domain.'];
     for (const objective of domain.objectives) {
       paragraphs.push(
-        objective.code + ' — ' + objective.description + ' — ' +
+        objective.code + ', ' + objective.description + ', ' +
         (objective.lastObservation
           ? 'observed on ' + dayOf(objective.lastObservation.observation_date) + ' (' + objective.observationCount + ' observation' + (objective.observationCount === 1 ? '' : 's') + ').'
           : 'not yet observed.')
@@ -907,8 +907,8 @@ function progressDocument(ctx, report) {
     sections.push({
       heading: 'Recent observations',
       paragraphs: report.observations.slice(0, 12).map((observation) =>
-        dayOf(observation.observation_date) + ' — ' +
-        (observation.objective_code ? observation.objective_code + ' — ' : '') +
+        dayOf(observation.observation_date) + ', ' +
+        (observation.objective_code ? observation.objective_code + ', ' : '') +
         observation.observation_text)
     });
   }
@@ -917,14 +917,14 @@ function progressDocument(ctx, report) {
       heading: 'Term assessments',
       paragraphs: report.assessments.map((assessment) =>
         [assessment.period_name, assessment.domain_name].filter(Boolean).join(' · ') +
-        ' — ' + R_titleCaseLite(assessment.assessment_status) + (assessment.published_at ? ' (published ' + dayOf(assessment.published_at) + ')' : ''))
+        ', ' + R_titleCaseLite(assessment.assessment_status) + (assessment.published_at ? ' (published ' + dayOf(assessment.published_at) + ')' : ''))
     });
   }
   return {
     title: 'Developmental Progress Report',
     subtitle: learnerName + ' - ' + periodLabel,
     organisationName: orgName,
-    intro: ['Developmental progress is based on observations recorded by the educators who know ' + report.learner.firstName + ' best. A skill without an observation is not treated as a developmental concern — it simply has not been seen yet, and is worth revisiting.'],
+    intro: ['Developmental progress is based on observations recorded by the educators who know ' + report.learner.firstName + ' best. A skill without an observation is not treated as a developmental concern, it simply has not been seen yet, and is worth revisiting.'],
     sections,
     updatedAt: report.generatedAt,
     footer: 'Re-EL ECD - ' + (orgName || 'Your centre') + ' - Shared with the family'
@@ -952,7 +952,7 @@ function progressTable(report) {
         code: objective.code,
         objective: objective.description,
         observed: objective.lastObservation ? 'Yes' : 'Not yet',
-        date: objective.lastObservation ? dayOf(objective.lastObservation.observation_date) : '—'
+        date: objective.lastObservation ? dayOf(objective.lastObservation.observation_date) : ', '
       });
     }
   }

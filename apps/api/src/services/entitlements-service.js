@@ -21,7 +21,7 @@ function bytesToGb(bytes) {
 /**
  * Storage labels pick the unit that actually carries information. Rounding
  * everything to one decimal of a gigabyte made a centre with 49 MB of photos
- * look like it had "0 GB" — indistinguishable from an empty account.
+ * look like it had "0 GB", indistinguishable from an empty account.
  */
 function gbLabel(bytes) {
   const value = Math.max(0, Number(bytes) || 0);
@@ -104,7 +104,7 @@ async function check(db, organisationId, kind, extra) {
     allowed: false, state: 'over', value, limit, ratio: r,
     description: describe(kind, value, limit),
     message: LABEL[kind] + ' ' + describe(kind, value, limit) +
-      ' — your plan limit has been reached. Upgrade your plan to continue.'
+      ', your plan limit has been reached. Upgrade your plan to continue.'
   };
 }
 

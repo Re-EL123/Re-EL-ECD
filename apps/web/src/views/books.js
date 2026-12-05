@@ -79,7 +79,7 @@
       const books = (page && page.books) || [];
       const canManage = Boolean(page && page.canManage);
       let html = '<div class="page-head"><div><h1>Books</h1>' +
-        '<div class="page-sub">A shared picture-book library for every centre — plus your own books.</div></div>' +
+        '<div class="page-sub">A shared picture-book library for every centre, plus your own books.</div></div>' +
         '<div class="page-actions">' +
           (canManage ? '<button type="button" class="btn btn-primary btn-sm" @click="openNamedModal(\'bookAdd\')">' + R.icon('plus') + ' Add a book</button>' : '') +
           R.refreshButton() +
@@ -128,7 +128,7 @@
         const languages = ['Afrikaans', 'English', 'isiNdebele', 'isiXhosa', 'isiZulu', 'Sepedi',
           'Sesotho', 'Setswana', 'SiSwati', 'Tshivenḓa', 'Xitsonga'];
         ctx.openModal({
-          title: 'Add a language — ' + book.title,
+          title: 'Add a language, ' + book.title,
           description: 'Upload another PDF for a different language of this book. It will appear beside the existing languages for every centre that can see this book.',
           size: 'wide',
           submitLabel: 'Add language',

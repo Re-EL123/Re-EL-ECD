@@ -617,7 +617,7 @@ function register(router) {
       createdBy: ctx.user.id,
       req: ctx.req,
       scope: 'parent',
-      itemName: 'Application fee — ' + application.application_reference,
+      itemName: 'Application fee, ' + application.application_reference,
       itemDescription: 'Application fee for ' + childName
     });
     const payUrl = checkout.action + '?' + checkout.query;

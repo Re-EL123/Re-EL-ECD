@@ -198,7 +198,7 @@ function proxyPath(key) {
 
 /** Server-side existence check: a presigned 60-second HEAD against R2. */
 async function verifyObject(key) {
-  if (!isConfigured()) return true; // storage not configured — nothing to verify
+  if (!isConfigured()) return true; // storage not configured, nothing to verify
   try {
     // SigV4 signatures bind the HTTP method. Signing a GET URL and then
     // sending HEAD returns 403 SignatureDoesNotMatch, which made every
@@ -388,7 +388,7 @@ function diagnose(status) {
  * Round-trip a tiny object through R2 from the server.
  *
  * This deliberately does not use the browser, so a failure here is always
- * credentials, bucket or public-access configuration — never CORS. When the
+ * credentials, bucket or public-access configuration, never CORS. When the
  * upload works but the public read does not, the bucket has no public URL
  * (or R2_PUBLIC_BASE_URL points at a different bucket).
  */

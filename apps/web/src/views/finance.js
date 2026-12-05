@@ -93,7 +93,7 @@
           '<button class="btn btn-secondary" style="justify-content:flex-start" @click="setTab(\'reports\')">' + R.icon('bar-chart-3') + ' Financial reports</button>' +
           '<a class="btn btn-secondary" style="justify-content:flex-start" href="#/app/expenses">' + R.icon('receipt') + ' Expenses</a>' +
           '</div>') +
-        R.card('How billing works', '<p class="muted small">Fee plans describe what a month costs. Invoices are issued to a guardian, and payments are allocated against them. Nothing is deleted — corrections are reversed and audited.</p>') +
+        R.card('How billing works', '<p class="muted small">Fee plans describe what a month costs. Invoices are issued to a guardian, and payments are allocated against them. Nothing is deleted, corrections are reversed and audited.</p>') +
         '</div></div>';
     },
 
@@ -108,7 +108,7 @@
         ], { hint: 'Only drafts can be issued; invoices with payments cannot be voided.' }) : '') +
         R.table({ rows: page.invoices || [], selectable: ctx.has('finance.invoice.issue.daycare'), columns: [
           { label: 'Invoice', render: (i) => '<button class="link-strong mono" @click="openNamedModal(\'invoiceView\',\'' + R.attr(i.id) + '\')">' + R.esc(i.invoice_number) + '</button><span class="cell-sub">' + R.esc((i.first_name || '') + ' ' + (i.last_name || '')) + '</span>' },
-          { label: 'Guardian', render: (i) => R.esc(i.guardian_name || '—') + '<span class="cell-sub">' + R.esc(i.guardian_email || '') + '</span>' },
+          { label: 'Guardian', render: (i) => R.esc(i.guardian_name || 'None') + '<span class="cell-sub">' + R.esc(i.guardian_email || '') + '</span>' },
           { label: 'Issued', render: (i) => R.date(i.issued_at) },
           { label: 'Due', render: (i) => R.date(i.due_at) },
           { label: 'Total', align: 'right', render: (i) => R.money(i.total_amount, i.currency) },
@@ -133,12 +133,12 @@
         R.filterBar(statusFilter(ctx, 'paymentStatus', PAYMENT_STATUSES, 'All statuses')) +
         R.table({ rows: page.payments || [], columns: [
           { label: 'Received', render: (p) => '<span class="cell-strong">' + R.dateTime(p.received_at) + '</span><span class="cell-sub">' + R.esc(R.titleCase(p.payment_method)) + '</span>' },
-          { label: 'Guardian', render: (p) => R.esc(p.guardian_name || '—') },
-          { label: 'Reference', render: (p) => '<span class="mono small">' + R.esc(p.provider_reference || '—') + '</span>' },
+          { label: 'Guardian', render: (p) => R.esc(p.guardian_name || 'None') },
+          { label: 'Reference', render: (p) => '<span class="mono small">' + R.esc(p.provider_reference || 'None') + '</span>' },
           { label: 'Allocated to', render: (p) => (p.allocations || []).map((a) => '<span class="badge badge-muted mono">' + R.esc(a.invoice_number) + '</span>').join(' ') || '<span class="muted">Unallocated</span>' },
           { label: 'Amount', align: 'right', render: (p) => R.money(p.amount, p.currency) },
           { label: 'Status', render: (p) => R.badge(p.status) },
-          { label: 'Recorded by', render: (p) => R.esc(p.recorded_by_name || '—') },
+          { label: 'Recorded by', render: (p) => R.esc(p.recorded_by_name || 'None') },
           { label: '', align: 'right', render: (p) => '<div class="btn-group">' +
             (canReconcile && p.status === 'confirmed' ? '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/payments/' + R.attr(p.id) + '/reconcile\',{},{successMessage:\'Payment reconciled\'})">Reconcile</button>' : '') +
             (canReverse && p.status !== 'reversed' ? '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'reversePayment\',\'' + R.attr(p.id) + '\')">Reverse</button>' : '') +
@@ -166,7 +166,7 @@
       return R.card('Outstanding invoices by age', R.table({ rows: page.aging || [], columns: [
         { label: 'Invoice', render: (i) => '<button class="link-strong mono" @click="openNamedModal(\'invoiceView\',\'' + R.attr(i.id) + '\')">' + R.esc(i.invoice_number) + '</button>' },
         { label: 'Learner', render: (i) => R.esc((i.first_name || '') + ' ' + (i.last_name || '')) },
-        { label: 'Guardian', render: (i) => R.esc(i.guardian_name || '—') + '<span class="cell-sub">' + R.esc(i.guardian_email || '') + '</span>' },
+        { label: 'Guardian', render: (i) => R.esc(i.guardian_name || 'None') + '<span class="cell-sub">' + R.esc(i.guardian_email || '') + '</span>' },
         { label: 'Due', render: (i) => R.date(i.due_at) },
         { label: 'Days overdue', align: 'right', render: (i) => Number(i.days_overdue) > 0 ? '<span class="badge badge-danger">' + R.number(i.days_overdue) + '</span>' : '<span class="badge badge-green">Current</span>' },
         { label: 'Outstanding', align: 'right', render: (i) => R.money(i.outstanding) },
@@ -382,11 +382,11 @@
         R.table({ rows: page.rows || [], selectable: canReview, columns: [
           { label: 'Date', render: (e) => R.date(e.expense_date) },
           { label: 'Description', render: (e) => '<span class="cell-strong">' + R.esc(e.description) + '</span><span class="cell-sub">' + R.esc(e.category_name || 'Uncategorised') + '</span>' },
-          { label: 'Supplier', render: (e) => R.esc(e.supplier_name || '—') },
-          { label: 'Branch', render: (e) => R.esc(e.branch_name || '—') },
+          { label: 'Supplier', render: (e) => R.esc(e.supplier_name || 'None') },
+          { label: 'Branch', render: (e) => R.esc(e.branch_name || 'None') },
           { label: 'Amount', align: 'right', render: (e) => R.money(e.amount, e.currency) },
           { label: 'Status', render: (e) => R.badge(e.approval_status) },
-          { label: 'Captured by', render: (e) => R.esc(e.created_by_name || '—') },
+          { label: 'Captured by', render: (e) => R.esc(e.created_by_name || 'None') },
           { label: '', align: 'right', render: (e) => canReview && ['draft', 'submitted'].includes(e.approval_status) ? '<div class="btn-group">' +
             '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/expenses/' + R.attr(e.id) + '/review\',{decision:\'approved\'},{successMessage:\'Expense approved\'})">Approve</button>' +
             '<button class="btn btn-sm btn-secondary" @click="act(\'POST\',\'/expenses/' + R.attr(e.id) + '/review\',{decision:\'paid\'},{successMessage:\'Expense marked paid\'})">Paid</button>' +
@@ -397,7 +397,7 @@
     renderSuppliers(page) {
       return R.card('Suppliers', R.table({ rows: page.suppliers || [], columns: [
         { label: 'Name', render: (s) => '<span class="cell-strong">' + R.esc(s.name) + '</span>' },
-        { label: 'Contact', render: (s) => R.esc((s.contact_details || {}).email || (s.contact_details || {}).phone || '—') },
+        { label: 'Contact', render: (s) => R.esc((s.contact_details || {}).email || (s.contact_details || {}).phone || 'None') },
         { label: 'Added', render: (s) => R.date(s.created_at) }
       ], emptyTitle: 'No suppliers', emptyMessage: 'Add the shops and services the centre buys from.' }), '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'supplier\')">' + R.icon('plus') + ' Add supplier</button>');
     },
@@ -491,22 +491,22 @@
         '<div class="split"><div class="stack">' +
         R.card('Stock register', R.table({ rows, selectable: ctx.has('inventory.manage.daycare'), columns: [
           { label: 'Item', render: (i) => '<button class="link-strong" @click="setFilter(\'itemId\',\'' + R.attr(i.id) + '\')">' + R.esc(i.name) + '</button><span class="cell-sub">' + R.esc(R.titleCase(i.category)) + '</span>' },
-          { label: 'Branch', render: (i) => R.esc(i.branch_name || '—') },
+          { label: 'Branch', render: (i) => R.esc(i.branch_name || 'None') },
           { label: 'On hand', align: 'right', render: (i) => R.number(i.quantity_on_hand) + ' <span class="muted small">' + R.esc(i.unit) + '</span>' },
           { label: 'Minimum', align: 'right', render: (i) => R.number(i.minimum_quantity) },
-          { label: 'Location', render: (i) => R.esc(i.storage_location || '—') },
+          { label: 'Location', render: (i) => R.esc(i.storage_location || 'None') },
           { label: 'State', render: (i) => i.is_low ? '<span class="badge badge-danger">Low</span>' : '<span class="badge badge-green">OK</span>' },
           { label: '', align: 'right', render: (i) => '<div class="btn-group">' +
             '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'stock\',\'' + R.attr(i.id) + '\')">Adjust</button>' +
             '<button class="btn btn-sm btn-ghost" @click="setFilter(\'itemId\',\'' + R.attr(i.id) + '\')">History</button></div>' }
-        ], emptyTitle: 'No stock items', emptyMessage: 'Add nappies, paint, snacks — anything you need to keep count of.' }),
+        ], emptyTitle: 'No stock items', emptyMessage: 'Add nappies, paint, snacks, anything you need to keep count of.' }),
           '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'inventoryItem\')">' + R.icon('plus') + ' Add item</button>') +
         '</div><div class="stack">' +
         (page.selected ? R.card('History · ' + page.selected.name, R.table({ rows: page.transactions || [], compact: true, columns: [
           { label: 'When', render: (t) => R.dateTime(t.created_at) },
           { label: 'Type', render: (t) => '<span class="badge badge-muted">' + R.esc(R.titleCase(t.transaction_type)) + '</span>' },
           { label: 'Change', align: 'right', render: (t) => (Number(t.quantity_delta) > 0 ? '+' : '') + R.number(t.quantity_delta) },
-          { label: 'By', render: (t) => R.esc(t.created_by_name || '—') }
+          { label: 'By', render: (t) => R.esc(t.created_by_name || 'None') }
         ], emptyTitle: 'No movements yet' }), '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'stock\',\'' + R.attr(page.selected.id) + '\')">Record movement</button>') :
           R.card('Stock history', '<p class="muted small">Choose an item to see every receipt, issue and adjustment.</p>')) +
         '</div></div>';

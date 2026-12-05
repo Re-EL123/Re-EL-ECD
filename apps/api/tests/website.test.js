@@ -263,7 +263,7 @@ test('the free address is only canonical once it actually serves', async () => {
   assert.equal(unreachable.data.canonicalHost, null);
   assert.ok(unreachable.data.seo.canonical.includes('ecd.re-el.co.za'));
 
-  // Resolves, but the certificate covers a different host — the exact shape of
+  // Resolves, but the certificate covers a different host, the exact shape of
   // SSL_ERROR_BAD_CERT_DOMAIN. Still not good enough to be canonical.
   domainService.setResolverForTesting({
     resolve4: async () => ['185.199.108.153'],
@@ -327,7 +327,7 @@ test('a slug request only adopts a custom host that the organisation owns', asyn
 
 test('an onboarding centre still serves its public enquiry and form endpoints', async () => {
   // Newly provisioned centres are born 'onboarding'. The public site itself
-  // loads for them, so enquiries and public forms must not 404 as well —
+  // loads for them, so enquiries and public forms must not 404 as well, 
   // otherwise the centre's own #/apply and #/forms links break.
   const admin = createClient();
   await admin.login('platform@re-el-ecd.local');

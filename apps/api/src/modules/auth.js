@@ -14,7 +14,7 @@ const secretbox = require('../services/secretbox');
 const totp = require('../../../../packages/auth/totp');
 const { debugTokensEnabled } = require('../utils/debug');
 
-// Format-valid scrypt hash of a random string — used to equalise timing for
+// Format-valid scrypt hash of a random string, used to equalise timing for
 // unknown accounts without storing a guessable value.
 const DUMMY_PASSWORD_HASH = 'scrypt$00000000000000000000000000000000$' + '0'.repeat(128);
 
@@ -92,7 +92,7 @@ async function verifySecondFactor(user, code) {
       const secret = secretbox.decrypt(user.totp_secret_enc);
       if (totp.verifyTotp(secret, trimmed)) return { ok: true, usedRecovery: false };
     } catch (error) {
-      // Undecryptable secret — fall through to recovery codes rather than lock the user out.
+      // Undecryptable secret, fall through to recovery codes rather than lock the user out.
     }
   }
   const hashes = Array.isArray(user.mfa_recovery_hashes) ? user.mfa_recovery_hashes.slice() : [];
@@ -119,7 +119,7 @@ function register(router) {
     const user = await ctx.db.one('SELECT * FROM users WHERE email_normalized = $1', [body.email.toLowerCase()]);
     if (!user || !user.password_hash) {
       // Always run a scrypt verification so a missing account costs the same
-      // time as a wrong password — no account-existence timing oracle.
+      // time as a wrong password, no account-existence timing oracle.
       await verifyPassword(body.password, DUMMY_PASSWORD_HASH);
       throw new AppError('INVALID_CREDENTIALS');
     }
@@ -144,7 +144,7 @@ function register(router) {
         'Please verify your email address before signing in. Use the link we sent, or request a new one on the sign-in page.');
     }
     // Second factor: a correct password is not enough on its own. Hand out a
-    // short-lived challenge — the client exchanges it for a session only
+    // short-lived challenge, the client exchanges it for a session only
     // after the TOTP (or a recovery code) checks out.
     if (user.mfa_enabled) {
       const limit = rateLimit(`mfa-challenge:${ctx.ip}`, 8, 10 * 60 * 1000);
@@ -324,7 +324,7 @@ function register(router) {
   }, { authenticated: true });
 
   // Exchange the pending-login challenge for a session. The challenge id is a
-  // UUID handed out after a correct password — only possession of it plus a
+  // UUID handed out after a correct password, only possession of it plus a
   // valid TOTP (or a recovery code) finishes sign-in.
   router.post('/auth/mfa/challenge', async (ctx) => {
     const body = validate(ctx.body, {
@@ -345,7 +345,7 @@ function register(router) {
     const result = await verifySecondFactor(user, body.code);
     if (!result.ok) {
       await recordAudit(ctx.db, ctx, { action: 'auth.mfa_challenge_failed', resourceType: 'user', resourceId: user.id });
-      fail('VALIDATION', [{ field: 'code', message: 'That code is not right. Try again — you have five attempts.' }]);
+      fail('VALIDATION', [{ field: 'code', message: 'That code is not right. Try again, you have five attempts.' }]);
     }
     if (result.usedRecovery) {
       await ctx.db.query('UPDATE users SET mfa_recovery_hashes = $1::jsonb WHERE id = $2',
@@ -365,7 +365,7 @@ function register(router) {
     return sessionPayload(ctx);
   }, { public: true, skipCsrf: true });
 
-  // Public token exchange — the emailed link must work before the owner can
+  // Public token exchange, the emailed link must work before the owner can
   // sign in, so this cannot require a session.
   router.post('/public/auth/verify-email', async (ctx) => {
     const body = validate(ctx.body, { token: { type: 'string', min: 20, max: 200 } });

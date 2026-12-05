@@ -17,7 +17,7 @@
  *
  * The default target is the edge provider's own CNAME host, which resolves for
  * every tenant. A branded host such as `sites.re-el.co.za` is only safe as the
- * target once its own DNS record exists — otherwise every tenant that follows
+ * target once its own DNS record exists, otherwise every tenant that follows
  * the instructions points at a name that goes nowhere.
  *
  * Verification is intentionally server-side: a browser cannot read CNAME or

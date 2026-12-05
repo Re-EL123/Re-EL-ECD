@@ -11,14 +11,14 @@
   const V = R.views;
 
   function esc(s) { return R.esc(s == null ? '' : String(s)); }
-  function time(iso) { return R.time ? R.time(iso) : (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'); }
+  function time(iso) { return R.time ? R.time(iso) : (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ', '); }
 
   function statusLabel(s) {
     return ({ scheduled: 'Scheduled', in_progress: 'In progress', completed: 'Completed', cancelled: 'Cancelled' })[s] || R.titleCase(s || '');
   }
 
   /**
-   * Honest temporal state — what the timeline can truthfully claim right now.
+   * Honest temporal state, what the timeline can truthfully claim right now.
    * The database only stores scheduled/in_progress/completed/cancelled; overdue,
    * running-late, currently-live and never-started are derived from real clock
    * vs real block window, so the UI never calls a missed lesson "upcoming".
@@ -34,12 +34,12 @@
     return 'upcoming';
   }
   function deckStateLabel(state) {
-    return ({ completed: 'Completed', live: 'In progress', overdue: 'Running over', now: 'Now — start it', upcoming: 'Scheduled', missed: 'Not started', cancelled: 'Cancelled' })[state] || state;
+    return ({ completed: 'Completed', live: 'In progress', overdue: 'Running over', now: 'Now, start it', upcoming: 'Scheduled', missed: 'Not started', cancelled: 'Cancelled' })[state] || state;
   }
   function deckStateTone(state) {
     return ({ completed: 'badge-green', live: 'badge-sun', overdue: 'badge-warn', now: 'badge-sun', upcoming: 'badge-sky', missed: 'badge-warn', cancelled: 'badge-muted' })[state] || 'badge-muted';
   }
-  /** The index of the block that needs a human right now — the honest centre of the deck. */
+  /** The index of the block that needs a human right now, the honest centre of the deck. */
   function honestCurrentIndex(timeline, nowMs) {
     const states = timeline.map((b) => temporalState(b, nowMs));
     const pick = ['live', 'now', 'overdue', 'missed', 'upcoming'];
@@ -82,7 +82,7 @@
     return child && child.activitiesSummary ? child.activitiesSummary : '';
   }
 
-  /** Lightweight, per-tab suggestion state — "done" and "snoozed" survive silent refreshes. */
+  /** Lightweight, per-tab suggestion state, "done" and "snoozed" survive silent refreshes. */
   function suggestionState() {
     try {
       if (typeof sessionStorage === 'undefined') return {};
@@ -136,7 +136,7 @@
   /**
    * The chart-card UI kit piece: one glass card, one canvas, a ghost action
    * and a “click the chart” hint. Every chart on the page is a button in
-   * disguise — this is the single place that makes that obvious and honest.
+   * disguise, this is the single place that makes that obvious and honest.
    */
   function chartCard(opts) {
     return '<div class="card glass chart-card anim-in anim-delay-' + (opts.delay || 1) + '">' +
@@ -208,7 +208,7 @@
         }
       }
       const orgSettings = settingsRes.status === 'fulfilled' && settingsRes.value ? settingsRes.value.data : {};
-      // Day-scene weather: never blocks Today — races a short timeout so a slow
+      // Day-scene weather: never blocks Today, races a short timeout so a slow
       // network still renders instantly, and a failure simply omits the widget.
       const weather = await Promise.race([
         Reel.weather.load({ location: orgSettings.weather }).catch(() => null),
@@ -240,7 +240,7 @@
       const next = timeline.find((b) => b.status === 'scheduled' || b.status === 'in_progress') || null;
       const nextIdx = next ? timeline.indexOf(next) : -1;
 
-      // Charts for manager dashboard — every chart is clickable and deep-links
+      // Charts for manager dashboard, every chart is clickable and deep-links
       // to the screen behind its numbers, with a pointer cursor on hover.
       const d = page.dashboard || {};
       const trend = d.attendanceTrend || [];
@@ -251,7 +251,7 @@
         if (target) target.style.cursor = (elements && elements.length) ? 'pointer' : 'default';
       };
       if (page.canDashboard) {
-        // Chart.js's fill plugin cannot draw through null points — mark the
+        // Chart.js's fill plugin cannot draw through null points, mark the
         // missing day in the subtitle instead of inventing a zero or a gap.
         const trendLabels = trend.map((x) => new Date(x.attendance_date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }));
         const trendPresent = trend.map((x) => x.present);
@@ -307,18 +307,18 @@
         }, { cutout: '62%', onClick: chartGo('#/app/calendar'), onHover: chartCursor, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { afterLabel: () => 'Click to open the calendar' } } } });
       }
 
-      // Subtitles render raw HTML — escape everything sourced from user data.
+      // Subtitles render raw HTML, escape everything sourced from user data.
       const upcoming = (t.upcoming || []).slice();
       const nextSoon = upcoming[0];
       const upcomingHint = nextSoon
         ? ' Next up: ' + esc(nextSoon.title) + ' on ' + esc(R.date(nextSoon.startsAt)) + ' at ' + esc(time(nextSoon.startsAt)) + '.'
         : '';
       const headerSub = timeline.length
-        ? (next ? ('Up next: ' + esc(next.title) + ' at ' + esc(time(next.startsAt)) + '.') : 'All planned blocks for today are complete — nice work.' + upcomingHint)
+        ? (next ? ('Up next: ' + esc(next.title) + ' at ' + esc(time(next.startsAt)) + '.') : 'All planned blocks for today are complete, nice work.' + upcomingHint)
         : (page.canDashboard ? 'Your centre at a glance for ' + R.date(page.date) + '.' + upcomingHint : 'Nothing scheduled today yet.' + upcomingHint);
 
       const timeLine = '<span class="today-time-badge">' + R.icon(tod.icon) + ' ' + esc(tod.label) + ' · ' + R.time(now.toISOString()) + '</span>' +
-        '<span class="today-live" id="today-live" data-since="' + Date.now() + '" title="Today refreshes itself automatically — the blocks, register, reports and suggestions below stay current."><span class="today-live-dot"></span>Live</span>';
+        '<span class="today-live" id="today-live" data-since="' + Date.now() + '" title="Today refreshes itself automatically, the blocks, register, reports and suggestions below stay current."><span class="today-live-dot"></span>Live</span>';
 
       let html = '<div class="today-wrap" id="today-root">';
       html += R.pageHead(tod.greeting + ', ' + esc(firstName), headerSub + ' ' + esc(tod.tone) + '<div style="margin-top:6px">' + timeLine + ' · ' + R.date(page.date) + '</div>',
@@ -366,7 +366,7 @@
       return html;
     },
 
-    /** Sticky section rail — the page is long, so make it navigable. */
+    /** Sticky section rail, the page is long, so make it navigable. */
     renderJumpBar(order) {
       const LABELS = {
         hero: ['Today', 'today-hero'], stats: ['Numbers', 'today-stats'], suggestions: ['Next steps', 'today-suggestions'],
@@ -384,12 +384,12 @@
 
     /**
      * The day scene: a neon-glass landscape card that breathes with the time
-     * of day — dawn, morning, midday, afternoon, dusk or night — with a
+     * of day, dawn, morning, midday, afternoon, dusk or night, with a
      * travelling sun (or moon), drifting clouds, hills and trees, live weather
      * for the centre's location and the day's most valuable numbers beneath.
      */
     /**
-     * Mini stat deck — four small, thumb-friendly numbers for people who do
+     * Mini stat deck, four small, thumb-friendly numbers for people who do
      * not see the management dashboard. Sits right under the hero so the
      * state of the day is readable at a glance.
      */
@@ -451,7 +451,7 @@
         if (!isNight && w.sunset) {
           info.push({
             key: 'outdoor', icon: 'sun', tone: 'sun', label: 'Outdoor play window',
-            value: 'until ' + esc(String(w.sunset).slice(-5)) + ' · UV ' + (w.uv === null ? '—' : R.number(w.uv)) + ' · ' + R.number(w.wind || 0) + ' km/h wind'
+            value: 'until ' + esc(String(w.sunset).slice(-5)) + ' · UV ' + (w.uv === null ? ', ' : R.number(w.uv)) + ' · ' + R.number(w.wind || 0) + ' km/h wind'
           });
         } else {
           info.push({
@@ -585,7 +585,7 @@
         '<div class="scene-veil"></div>';
       const live = timeline.some((b) => b.status === 'in_progress');
       let html = '<div class="card day-card today-hero" id="today-hero" data-phase="' + esc(tod.phase) + '">';
-      html += '<div class="day-scene" role="img" aria-label="' + R.attr(tod.label + ' — ' + (w ? w.label : place)) + '">';
+      html += '<div class="day-scene" role="img" aria-label="' + R.attr(tod.label + ', ' + (w ? w.label : place)) + '">';
       html += scene;
       html += '<div class="scene-overlay">' +
         '<div class="scene-left">' +
@@ -638,7 +638,7 @@
         if (!(t.expected || page.teachingPerms)) return '';
         return '<div class="card glass section today-suggest anim-in" id="today-suggestions"><div class="row" style="gap:10px;align-items:center;padding:6px 2px">' +
           '<span class="suggest-ico suggest-ok">' + R.icon('check-circle') + '</span>' +
-          '<div class="suggest-copy"><div class="strong" style="font-size:0.9rem">All caught up</div><div class="muted small">Nothing needs your attention right now — nice work.</div></div></div></div>';
+          '<div class="suggest-copy"><div class="strong" style="font-size:0.9rem">All caught up</div><div class="muted small">Nothing needs your attention right now, nice work.</div></div></div></div>';
       }
 
       return '<div class="card glass section today-suggest anim-in" id="today-suggestions"><div class="card-head"><h3>' + R.icon('sparkles') + ' Suggested next steps</h3><span class="muted small">Picked up from today’s register, reports and tasks</span></div>' +
@@ -689,18 +689,18 @@
 
       html += '<div class="grid grid-4 section" id="today-dashboard">' +
         R.statCard({ label: 'Enrolled learners', value: R.number(learners.enrolled), icon: 'users', foot: learners.waitlisted ? learners.waitlisted + ' waitlisted' : 'All places confirmed' }) +
-        R.statCard({ label: 'Attendance today', value: attendance.marked ? R.percent(attendance.rate) : '—', icon: 'calendar-check', tone: 'sky', foot: attendance.marked ? ((attendance.present || 0) + ' present · ' + (attendance.absent || 0) + ' absent') : 'Awaiting register — no data yet' }) +
+        R.statCard({ label: 'Attendance today', value: attendance.marked ? R.percent(attendance.rate) : ', ', icon: 'calendar-check', tone: 'sky', foot: attendance.marked ? ((attendance.present || 0) + ' present · ' + (attendance.absent || 0) + ' absent') : 'Awaiting register, no data yet' }) +
         R.statCard({ label: 'Outstanding fees', value: R.money(finance.outstanding), icon: 'wallet', tone: 'clay', foot: 'Collected today ' + R.money(finance.collected) }) +
         R.statCard({ label: 'Open incidents', value: R.number((d.incidents || {}).total), icon: 'shield-alert', tone: (d.incidents || {}).total ? 'danger' : 'green', foot: 'Health and safety register' }) +
         '</div>';
 
       html += '<div class="chart-grid section">' +
-        chartCard({ id: 'attendance-trend', title: R.icon('trending-up') + ' Attendance · last 14 days', height: 240, hint: 'Click the chart to open the register', href: '#/app/learner-attendance?unmarked=1', action: 'Open register', delay: 1, sub: noTodayData ? 'No attendance recorded today yet — the open gap marks today.' : 'Daily present and marked counts.' }) +
+        chartCard({ id: 'attendance-trend', title: R.icon('trending-up') + ' Attendance · last 14 days', height: 240, hint: 'Click the chart to open the register', href: '#/app/learner-attendance?unmarked=1', action: 'Open register', delay: 1, sub: noTodayData ? 'No attendance recorded today yet, the open gap marks today.' : 'Daily present and marked counts.' }) +
         chartCard({ id: 'revenue-chart', title: R.icon('wallet') + ' Revenue & collections', height: 240, hint: 'Click the chart to open finance', href: '#/app/finance', action: 'Finance', delay: 2 }) +
         '</div>';
       html += '<div class="grid grid-2 section today-dash-grid">' +
         R.card('Tasks needing attention', tasks.length ? '<div class="stack">' + tasks.map((t) => '<div class="row" style="gap:10px;align-items:flex-start"><span class="badge ' + R.priorityTone(t.priority) + '">' + esc(t.priority) + '</span><div style="flex:1;min-width:0"><div class="strong" style="font-size:0.88rem">' + esc(t.title) + '</div><div class="muted small">' + esc(t.assignee_name || 'Unassigned') + ' · due ' + R.date(t.due_at) + '</div></div><button class="btn btn-sm btn-secondary" @click="actUndoable(\'PATCH\',\'/tasks/' + R.attr(t.id) + '\',{status:\'done\'},{successMessage:\'Task completed\'},{status:\'' + R.attr(t.status) + '\'})">Done</button></div>').join('') + '</div>' : R.emptyState('No open tasks', 'Everything assigned is complete.', '', 'check-circle'), '<a class="btn btn-sm btn-ghost" href="#/app/tasks">All tasks ' + R.icon('arrow-right') + '</a>') +
-        R.card('Coming up', upcoming.length ? '<div class="timeline">' + upcoming.map((event) => '<div class="timeline-item"><div class="t-time">' + esc(upcomingWhen(event, page)) + ' · ' + esc(event.classroom_name || '') + '</div><div class="t-title">' + esc(event.title) + '</div><div class="t-body">' + esc(R.titleCase(event.status || 'scheduled')) + '</div></div>').join('') + '</div>' : R.emptyState('Nothing coming up', 'The rest of the day is clear — nothing needs to start.', '<a class="btn btn-sm btn-secondary" href="#/app/calendar">Open calendar</a>', 'calendar'), '<a class="btn btn-sm btn-ghost" href="#/app/calendar">Calendar ' + R.icon('arrow-right') + '</a>') +
+        R.card('Coming up', upcoming.length ? '<div class="timeline">' + upcoming.map((event) => '<div class="timeline-item"><div class="t-time">' + esc(upcomingWhen(event, page)) + ' · ' + esc(event.classroom_name || '') + '</div><div class="t-title">' + esc(event.title) + '</div><div class="t-body">' + esc(R.titleCase(event.status || 'scheduled')) + '</div></div>').join('') + '</div>' : R.emptyState('Nothing coming up', 'The rest of the day is clear, nothing needs to start.', '<a class="btn btn-sm btn-secondary" href="#/app/calendar">Open calendar</a>', 'calendar'), '<a class="btn btn-sm btn-ghost" href="#/app/calendar">Calendar ' + R.icon('arrow-right') + '</a>') +
         R.card('At a glance', '<div class="kpi-list">' +
           '<div class="kpi-row"><span class="kpi-label">Staff on record</span><span class="kpi-value">' + R.number((d.staff || {}).total) + '</span></div>' +
           '<div class="kpi-row"><span class="kpi-label">Applications in progress</span><span class="kpi-value">' + R.number((d.applications || {}).total) + '</span></div>' +
@@ -734,7 +734,7 @@
         (absentees.length ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><span class="muted small">Away today:</span>' +
           absentees.map((a) => '<span class="badge badge-danger">' + esc(a.name) + (a.reason ? ' · ' + esc(R.truncate(a.reason, 30)) : '') + '</span>').join('') + '</div>' : '') +
         (unverified.length ? '<div class="alert alert-sun" style="margin:12px 0 0;align-items:center">' + R.icon('user-plus') +
-          '<div style="flex:1"><strong>Who brought these?</strong><div class="muted small">' + unverified.map((d) => '<strong>' + esc(d.childFirst) + '</strong> — ' + esc(d.broughtByName)).join(' · ') + '</div></div>' +
+          '<div style="flex:1"><strong>Who brought these?</strong><div class="muted small">' + unverified.map((d) => '<strong>' + esc(d.childFirst) + '</strong>, ' + esc(d.broughtByName)).join(' · ') + '</div></div>' +
           '<a class="btn btn-sm btn-secondary" href="#/app/learner-attendance">Fix on register</a></div>' : '') +
         (gate.length ? '<div class="alert alert-info" style="margin:12px 0 0;align-items:center">' + R.icon('door-open') +
           '<div style="flex:1"><strong>' + R.number(gate.length) + ' waiting for release</strong><div class="muted small">' +
@@ -785,7 +785,7 @@
           '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'observationFor\',\'' + R.attr(c.id) + '\')">' + R.icon('plus') + ' Observe</button></div></div>').join('') + '</div></div>';
     },
 
-    /** The next activities after today — so "nothing left today" is not a dead end. */
+    /** The next activities after today, so "nothing left today" is not a dead end. */
     renderUpcoming(page) {
       const rows = (((page || {}).today || {}).upcoming || []).slice(0, 3);
       if (!rows.length) return '';
@@ -816,15 +816,15 @@
       const nowMs = new Date(page.nowIso || Date.now()).getTime();
       const mins = Math.round((new Date(next.startsAt).getTime() - nowMs) / 60000);
       let nudge = '';
-      if (next.status === 'in_progress') nudge = 'In progress now — keep the guide handy.';
-      else if (mins <= 0) nudge = 'It’s time — start this block when you’re ready.';
-      else if (mins <= 10) nudge = 'Starting in ' + mins + ' min — time for a smooth transition.';
+      if (next.status === 'in_progress') nudge = 'In progress now, keep the guide handy.';
+      else if (mins <= 0) nudge = 'It’s time, start this block when you’re ready.';
+      else if (mins <= 10) nudge = 'Starting in ' + mins + ' min, time for a smooth transition.';
       else nudge = 'Up next at ' + time(next.startsAt) + '.';
       const nextMod = next.module || null;
       const nextPosition = next.position || null;
       const nextSteps = (next.guide && next.guide.stepCount) || null;
       const nextResume = nextPosition && nextPosition.step_index > 0 && nextSteps && nextPosition.step_index < nextSteps
-        ? 'Step ' + (nextPosition.step_index + 1) + ' of ' + nextSteps + ' — Resume'
+        ? 'Step ' + (nextPosition.step_index + 1) + ' of ' + nextSteps + ', Resume'
         : (nextPosition && nextPosition.completed_at ? 'Taught ✓' : null);
       return '<div class="card glass today-next section anim-in pulse-now" id="today-upnext" style="border-left:4px solid var(--reel-green-500)"><div class="row next-row" style="justify-content:space-between;gap:14px;align-items:center">' +
         '<div class="row" style="gap:12px;align-items:center;min-width:0"><span class="next-ico" aria-hidden="true">' + R.icon('sparkles') + '</span>' +
@@ -834,7 +834,7 @@
           '<button class="btn btn-sm btn-primary" @click="openLesson(\'' + R.attr(next.id) + '\')">' + R.icon('presentation') + ' Open lesson workspace</button>' +
           (next.lessonPlanId ? '<button class="btn btn-sm btn-ghost" @click="openGuide(\'' + R.attr(next.lessonPlanId) + '\')">' + R.icon('book-open') + ' ' + (nextResume || 'Guide only') + '</button>' : '') +
           (nextMod && nextMod.id ? '<button class="btn btn-sm btn-ghost" @click="downloadExport(\'/learning-modules/' + R.attr(nextMod.id) + '/teacher-guide\')">' + R.icon('file-down') + ' Teacher guide</button>' : '') +
-          (next.status === 'scheduled' ? '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/curriculum/calendar/events/' + R.attr(next.id) + '/start\',{},{successMessage:\'Block started — enjoy teaching.\'})">' + R.icon('play') + ' Start</button>' : '') +
+          (next.status === 'scheduled' ? '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/curriculum/calendar/events/' + R.attr(next.id) + '/start\',{},{successMessage:\'Block started, enjoy teaching.\'})">' + R.icon('play') + ' Start</button>' : '') +
           (next.status === 'in_progress' ? '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'completeBlock\',\'' + R.attr(next.id) + '\')">' + R.icon('check') + ' Complete</button>' : '') +
         '</div></div></div>';
     },
@@ -842,13 +842,13 @@
     /**
      * Today's blocks as an Orbit Deck 3D carousel: the block that needs the
      * room is in the centre, its neighbours lean back in perspective. Every
-     * badge, dot and border is the honest temporal state (see temporalState) —
+     * badge, dot and border is the honest temporal state (see temporalState), 
      * never "upcoming" for a window that already passed, never "Live" for a
      * block nobody started. Arrows, dots, arrow keys and horizontal drag all
      * move the deck; side cards are clickable to travel.
      */
     renderTimeline(ctx, page, timeline, nextIdx, nowMs) {
-      // Completed blocks don't belong in the working timeline — they live on in
+      // Completed blocks don't belong in the working timeline, they live on in
       // Wrap up the day. Everything still on your plate (or late for it) does.
       const deckBlocks = timeline.filter((b) => b.status !== 'completed');
       const done = timeline.length - deckBlocks.length;
@@ -858,7 +858,7 @@
       let html = '<section class="section deck-section" id="today-schedule" aria-label="Today’s timeline">' +
         '<div class="deck-head">' +
           '<h2>Today’s timeline</h2>' +
-          '<span class="deck-summary">' + (hasBlocks ? (R.number(deckBlocks.length) + ' to go' + (done ? ' · ' + R.number(done) + ' done' : '')) : (done ? R.number(done) + ' done — nothing left today' : 'Nothing scheduled today')) + '</span>' +
+          '<span class="deck-summary">' + (hasBlocks ? (R.number(deckBlocks.length) + ' to go' + (done ? ' · ' + R.number(done) + ' done' : '')) : (done ? R.number(done) + ' done, nothing left today' : 'Nothing scheduled today')) + '</span>' +
           '<div class="deck-head-actions">' +
             (hasBlocks
               ? '<button class="btn btn-sm btn-ghost deck-recenter" type="button" data-deck-recenter title="Jump back to the block that needs you right now">' + R.icon('locate-fixed') + ' Back to now</button>' +
@@ -870,7 +870,7 @@
           '</div>' +
         '</div>';
       if (!timeline.length) {
-        html += R.emptyState('No blocks scheduled for today', 'Plan your day from the calendar — link lesson plans and activities so everything shows up here, ready to teach.',
+        html += R.emptyState('No blocks scheduled for today', 'Plan your day from the calendar, link lesson plans and activities so everything shows up here, ready to teach.',
           '<a class="btn btn-primary" href="#/app/calendar">' + R.icon('calendar-plus') + ' Schedule the day</a>', 'calendar-days');
         html += '</section>';
         return html;
@@ -890,7 +890,7 @@
             '<button type="button" class="btn btn-sm btn-ghost" @click="toggleTodayDeckDetails()">Show completed blocks</button>' +
           '</div>' +
           '<div class="deck-details" hidden><ol class="deck-print">' + timeline.map((b) =>
-            '<li><strong>' + esc(time(b.startsAt)) + '</strong> — ' + esc(b.title) + ' (Completed)' + (b.classroom ? ' · ' + esc(b.classroom) : '') +
+            '<li><strong>' + esc(time(b.startsAt)) + '</strong>, ' + esc(b.title) + ' (Completed)' + (b.classroom ? ' · ' + esc(b.classroom) : '') +
               ' <button type="button" class="btn btn-sm btn-ghost" @click="openLesson(\'' + R.attr(b.id) + '\')">' + R.icon('presentation') + ' Reopen lesson</button></li>').join('') + '</ol></div>' +
         '</div></section>';
         return html;
@@ -900,7 +900,7 @@
         ? saved
         : honestCurrentIndex(deckBlocks, nowMs);
       html += '<div class="deck" id="today-deck">' +
-        '<div class="deck-stage" id="deck-stage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Today’s remaining blocks — drag, use arrow keys, or the dots below" data-current="' + currentIdx + '">';
+        '<div class="deck-stage" id="deck-stage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Today’s remaining blocks, drag, use arrow keys, or the dots below" data-current="' + currentIdx + '">';
       deckBlocks.forEach((b, i) => {
         const state = temporalState(b, nowMs);
         const offset = Math.max(-2, Math.min(2, i - currentIdx));
@@ -912,7 +912,7 @@
         '<div class="deck-dots" role="group" aria-label="Jump to a block">';
       deckBlocks.forEach((b, i) => {
         const state = temporalState(b, nowMs);
-        html += '<button type="button" class="deck-dot' + (i === currentIdx ? ' is-active' : '') + '" data-deck-dot="' + i + '" data-tone="' + state + '" aria-label="Block ' + (i + 1) + ': ' + esc(b.title) + ' — ' + esc(deckStateLabel(state)) + '" aria-current="' + (i === currentIdx ? 'true' : 'false') + '" title="' + esc(time(b.startsAt)) + ' — ' + esc(b.title) + ' · ' + esc(deckStateLabel(state)) + '"></button>';
+        html += '<button type="button" class="deck-dot' + (i === currentIdx ? ' is-active' : '') + '" data-deck-dot="' + i + '" data-tone="' + state + '" aria-label="Block ' + (i + 1) + ': ' + esc(b.title) + ', ' + esc(deckStateLabel(state)) + '" aria-current="' + (i === currentIdx ? 'true' : 'false') + '" title="' + esc(time(b.startsAt)) + ', ' + esc(b.title) + ' · ' + esc(deckStateLabel(state)) + '"></button>';
       });
       html += '</div>' +
         '<div class="deck-swipe-hint" aria-hidden="true">' + R.icon('move-horizontal') + ' Swipe to move between blocks</div></div>' +
@@ -920,12 +920,12 @@
         '<ol class="deck-print" aria-label="Today’s remaining blocks (print)">' +
           deckBlocks.map((b) => {
             const state = temporalState(b, nowMs);
-            return '<li><strong>' + esc(time(b.startsAt)) + (b.endsAt ? ' – ' + esc(time(b.endsAt)) : '') + '</strong> — ' + esc(b.title) + ' (' + esc(deckStateLabel(state)) + ')' + (b.classroom ? ' · ' + esc(b.classroom) : '') + '</li>';
+            return '<li><strong>' + esc(time(b.startsAt)) + (b.endsAt ? ' – ' + esc(time(b.endsAt)) : '') + '</strong>, ' + esc(b.title) + ' (' + esc(deckStateLabel(state)) + ')' + (b.classroom ? ' · ' + esc(b.classroom) : '') + '</li>';
           }).join('') + '</ol>' +
         (done
           ? '<div class="deck-completed" hidden><div class="muted small">Completed earlier today</div><ol class="deck-print">' +
             timeline.filter((b) => b.status === 'completed').map((b) =>
-              '<li><strong>' + esc(time(b.startsAt)) + '</strong> — ' + esc(b.title) + ' (Completed)' + (b.classroom ? ' · ' + esc(b.classroom) : '') +
+              '<li><strong>' + esc(time(b.startsAt)) + '</strong>, ' + esc(b.title) + ' (Completed)' + (b.classroom ? ' · ' + esc(b.classroom) : '') +
               ' <button type="button" class="btn btn-sm btn-ghost" @click="openLesson(\'' + R.attr(b.id) + '\')">' + R.icon('presentation') + ' Reopen lesson</button></li>').join('') +
             '</ol></div>'
           : '');
@@ -947,7 +947,7 @@
       const position = b.position || null;
       const positionSteps = (b.guide && b.guide.stepCount) || (position ? null : 0);
       const resumedLabel = position && position.step_index > 0 && position.step_index < (positionSteps || Infinity)
-        ? 'Step ' + (position.step_index + 1) + ' of ' + (positionSteps || '?') + ' — Resume'
+        ? 'Step ' + (position.step_index + 1) + ' of ' + (positionSteps || '?') + ', Resume'
         : (position && position.completed_at ? 'Taught ✓' : null);
       const interactive = (b.guide && b.guide.interactive) || null;
       const interactiveCount = b.guide ? Number(b.guide.interactiveCount || 0) : 0;
@@ -972,7 +972,7 @@
           (b.lessonPlanId && interactiveCount > 0 && firstInteractiveIndex != null ? '<button class="btn btn-sm btn-secondary" @click="openGuideInteractive(\'' + R.attr(b.lessonPlanId) + '\',' + firstInteractiveIndex + ')" title="Jump straight to the first interactive slide">' + R.icon('zap') + ' Interactive slides · ' + R.number(interactiveCount) + '</button>' : '') +
           (b.lessonPlanId ? '<button class="btn btn-sm btn-ghost" @click="openGuide(\'' + R.attr(b.lessonPlanId) + '\')">' + R.icon('book-open') + ' ' + (resumedLabel || (b.guide && b.guide.available ? 'Guide only' : 'Guide')) + '</button>' : '') +
           (mod && mod.id ? '<button class="btn btn-sm btn-ghost" @click="downloadExport(\'/learning-modules/' + R.attr(mod.id) + '/teacher-guide\')" title="Download module teacher guide (PDF)">' + R.icon('file-down') + ' Teacher guide</button>' : '') +
-          (b.status === 'scheduled' ? '<button class="btn btn-sm btn-secondary" @click="act(\'POST\',\'/curriculum/calendar/events/' + R.attr(b.id) + '/start\',{},{successMessage:\'Block started — enjoy teaching.\'})">' + R.icon('play') + ' ' + (state === 'missed' ? 'Start late' : state === 'now' ? 'Start now' : 'Start') + '</button>' : '') +
+          (b.status === 'scheduled' ? '<button class="btn btn-sm btn-secondary" @click="act(\'POST\',\'/curriculum/calendar/events/' + R.attr(b.id) + '/start\',{},{successMessage:\'Block started, enjoy teaching.\'})">' + R.icon('play') + ' ' + (state === 'missed' ? 'Start late' : state === 'now' ? 'Start now' : 'Start') + '</button>' : '') +
           (b.status === 'in_progress' ? '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'completeBlock\',\'' + R.attr(b.id) + '\')">' + R.icon('check-circle') + ' ' + (state === 'overdue' ? 'Wrap up' : 'Complete') + '</button>' : '') +
           (b.status === 'completed' ? '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'completeBlock\',\'' + R.attr(b.id) + '\')" title="Edit participation">' + R.icon('edit-2') + ' Participation</button>' : '') +
         '</div></div>';
@@ -996,7 +996,7 @@
       }
       if (state === 'missed') {
         h += '<div class="alert alert-warn" style="margin:10px 0 0;align-items:center;padding:8px 12px;border-style:dashed">' + R.icon('alert-triangle') +
-          '<span class="small">This block was never started. It will not count as taught — start it late, or mark it complete to set the record straight.</span></div>';
+          '<span class="small">This block was never started. It will not count as taught, start it late, or mark it complete to set the record straight.</span></div>';
       }
 
       if (mod && (mod.title || mod.position)) {
@@ -1013,7 +1013,7 @@
           h += '<div class="row" style="gap:6px;flex-wrap:wrap">' + plan.objectives.slice(0, 8).map((o) => '<span class="badge badge-muted" title="' + R.attr(o.description) + '">' + esc(o.code || 'Objective') + (o.domain ? ' · ' + esc(R.truncate(o.domain, 18)) : '') + '</span>').join('') +
             (plan.objectives.length > 8 ? '<span class="muted small">+' + (plan.objectives.length - 8) + ' more</span>' : '') + '</div>';
         } else {
-          h += '<div class="muted small">No objectives linked yet — <a href="#/app/curriculum">link objectives</a> to capture evidence in-flow.</div>';
+          h += '<div class="muted small">No objectives linked yet, <a href="#/app/curriculum">link objectives</a> to capture evidence in-flow.</div>';
         }
         if (plan.preparationNotes) h += '<div class="muted small" style="margin-top:6px"><strong>Prep:</strong> ' + esc(R.truncate(plan.preparationNotes, 160)) + '</div>';
       }
@@ -1023,7 +1023,7 @@
         h += '<div style="background:var(--surface-2);border-radius:12px;padding:10px"><div class="strong small" style="margin-bottom:4px">' + R.icon('package') + ' Materials & setup</div>';
         if (materials.length) h += '<ul style="margin:0;padding-left:18px" class="small">' + materials.slice(0, 10).map((m) => '<li>' + esc(m) + '</li>').join('') + '</ul>';
         else if (act && act.description) h += '<div class="muted small">' + esc(R.truncate(act.description, 140)) + '</div>';
-        else h += '<div class="muted small">No materials listed — <a href="#/app/activities">add them to the activity</a>.</div>';
+        else h += '<div class="muted small">No materials listed, <a href="#/app/activities">add them to the activity</a>.</div>';
         if (act && act.durationMinutes) h += '<div class="muted small" style="margin-top:4px">~' + R.number(act.durationMinutes) + ' min' + (act.type ? ' · ' + esc(R.titleCase(act.type)) : '') + '</div>';
         h += '</div>';
         h += '<div style="background:var(--surface-2);border-radius:12px;padding:10px"><div class="strong small" style="margin-bottom:4px">' + R.icon('shield') + ' Safety & notes</div>';
@@ -1130,7 +1130,7 @@
               '<div class="btn-group">' + btn + '</div></div>';
           }).join('') + '</div>';
       } else {
-        html += '<p class="muted small">Mark attendance first — daily report shortcuts will appear for children present today.</p>';
+        html += '<p class="muted small">Mark attendance first, daily report shortcuts will appear for children present today.</p>';
       }
 
       if (unopened.length) {
@@ -1158,9 +1158,9 @@
           if (!seen.has(k)) { seen.add(k); materials.push(m); }
         });
       });
-      let h = '<div class="card glass section today-prep anim-in" id="today-prep"><div class="card-head"><h3>' + R.icon('clipboard-list') + ' Prep list for today</h3><span class="muted small">Materials, safety notes and schedule — handy to print</span></div>';
+      let h = '<div class="card glass section today-prep anim-in" id="today-prep"><div class="card-head"><h3>' + R.icon('clipboard-list') + ' Prep list for today</h3><span class="muted small">Materials, safety notes and schedule, handy to print</span></div>';
       h += '<div class="grid grid-2" style="gap:16px"><div><div class="strong small" style="margin-bottom:6px">Schedule</div>' +
-        (timeline.length ? '<ol style="margin:0;padding-left:18px">' + timeline.map((b) => '<li style="margin-bottom:6px"><strong>' + esc(time(b.startsAt)) + '</strong> — ' + esc(b.title) + (b.classroom ? ' <span class="muted">(' + esc(b.classroom) + ')</span>' : '') + '</li>').join('') + '</ol>' : '<p class="muted small">No blocks scheduled.</p>') +
+        (timeline.length ? '<ol style="margin:0;padding-left:18px">' + timeline.map((b) => '<li style="margin-bottom:6px"><strong>' + esc(time(b.startsAt)) + '</strong>, ' + esc(b.title) + (b.classroom ? ' <span class="muted">(' + esc(b.classroom) + ')</span>' : '') + '</li>').join('') + '</ol>' : '<p class="muted small">No blocks scheduled.</p>') +
         '</div><div><div class="strong small" style="margin-bottom:6px">Materials to gather</div>' +
         (materials.length ? '<ul style="margin:0;padding-left:18px">' + materials.map((m) => '<li>' + esc(m) + '</li>').join('') + '</ul>' : '<p class="muted small">No materials listed on today’s activities.</p>') +
         '</div></div>';
@@ -1187,11 +1187,11 @@
           const options = learners.map((c) => ({ value: c.id, label: c.name + (c.classroom ? ' · ' + c.classroom : '') }));
           const domains = page.domains || [];
           ctx.openModal({
-            title: b2 ? 'Capture a moment — ' + b2.title : 'Capture a moment',
-            description: 'One photo, one tag, one sentence — shared with the family in moments.' + (b2 && b2.plan && b2.plan.objectives && b2.plan.objectives.length ? ' This block works towards: ' + b2.plan.objectives.map((o) => o.code).filter(Boolean).join(', ') + '.' : ''),
+            title: b2 ? 'Capture a moment, ' + b2.title : 'Capture a moment',
+            description: 'One photo, one tag, one sentence, shared with the family in moments.' + (b2 && b2.plan && b2.plan.objectives && b2.plan.objectives.length ? ' This block works towards: ' + b2.plan.objectives.map((o) => o.code).filter(Boolean).join(', ') + '.' : ''),
             endpoint: '/assessments/quick-moments',
             submitLabel: 'Share with the family',
-            successMessage: 'Moment shared — the family will see it shortly.',
+            successMessage: 'Moment shared, the family will see it shortly.',
             fields: [
               { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, options, value: presetLearnerId || (options.length === 1 ? options[0].value : undefined) },
               { name: 'domainId', label: 'What was it about? (optional)', type: 'select', options: domains.map((d) => ({ value: d.id, label: d.name })), placeholder: 'Pick the domain it showed' },
@@ -1207,14 +1207,14 @@
           const learners = blockClassroomLearners(t, b2 || {});
           const options = learners.map((c) => ({ value: c.id, label: c.name + (c.classroom ? ' · ' + c.classroom : '') }));
           ctx.openModal({
-            title: 'Capture moments — ' + (b2 ? b2.title : 'Activity'),
+            title: 'Capture moments, ' + (b2 ? b2.title : 'Activity'),
             description: 'Select one or more children. The same photo and sentence goes to each selected child’s family.',
             endpoint: '/assessments/quick-moments/bulk',
             submitLabel: 'Share with families',
-            successMessage: 'Moments saved — families will see them shortly.',
+            successMessage: 'Moments saved, families will see them shortly.',
             size: 'wide',
             fields: [
-              { name: 'learnerIds', label: 'Children — select one or more', type: 'multiselect', required: true, span: 2,
+              { name: 'learnerIds', label: 'Children, select one or more', type: 'multiselect', required: true, span: 2,
                 options, value: parts[1] ? [parts[1]] : [] },
               { name: 'domainId', label: 'What was it about? (optional)', type: 'select', options: (page.domains || []).map((d) => ({ value: d.id, label: d.name })) },
               { name: 'photoUrls', label: 'Photo', type: 'media', multiple: true, accept: 'image/*', capture: 'environment', scope: 'observation', ownerType: 'learner' },
@@ -1231,7 +1231,7 @@
           return;
         }
         const b = findBlock(t, id);
-        if (!b) { ctx.toast('That block has changed — refresh and try again.', 'warn'); return; }
+        if (!b) { ctx.toast('That block has changed, refresh and try again.', 'warn'); return; }
         const learners = participationLearners(t, b);
         const existing = new Map((b.participation || []).map((p) => [p.learnerId, p]));
         const rows = learners.map((l) => {
@@ -1275,12 +1275,12 @@
         const child = dr || (((t.children || []).find((c) => c.id === id)) || { id: id, name: 'child' });
         const prefill = buildPrefillSummary(child);
         ctx.openModal({
-          title: 'Daily report — ' + (child.name || 'Child'),
+          title: 'Daily report, ' + (child.name || 'Child'),
           endpoint: '/learners/' + child.id + '/daily-reports',
           submitLabel: 'Save report',
           successMessage: 'Daily report saved.',
           size: 'wide',
-          description: 'Prefilled from today’s participation where possible — edit and share when ready.',
+          description: 'Prefilled from today’s participation where possible, edit and share when ready.',
           fields: [
             { name: 'reportDate', label: 'Date', type: 'date', value: t.date || R.today(), required: true },
             { name: 'mood', label: 'Mood', type: 'select', options: ['Happy', 'Calm', 'Curious', 'Tired', 'Upset', 'Energetic'], placeholder: 'How was their day?' },

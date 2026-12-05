@@ -38,7 +38,7 @@
       const avgWaiting = active.length
         ? Math.round(active.reduce((sum, e) => sum + Math.max(0, Date.now() - new Date(e.created_at || e.updated_at).getTime()), 0) / active.length / 86400000)
         : 0;
-      return R.pageHead('Admissions', 'From the first enquiry to the first day — one clear pipeline.',
+      return R.pageHead('Admissions', 'From the first enquiry to the first day, one clear pipeline.',
         '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'enquiry\')">' + R.icon('inbox') + ' Log enquiry</button>' +
         '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'application\')">' + R.icon('user-plus') + ' New application</button>' + R.exportButtons('/exports/admissions')) +
         '<div class="grid grid-4 section">' +
@@ -56,7 +56,7 @@
       const view = (ctx.filters || {}).view === 'board' ? 'board' : 'list';
       const viewToggle = '<span class="cal-views" role="group" aria-label="Enquiry view">' +
         '<button type="button" class="btn btn-sm ' + (view === 'list' ? 'btn-primary' : 'btn-secondary') + '" @click="setFilter(\'view\',\'list\')" title="Table view">' + R.icon('list') + ' List</button>' +
-        '<button type="button" class="btn btn-sm ' + (view === 'board' ? 'btn-primary' : 'btn-secondary') + '" @click="setFilter(\'view\',\'board\')" title="Pipeline board — drag cards between stages">' + R.icon('columns-3') + ' Board</button>' +
+        '<button type="button" class="btn btn-sm ' + (view === 'board' ? 'btn-primary' : 'btn-secondary') + '" @click="setFilter(\'view\',\'board\')" title="Pipeline board, drag cards between stages">' + R.icon('columns-3') + ' Board</button>' +
         '</span>';
       return R.filterBar(R.searchFilter(ctx, 'q', 'Search guardian or child…') +
         R.selectFilter(ctx, 'status', ENQUIRY_STATUSES.map((s) => ({ value: s, label: R.titleCase(s) })), 'All enquiry statuses') +
@@ -74,8 +74,8 @@
       const canManage = ctx.has('admissions.manage.daycare');
       return R.table({ rows: page.enquiries || [], selectable: canManage, columns: [
           { label: 'Enquiry', render: (e) => '<span class="cell-strong">' + R.esc(e.guardian_name) + '</span><span class="cell-sub">' + R.esc(e.guardian_email || e.guardian_phone || '') + '</span>' },
-          { label: 'Child', render: (e) => R.esc(e.child_name || '—') + '<span class="cell-sub">' + (e.child_date_of_birth ? 'Born ' + R.date(e.child_date_of_birth) : '') + '</span>' },
-          { label: 'Age group', render: (e) => R.esc(e.requested_age_group || '—') + '<span class="cell-sub">' + R.esc(e.branch_name || '') + '</span>' },
+          { label: 'Child', render: (e) => R.esc(e.child_name || 'None') + '<span class="cell-sub">' + (e.child_date_of_birth ? 'Born ' + R.date(e.child_date_of_birth) : '') + '</span>' },
+          { label: 'Age group', render: (e) => R.esc(e.requested_age_group || 'None') + '<span class="cell-sub">' + R.esc(e.branch_name || '') + '</span>' },
           { label: 'Source', render: (e) => '<span class="badge badge-muted">' + R.esc(R.titleCase(e.source || 'website')) + '</span>' },
           { label: 'Status', render: (e) => R.badge(e.status) },
           { label: 'Received', render: (e) => R.date(e.created_at) },
@@ -84,11 +84,11 @@
             (['converted', 'closed', 'spam'].includes(e.status) ? '' : '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'convert\',\'' + R.attr(e.id) + '\')">Convert</button>') +
             '</div>' }
         ], emptyTitle: 'No enquiries yet',
-          emptyMessage: 'Website and phone enquiries land here automatically — or log one now and work the pipeline.',
+          emptyMessage: 'Website and phone enquiries land here automatically, or log one now and work the pipeline.',
           emptyAction: '<div style="margin-bottom:4px"><button class="btn btn-ghost" @click="loadSampleData(\'admissions\')">Preview with sample data</button></div><ol class="admission-steps">' +
             '<li><span class="admission-step-n">1</span><div><strong>Enquiry arrives</strong><br>From the website form, a phone call or a walk-in</div></li>' +
-            '<li><span class="admission-step-n">2</span><div><strong>Contact the family</strong><br>Log the call, tour or WhatsApp — the board moves left to right</div></li>' +
-            '<li><span class="admission-step-n">3</span><div><strong>Convert to an application</strong><br>Approve, then Enrol — the child joins the classroom register</div></li>' +
+            '<li><span class="admission-step-n">2</span><div><strong>Contact the family</strong><br>Log the call, tour or WhatsApp, the board moves left to right</div></li>' +
+            '<li><span class="admission-step-n">3</span><div><strong>Convert to an application</strong><br>Approve, then Enrol, the child joins the classroom register</div></li>' +
           '</ol>' });
     },
 
@@ -97,7 +97,7 @@
       const canManage = ctx.has('admissions.manage.daycare');
       const daysIn = (e) => Math.max(0, Math.floor((Date.now() - new Date(e.updated_at || e.created_at).getTime()) / 86400000));
       if (!page.enquiries || !page.enquiries.length) {
-        return R.emptyState('No enquiries yet', 'The pipeline will fill up as website and phone enquiries arrive — or log the first one now.', '<button class="btn btn-primary" @click="openNamedModal(\'enquiry\')">Log the first enquiry</button>', 'inbox');
+        return R.emptyState('No enquiries yet', 'The pipeline will fill up as website and phone enquiries arrive, or log the first one now.', '<button class="btn btn-primary" @click="openNamedModal(\'enquiry\')">Log the first enquiry</button>', 'inbox');
       }
       const tone = (s) => (s === 'new' ? 'badge-sky' : s === 'contacted' ? 'badge-sun' : s === 'converted' ? 'badge-green' : s === 'spam' ? 'badge-danger' : 'badge-muted');
       return '<div class="kanban" aria-label="Admissions pipeline">' + statuses.map((s) => {
@@ -138,7 +138,7 @@
         R.table({ rows: page.applications || [], selectable: canManage, columns: [
           { label: 'Applicant', render: (a) => '<span class="cell-strong">' + R.esc(a.child_first_name + ' ' + a.child_last_name) + '</span><span class="cell-sub mono">' + R.esc(a.application_reference) + '</span>' },
           { label: 'Guardian', render: (a) => R.esc(a.guardian_name) + '<span class="cell-sub">' + R.esc(a.guardian_email || '') + '</span>' },
-          { label: 'Classroom', render: (a) => R.esc(a.requested_classroom_name || '—') + '<span class="cell-sub">' + R.esc(a.branch_name || '') + '</span>' },
+          { label: 'Classroom', render: (a) => R.esc(a.requested_classroom_name || 'None') + '<span class="cell-sub">' + R.esc(a.branch_name || '') + '</span>' },
           { label: 'Start', render: (a) => R.date(a.preferred_start_date) },
           { label: 'Status', render: (a) => R.badge(a.status) },
           { label: '', align: 'right', render: (a) => '<div class="btn-group">' +

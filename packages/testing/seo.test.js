@@ -215,7 +215,7 @@ test('operator agreement and safeguarding disclaimer are published legal pages',
 
   assert.match(publicView, /V\.legalDataProcessingAgreement = legalDocViews\('data-processing-agreement'\)/);
   assert.match(publicView, /V\.legalSafeguardingDisclaimer = legalDocViews\('safeguarding-disclaimer'\)/);
-  assert.match(publicView, /DRAFT FOR LEGAL REVIEW — NOT YET REVIEWED BY A SOUTH AFRICAN ATTORNEY/);
+  assert.match(publicView, /DRAFT FOR LEGAL REVIEW, NOT YET REVIEWED BY A SOUTH AFRICAN ATTORNEY/);
   assert.match(publicView, /does not automatically register an ECD centre/);
   assert.match(publicView, /authorised collectors must be correctly registered/i);
   assert.match(publicView, /does not replace physical supervision/);

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- The parent is a collector too. Their own 6-digit gate code works at the
--- centre QR for every child they guard — the app never records custody
+-- centre QR for every child they guard, the app never records custody
 -- remotely; everything still happens at the gate, one scan, one tap.
 -- ============================================================================
 

@@ -256,7 +256,7 @@
    */
   const SAMPLE_DATA = {
     activities: { rows: [
-      { id: 'smp-act-1', title: 'Rainbow finger painting', description: 'Mixing primary colours to make every colour in the rainbow.', age_group: '3-5 Years', activity_type: 'creative', duration_minutes: 40, materials: 'Poster paint, thick brushes, paper', status: 'active', safety_notes: 'Aprons on — this one is gloriously messy.' },
+      { id: 'smp-act-1', title: 'Rainbow finger painting', description: 'Mixing primary colours to make every colour in the rainbow.', age_group: '3-5 Years', activity_type: 'creative', duration_minutes: 40, materials: 'Poster paint, thick brushes, paper', status: 'active', safety_notes: 'Aprons on, this one is gloriously messy.' },
       { id: 'smp-act-2', title: 'Counting with bottle caps', description: 'One-to-one correspondence up to ten, sitting in a circle.', age_group: '4-5 Years', activity_type: 'numeracy', duration_minutes: 20, materials: 'Bottle caps, number cards', status: 'active' },
       { id: 'smp-act-3', title: 'Obstacle course', description: 'Big-muscle climbing, balancing and rolling.', age_group: '4-5 Years', activity_type: 'physical', duration_minutes: 35, materials: 'Cones, hoops, mats', status: 'active', safety_notes: 'Spotters for the climbing section.' }
     ] },
@@ -569,7 +569,7 @@
 
       /**
        * Run the server-side R2 round trip. This is the honest answer to "why
-       * does my logo upload fail?" — a 401 here is credentials, not CORS.
+       * does my logo upload fail?", a 401 here is credentials, not CORS.
        */
       async checkStorage() {
         this.storageChecking = true;
@@ -739,7 +739,7 @@
       async switchOrganisation(id) {
         if (!id || id === this.activeOrganisationId) return;
         this.activeOrganisationId = id;
-        // Offline packs are scoped to the previous centre — never carry them over.
+        // Offline packs are scoped to the previous centre, never carry them over.
         if (Reel.offline) Reel.offline.wipe().catch(() => null);
         try { localStorage.setItem('reel.activeOrganisation', id); } catch { /* ignore */ }
         if (Reel.applyTheme) Reel.applyTheme(this.organisationTheme);
@@ -1006,7 +1006,7 @@
           if (staleBanner) staleBanner.remove();
           const banner = document.createElement('div');
           banner.className = 'sample-banner';
-          banner.innerHTML = '<strong>Sample data</strong><span>This preview is not saved — nothing you do here reaches the centre.</span><button type="button" class="btn btn-sm btn-secondary" data-sample-exit="1">Exit preview</button>';
+          banner.innerHTML = '<strong>Sample data</strong><span>This preview is not saved, nothing you do here reaches the centre.</span><button type="button" class="btn btn-sm btn-secondary" data-sample-exit="1">Exit preview</button>';
           banner.querySelector('[data-sample-exit]').addEventListener('click', () => this.exitSampleData());
           const root = document.getElementById('view-root');
           if (root) root.prepend(banner);
@@ -1066,10 +1066,10 @@
             const actions = [];
             actions.push({ label: 'Teach full lesson', icon: 'presentation', run: () => this.openLesson(block.id) });
             if (block.lessonPlanId) actions.push({ label: 'Guide only', icon: 'book-open', run: () => this.openGuide(block.lessonPlanId) });
-            if (block.status === 'scheduled') actions.push({ label: 'Start block', icon: 'play', run: () => this.act('POST', '/curriculum/calendar/events/' + id + '/start', {}, { successMessage: 'Block started — enjoy teaching.' }) });
+            if (block.status === 'scheduled') actions.push({ label: 'Start block', icon: 'play', run: () => this.act('POST', '/curriculum/calendar/events/' + id + '/start', {}, { successMessage: 'Block started, enjoy teaching.' }) });
             if (block.status === 'in_progress') actions.push({ label: 'Complete block', icon: 'check-circle', run: () => this.openNamedModal('completeBlock', id) });
             actions.push({ label: 'Capture a moment', icon: 'camera', run: () => this.openNamedModal('blockObserve', id) });
-            Reel.feedback.sheet({ title: block.title, message: 'Swipe actions — pick what you want to do next.', actions }, card);
+            Reel.feedback.sheet({ title: block.title, message: 'Swipe actions, pick what you want to do next.', actions }, card);
           } });
         });
       },
@@ -1214,7 +1214,7 @@
       requestRhyme(id) {
         if (!Reel.rhymeMeta) return;
         Reel.rhymeMeta.request(id);
-        this.toast('Thanks — we’ve noted your request for this recording.', 'success');
+        this.toast('Thanks, we’ve noted your request for this recording.', 'success');
       },
 
       recordRhymeAudio(id) {
@@ -1401,7 +1401,7 @@
         const lib = window.Reel && window.Reel.nurseryRhymes;
         if (!lib) return;
         const text = [
-          'NURSERY RHYMES — TRADITIONAL LYRICS',
+          'NURSERY RHYMES, TRADITIONAL LYRICS',
           lib.all.length + ' rhymes. Public-domain verses; wording varies by region.',
           '',
           lib.all.map((r) => this.rhymeText(r.id)).join('\n\n' + '-'.repeat(48) + '\n\n')
@@ -1474,7 +1474,7 @@
         overlay.className = 'book-reader';
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
-        overlay.setAttribute('aria-label', book.title + ' — reader');
+        overlay.setAttribute('aria-label', book.title + ', reader');
         const langOptions = editions.map((e, i) => '<option value="' + i + '">' + Reel.esc(e.language) + '</option>').join('');
         overlay.innerHTML =
           '<div class="book-reader-bar">' +
@@ -1664,7 +1664,7 @@
        * vanilla: arrows, status-toned dots, ←/→/Home/End keys, horizontal
        * drag, and click-the-leaning-card-to-travel. The centre position is
        * the honest state the server and clock agree on; once the teacher
-       * pages the deck by hand the choice sticks across silent refreshes —
+       * pages the deck by hand the choice sticks across silent refreshes, 
        * "Back to now" recenters to what needs attention.
        */
       initTodayDeck() {
@@ -1699,7 +1699,7 @@
           if (prev) prev.disabled = current === 0;
           if (next) next.disabled = current === total - 1;
           this.deckSelection = current;
-          // The clicked/activated card becomes the focused one — keyboard and
+          // The clicked/activated card becomes the focused one, keyboard and
           // screen-reader users land exactly where the deck visually is.
           if (focusCard) cards[current].focus({ preventScroll: true });
         };
@@ -1739,7 +1739,7 @@
           document.removeEventListener('pointerup', onUp);
           document.removeEventListener('pointercancel', onUp);
           if (wasDrag && Math.abs(dx) >= 48) {
-            // A drag is not a click — suppress the click that follows so a
+            // A drag is not a click, suppress the click that follows so a
             // side card isn't accidentally "tapped" into selection.
             const suppress = (e) => { e.stopPropagation(); e.preventDefault(); document.removeEventListener('click', suppress, true); };
             document.addEventListener('click', suppress, true);
@@ -1758,8 +1758,8 @@
 
       /**
        * Today, live: re-reads /staff/today in place every 20s instead of
-       * waiting for the teacher to hit Refresh. Deliberately soft — no
-       * skeleton, no scroll jump, no replayed animations — and it never
+       * waiting for the teacher to hit Refresh. Deliberately soft, no
+       * skeleton, no scroll jump, no replayed animations, and it never
        * swaps content while the user is interacting (modal open, focus
        * inside an input) so the day stays seamless mid-teaching.
        */
@@ -1769,7 +1769,7 @@
         if (!route || route.path !== '/app/today') return;
         if (document.visibilityState !== 'visible') return;
         if (this.loading || this.modal || this.guide || this.quickOpen) return;
-        // Never swap the DOM under an active gesture — a 20s tick must not yank
+        // Never swap the DOM under an active gesture, a 20s tick must not yank
         // a carousel drag or a tap that is about to open a modal.
         if (this._todayInteracting) return;
         const root = document.getElementById('view-root');
@@ -1777,7 +1777,7 @@
         if (active && root && root.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
         this._refreshingSilent = true;
         const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-        // A deck card that has focus must survive the refresh — otherwise
+        // A deck card that has focus must survive the refresh, otherwise
         // every 20s tick drops keyboard/assistive-tech users to <body>.
         const focusCardIndex = (() => {
           const el = document.activeElement;
@@ -1809,9 +1809,9 @@
             }
           }
         } catch (error) {
-          // Realtime is a bonus on top of yesterday's render — keep the
+          // Realtime is a bonus on top of yesterday's render, keep the
           // last good frame and try again on the next tick.
-          if (window.console) console.warn('Today live refresh failed — keeping the last render.', error);
+          if (window.console) console.warn('Today live refresh failed, keeping the last render.', error);
         } finally {
           this._refreshingSilent = false;
         }
@@ -1973,10 +1973,10 @@
             esc(timeline.filter((b) => b.status === 'completed').length) + ' of ' + esc(timeline.length) + ' blocks complete · ' +
             esc(dr.missing || 0) + ' daily reports to write.</p>' +
             (page.weather ? '<p>Weather: ' + esc(page.weather.label || '') + ' ' + esc(page.weather.temp || '') + '°' + (page.weather.city ? ' · ' + esc(page.weather.city) : '') + '</p>' : '') + '</section>' +
-          '<section><h2>Schedule</h2>' + (timeline.length ? '<ol>' + timeline.map((b) => '<li><strong>' + esc(Reel.time(b.startsAt)) + '</strong> — ' + esc(b.title) +
+          '<section><h2>Schedule</h2>' + (timeline.length ? '<ol>' + timeline.map((b) => '<li><strong>' + esc(Reel.time(b.startsAt)) + '</strong>, ' + esc(b.title) +
             (b.classroom ? ' (' + esc(b.classroom) + ')' : '') + (b.activity && b.activity.materials ? '<br><span class="muted">Materials: ' + esc(String(b.activity.materials).replace(/[\n,•·]+/g, ', ')) + '</span>' : '') + '</li>').join('') + '</ol>' : '<p>Nothing scheduled.</p>') + '</section>' +
           '<section><h2>Materials to gather</h2>' + (materials.length ? '<ul>' + materials.map((m) => '<li>' + esc(m) + '</li>').join('') + '</ul>' : '<p>No materials listed.</p>') + '</section>' +
-          '<section><h2>Daily reports</h2>' + (dr.children || []).map((c) => '<p>' + esc(c.name) + ' — ' + (c.reportShared ? 'Shared' : (c.reportId ? 'Draft' : 'Not written')) + '</p>').join('') + '</section>';
+          '<section><h2>Daily reports</h2>' + (dr.children || []).map((c) => '<p>' + esc(c.name) + ', ' + (c.reportShared ? 'Shared' : (c.reportId ? 'Draft' : 'Not written')) + '</p>').join('') + '</section>';
         window.print();
       },
 
@@ -2356,7 +2356,7 @@
         // screen. The local session clears immediately.
         const logout = Reel.api('POST', '/auth/logout', {}).catch(() => {});
         if (Reel.setCsrf) Reel.setCsrf(null);
-        // Offline packs contain child records — remove them from this device.
+        // Offline packs contain child records, remove them from this device.
         if (Reel.offline) Reel.offline.wipe().catch(() => null);
         this.session = null;
         this.mode = 'login';
@@ -2416,7 +2416,7 @@
       async apiAction(method, path, body, options) {
         // Sample-data previews: stop mutations before they reach the API.
         if (this.page && this.page.sampleMode) {
-          this.toast('You’re previewing sample data — nothing is saved.', 'info');
+          this.toast('You’re previewing sample data, nothing is saved.', 'info');
           return {};
         }
         const opts = options || {};
@@ -2454,7 +2454,7 @@
 
       /**
        * Render the current view with a small, clearly-labelled set of sample
-       * rows instead of the empty state — no API calls are made and nothing
+       * rows instead of the empty state, no API calls are made and nothing
        * is written. Mutations are blocked at apiAction while this is on.
        */
       loadSampleData(viewName) {
@@ -2506,7 +2506,7 @@
 
       /**
        * Optimistic register row(s): apply the local patch, repaint instantly,
-       * then reconcile with the API in the background — reverting if the
+       * then reconcile with the API in the background, reverting if the
        * server refuses. `undoAction` ({ label, run }) is offered on the
        * success toast; the row patch is reversed there if provided.
        */
@@ -2617,7 +2617,7 @@
         try {
           const result = await Reel.api('POST', endpoint, {});
           const data = result.data || {};
-          this.toast((label || 'Done') + ' — sent to ' + R.number(data.sent || 0) + ' recipients.');
+          this.toast((label || 'Done') + ', sent to ' + R.number(data.sent || 0) + ' recipients.');
         } catch (error) {
           this.toast(error.message || 'The job could not be run.', 'error');
         } finally {
@@ -2633,7 +2633,7 @@
       async nudgeFamily(userId, name) {
         try {
           const result = await Reel.api('POST', '/reports/engagement/nudge', { userId });
-          this.toast(result.data && result.data.sent ? 'A note is on its way to ' + (name || 'the family') + '.' : 'The email was accepted but not delivered — check the provider settings.', result.data && result.data.sent ? undefined : 'warn');
+          this.toast(result.data && result.data.sent ? 'A note is on its way to ' + (name || 'the family') + '.' : 'The email was accepted but not delivered, check the provider settings.', result.data && result.data.sent ? undefined : 'warn');
           await this.navigate(true);
         } catch (error) {
           this.toast(error.message || 'Could not send that note.', 'error');
@@ -2983,7 +2983,7 @@
       async disconnectOwnPayfast() {
         try {
           await Reel.api('PUT', '/billing/payment-account', { mode: 'platform_collected', clearCredentials: true });
-          this.toast('Disconnected — parent fees now collect through the platform account.', 'success');
+          this.toast('Disconnected, parent fees now collect through the platform account.', 'success');
           await this.navigate(true);
         } catch (error) {
           this.toast(error.message || 'We could not change the payment account.', 'error');
@@ -3331,12 +3331,12 @@
           const data = payload.data || {};
           const plans = (data.plans || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0));
           if (!plans.length) {
-            this.toast('This module has no lesson plans yet — open it to add one first.', 'info');
+            this.toast('This module has no lesson plans yet, open it to add one first.', 'info');
             return;
           }
           const target = plans[0];
           if (plans.length > 1) {
-            this.toast('Teaching “' + target.title + '” — plan 1 of ' + plans.length + ' in this module.');
+            this.toast('Teaching “' + target.title + '”, plan 1 of ' + plans.length + ' in this module.');
           }
           this.openGuide(target.id);
         } catch (error) {
@@ -3384,7 +3384,7 @@
             try {
               const saved = localStorage.getItem('reel.guide.' + planId);
               if (saved) payload = { data: JSON.parse(saved) };
-            } catch { /* corrupted cache — fall through to the error toast */ }
+            } catch { /* corrupted cache, fall through to the error toast */ }
             if (!payload) throw error;
           }
           const data = payload.data || {};
@@ -3393,7 +3393,7 @@
           // Tell the server this teacher opened the guide (and where they left off).
           Reel.api('PATCH', '/curriculum/lesson-plans/' + encodeURIComponent(planId) + '/guide-position', {
             stepIndex: this.guide.stepIndex, mode: 'open'
-          }).catch(() => { /* offline — not critical */ });
+          }).catch(() => { /* offline, not critical */ });
           if (this.guide.resumed) this.toast('Picking up from step ' + (this.guide.stepIndex + 1) + ' of ' + this.guide.steps.length + '.');
           this.nextTick(() => {
             if (window.Reel && window.Reel.anim) window.Reel.anim.windowIn(document.querySelector('.guide-backdrop .guide-modal'), { duration: 220 });
@@ -3420,7 +3420,7 @@
         const index = Math.max(0, Number(stepIndex) || 0);
         try {
           await Reel.api('PATCH', '/curriculum/lesson-plans/' + encodeURIComponent(planId) + '/guide-position', { stepIndex: index, mode: 'open' });
-        } catch { /* offline — the guide still opens, it just resumes where it resumes */ }
+        } catch { /* offline, the guide still opens, it just resumes where it resumes */ }
         return this.openGuide(planId);
       },
 
@@ -3485,9 +3485,9 @@
           this.guide.index = to;
           this.guide.stepIndex = to;
           this.guide.resumed = to > 0;
-          // Persist the position so the teacher can resume later. Silent — non-critical.
+          // Persist the position so the teacher can resume later. Silent, non-critical.
           Reel.api('PATCH', '/curriculum/lesson-plans/' + encodeURIComponent(this.guide.planId) + '/guide-position', { stepIndex: to, mode: 'step' })
-            .then((p) => { if (p && p.data && p.data.completed) this.toast('Lesson complete — well done.'); })
+            .then((p) => { if (p && p.data && p.data.completed) this.toast('Lesson complete, well done.'); })
             .catch(() => {});
           this.scrollGuideToTop();
           this.nextTick(() => {
@@ -3615,7 +3615,7 @@
         Object.assign(this.guide, this.buildGuideState(planId, data, block));
         Reel.api('PATCH', '/curriculum/lesson-plans/' + encodeURIComponent(planId) + '/guide-position', {
           stepIndex: this.guide.stepIndex, mode: 'open'
-        }).catch(() => { /* offline — not critical */ });
+        }).catch(() => { /* offline, not critical */ });
         this.nextTick(() => {
           this.guideBindSwipe();
           this.guideBindDragDrop();
@@ -3827,15 +3827,15 @@
           title: 'Start live session',
           description: 'Anonymous is the safest default for a whole class. Named sessions build per-child evidence instead.',
           submitLabel: 'Start session',
-          successMessage: 'Live session started — answers will appear here.',
+          successMessage: 'Live session started, answers will appear here.',
           size: 'wide',
           fields: [
             { name: 'participantMode', label: 'Who answers?', type: 'select', required: true, value: 'anonymous', options: [
-              { value: 'anonymous', label: 'Anonymous — votes only, never names' },
-              { value: 'class_roster', label: 'Named — this classroom’s roster' }
-            ], help: 'Named sessions store which child chose what — assessment evidence, handled as such.' },
-            { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, options: window.Reel.classroomOptions({ classrooms }), help: 'Required for named answers — the roster comes from this class.', showIf: (d) => d.participantMode === 'class_roster' },
-            { name: 'title', label: 'Session name (optional)', placeholder: 'e.g. Butterflies — shapes check' }
+              { value: 'anonymous', label: 'Anonymous, votes only, never names' },
+              { value: 'class_roster', label: 'Named, this classroom’s roster' }
+            ], help: 'Named sessions store which child chose what, assessment evidence, handled as such.' },
+            { name: 'classroomId', label: 'Classroom', type: 'multiselect', oneOrMany: true, options: window.Reel.classroomOptions({ classrooms }), help: 'Required for named answers, the roster comes from this class.', showIf: (d) => d.participantMode === 'class_roster' },
+            { name: 'title', label: 'Session name (optional)', placeholder: 'e.g. Butterflies, shapes check' }
           ],
           transform: (data) => ({
             lessonPlanId: self.guide.planId,
@@ -3871,7 +3871,7 @@
           if (this.guide) { this.guide.lastSessionId = sessionId; this.guide.session = null; this.guide.roster = null; this.guide.answerLearner = {}; }
           const drafts = data && data.evidence ? Number(data.evidence.drafts) : 0;
           this.toast(drafts > 0
-            ? 'Session closed — ' + drafts + ' draft observation' + (drafts === 1 ? '' : 's') + ' ready for review.'
+            ? 'Session closed, ' + drafts + ' draft observation' + (drafts === 1 ? '' : 's') + ' ready for review.'
             : 'Live session closed.');
           this.guideStopPolling();
         } catch (e) {
@@ -3943,7 +3943,7 @@
         const body = { stepId: step.id, response };
         if (rosterMode) {
           const learnerId = (this.guide.answerLearner || {})[step.id];
-          if (!learnerId) { this.toast('Pick the child answering first — named evidence is per child.', 'warn'); return; }
+          if (!learnerId) { this.toast('Pick the child answering first, named evidence is per child.', 'warn'); return; }
           body.learnerId = learnerId;
         } else {
           const name = String(this.guide.participantName || '').trim();
@@ -3971,16 +3971,16 @@
             location.hash = '#/app/whiteboards/' + match.id;
             return;
           }
-          // No board yet — ask for a name (default: lesson — step) then create it.
+          // No board yet, ask for a name (default: lesson, step) then create it.
           const planTitle = this.guide && this.guide.title ? this.guide.title : 'Lesson';
           const stepTitle = (step && step.title) ? step.title : 'Whiteboard';
           this.openModal({
             title: 'Create the board for this step',
-            description: 'One board per step — it stays linked to the plan and reopens here next time.',
+            description: 'One board per step, it stays linked to the plan and reopens here next time.',
             submitLabel: 'Create board',
-            successMessage: 'Board created — opening canvas.',
+            successMessage: 'Board created, opening canvas.',
             fields: [
-              { name: 'title', label: 'Board name', required: true, value: planTitle + ' — ' + stepTitle, span: 2, placeholder: 'e.g. Nature Detectives — Insect traffic stop' },
+              { name: 'title', label: 'Board name', required: true, value: planTitle + ', ' + stepTitle, span: 2, placeholder: 'e.g. Nature Detectives, Insect traffic stop' },
               { name: 'description', label: 'Description (optional)', type: 'textarea', placeholder: 'What will children explore on this board?' }
             ],
             transform: (data) => Object.assign({}, data, { lessonPlanId: planId, lessonStepId: step && step.id ? step.id : undefined }),
@@ -4004,7 +4004,7 @@
         try {
           const payload = await Reel.api('GET', '/curriculum/objectives');
           const list = (payload.data && Array.isArray(payload.data)) ? payload.data : (payload.data && payload.data.data) || [];
-          objectiveOptions = list.slice(0, 150).map((o) => ({ value: o.id, label: (o.code ? o.code + ' — ' : '') + String(o.description || '').slice(0, 90) }));
+          objectiveOptions = list.slice(0, 150).map((o) => ({ value: o.id, label: (o.code ? o.code + ', ' : '') + String(o.description || '').slice(0, 90) }));
         } catch { objectiveOptions = []; }
         const isChoice = (d) => d && (d.stepType === 'poll' || d.stepType === 'mcq');
         const isMcq = (d) => d && d.stepType === 'mcq';
@@ -4015,15 +4015,15 @@
           description: 'Choose a slide type and fill in only what’s needed. You can start a live session during the lesson to collect responses in real time.',
           fields: [
             { name: 'stepType', label: 'Slide type', type: 'select', required: true, value: 'poll', options: [
-              { value: 'poll', label: 'Poll — gather live responses' },
-              { value: 'mcq', label: 'Multiple-choice question — check understanding' },
-              { value: 'dragdrop', label: 'Match activity — pair items to targets' },
-              { value: 'whiteboard', label: 'Whiteboard — draw, sketch & collaborate' }
+              { value: 'poll', label: 'Poll, gather live responses' },
+              { value: 'mcq', label: 'Multiple-choice question, check understanding' },
+              { value: 'dragdrop', label: 'Match activity, pair items to targets' },
+              { value: 'whiteboard', label: 'Whiteboard, draw, sketch & collaborate' }
             ], help: 'The form below updates to show the right fields for the selected type.' },
             { name: 'title', label: 'Slide title', required: true, span: 2, placeholder: 'e.g. Quick check: Shapes around us' },
             { name: 'narrationUrl', label: 'Narration audio (URL, optional)', span: 2, type: 'url',
               placeholder: 'https://…/story.mp3',
-              help: 'Paste an audio link — the player can play it per step or automatically. MP3, M4A, WAV and OGG work.', },
+              help: 'Paste an audio link, the player can play it per step or automatically. MP3, M4A, WAV and OGG work.', },
             { name: 'question', label: 'Question / prompt', type: 'textarea', span: 2,
               placeholder: 'What should learners answer, think about, or explore?',
               showIf: (d) => !isWhiteboard(d),
@@ -4031,7 +4031,7 @@
             { name: 'objectiveIds', label: 'Linked objectives', type: 'multiselect', span: 2,
               options: objectiveOptions,
               placeholder: 'Search objectives by code or description…',
-              help: 'Link this slide to what it teaches — answers become evidence against these objectives.', showIf: (d) => !isWhiteboard(d) },
+              help: 'Link this slide to what it teaches, answers become evidence against these objectives.', showIf: (d) => !isWhiteboard(d) },
             { name: 'options', label: 'Answer options', type: 'textarea', span: 2,
               placeholder: 'Circle\nSquare\nTriangle\nRectangle',
               help: 'Enter one option per line (2 or more recommended).',
@@ -4041,7 +4041,7 @@
               showIf: isMcq },
             { name: 'items', label: 'Items to match', type: 'textarea', span: 2,
               placeholder: 'Cat\nDog\nBird',
-              help: 'Enter one item per line — learners will match each to a target.',
+              help: 'Enter one item per line, learners will match each to a target.',
               showIf: isDrag },
             { name: 'targets', label: 'Match targets', type: 'textarea', span: 2,
               placeholder: 'Meow\nWoof\nChirp',
@@ -4191,7 +4191,7 @@
       guideOfflineStatus() {
         if (!this.guide) return '';
         return this.guideOfflineDownloaded()
-          ? 'Saved for offline — this guide works with no connection.'
+          ? 'Saved for offline, this guide works with no connection.'
           : 'Download first, then this guide works with zero data.';
       },
 
@@ -4213,7 +4213,7 @@
                 new Response(JSON.stringify(payload.data), { headers: { 'Content-Type': 'application/json' } }));
             }
           } catch { /* localStorage copy is authoritative */ }
-          this.toast('Guide downloaded — it now works offline.');
+          this.toast('Guide downloaded, it now works offline.');
         } catch (error) {
           this.toast(error.message || 'The guide could not be downloaded.', 'error');
         }
@@ -4509,7 +4509,7 @@
         const draft = ((this.modal.mediaDraft || {})[field.name] || '').trim();
         if (!draft) return;
         if (!window.Reel || !window.Reel.safeUrl(draft)) {
-          this.toast('That link is not an http(s) address — links like javascript: are not allowed.', 'warn');
+          this.toast('That link is not an http(s) address, links like javascript: are not allowed.', 'warn');
           return;
         }
         const list = Array.isArray(this.modal.data[field.name]) ? this.modal.data[field.name] : [];
@@ -4643,7 +4643,7 @@
         this.modal.error = null;
         const endpoint = this.modal.endpoint || '';
         try {
-          // datetime-local fields carry no offset — the browser is the only
+          // datetime-local fields carry no offset, the browser is the only
           // party that knows the intended wall time. Convert them to
           // offset-aware ISO before sending so the instant is unambiguous
           // (a naive string is interpreted in the server's timezone instead
@@ -4716,7 +4716,7 @@
         this.modal.saving = true;
         try {
           // Modal state lives on a reactive proxy whose nested objects do not
-          // always serialise cleanly on the wire — send a plain deep copy.
+          // always serialise cleanly on the wire, send a plain deep copy.
           const body = JSON.parse(JSON.stringify(this.modal.body || {}));
           await Reel.api(this.modal.method, this.modal.endpoint, body);
           const message = this.modal.successMessage;
@@ -5007,10 +5007,10 @@
           }).then((domains) => {
             this.openModal({
               title: 'Capture a moment',
-              description: 'One photo, one tag, one sentence — shared with the family in moments.',
+              description: 'One photo, one tag, one sentence, shared with the family in moments.',
               endpoint: '/assessments/quick-moments',
               submitLabel: 'Share with the family',
-              successMessage: 'Moment shared — the family will see it shortly.',
+              successMessage: 'Moment shared, the family will see it shortly.',
               fields: [
                 { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, options: options.length ? options : [{ value: presetChild || '', label: 'Child' }], value: presetChild || undefined },
                 { name: 'domainId', label: 'What was it about? (optional)', type: 'select', options: (domains || []).map((d) => ({ value: d.id, label: d.name })), placeholder: 'Pick the domain it showed' },
@@ -5084,7 +5084,7 @@
         const month = new Date().toISOString().slice(0, 7);
         try {
           await Reel.api('PUT', '/assessments/monthly-arcs', { learnerId: childId, month, paragraph });
-          this.toast(paragraph ? 'Saved — ' + month + ' arc will travel with the portfolio.' : 'Cleared.');
+          this.toast(paragraph ? 'Saved, ' + month + ' arc will travel with the portfolio.' : 'Cleared.');
           await this.navigate(true);
         } catch (error) {
           this.toast(error.message || 'Could not save the paragraph.', 'error');
@@ -5094,7 +5094,7 @@
       async approveCollector(collectorId, name, decision) {
         try {
           await Reel.api('PATCH', '/authorised-collectors/' + encodeURIComponent(collectorId) + '/approval', { decision });
-          this.toast((name || 'Collector') + (decision === 'approved' ? ' is approved — the gate will let them through.' : ' has been rejected — the gate will refuse them.'));
+          this.toast((name || 'Collector') + (decision === 'approved' ? ' is approved, the gate will let them through.' : ' has been rejected, the gate will refuse them.'));
           await this.navigate(true);
         } catch (error) {
           this.toast(error.message || 'Could not update the collector.', 'error');
@@ -5104,7 +5104,7 @@
       async respondCollectionApproval(requestId, decision) {
         try {
           await Reel.api('POST', '/parent/collection-approvals/' + encodeURIComponent(requestId) + '/respond', { decision });
-          this.toast(decision === 'approved' ? 'Approved — the gate can release now.' : 'Declined — the child stays with us.', decision === 'approved' ? undefined : 'warn');
+          this.toast(decision === 'approved' ? 'Approved, the gate can release now.' : 'Declined, the child stays with us.', decision === 'approved' ? undefined : 'warn');
           await this.navigate(true);
         } catch (error) {
           this.toast(error.message || 'Could not answer the gate.', 'error');
@@ -5118,7 +5118,7 @@
           this.openDetail('New collection code for ' + (name || 'your collector'),
             '<div style="text-align:center;padding:10px 0 4px">' +
               '<div class="mono" style="font-size:2.1rem;letter-spacing:0.35em;font-weight:800;color:var(--forest-700)">' + Reel.esc(pin.split('').join(' ')) + '</div>' +
-              '<p class="muted small" style="margin:10px 0 14px">Shown once — share it with ' + Reel.esc(name || 'them') + ' now. At the gate they scan the centre QR, type their first name and this code, and the centre sees them as verified. It works until you generate a new one.</p>' +
+              '<p class="muted small" style="margin:10px 0 14px">Shown once, share it with ' + Reel.esc(name || 'them') + ' now. At the gate they scan the centre QR, type their first name and this code, and the centre sees them as verified. It works until you generate a new one.</p>' +
               '<button type="button" class="btn btn-secondary" onclick="var b=this;navigator.clipboard.writeText(\'' + pin + '\').then(function(){b.innerText=\'✓ Copied\'});">Copy code</button>' +
             '</div>');
           await this.navigate(true);
@@ -5128,9 +5128,9 @@
       },
 
       // The guardian's own gate code: generated in the app, used at the
-      // centre QR. Shown once in a modal with a copy button, stored hashed —
+      // centre QR. Shown once in a modal with a copy button, stored hashed, 
       // generating a new one stops the old code immediately. While standing at
-      // the gate the parent can scan the printed QR from this modal — the camera
+      // the gate the parent can scan the printed QR from this modal, the camera
       // reads the centre's QR only, it never opens the gate remotely.
       async parentGateCode() {
         try {
@@ -5140,7 +5140,7 @@
           this.openDetail('Your gate code',
             '<div style="text-align:center;padding:10px 0 4px">' +
               '<div class="mono" style="font-size:2.1rem;letter-spacing:0.35em;font-weight:800;color:var(--forest-700)">' + Reel.esc(pin.split('').join(' ')) + '</div>' +
-              '<p class="muted small" style="margin:10px 0 14px">Shown once — this is <strong>your</strong> code. At the centre, scan the printed QR at the gate, type your first name and this code, and you will see your children with Arriving and Collecting taps. It covers every child you guard, it works only at the gate QR, and it stops working the moment you generate a new one.</p>' +
+              '<p class="muted small" style="margin:10px 0 14px">Shown once, this is <strong>your</strong> code. At the centre, scan the printed QR at the gate, type your first name and this code, and you will see your children with Arriving and Collecting taps. It covers every child you guard, it works only at the gate QR, and it stops working the moment you generate a new one.</p>' +
               '<div class="btn-group" style="justify-content:center;flex-wrap:wrap">' +
                 '<button type="button" class="btn btn-secondary" onclick="var b=this;navigator.clipboard.writeText(\'' + pin + '\').then(function(){b.innerText=\'✓ Copied\'});">Copy code</button>' +
                 '<button type="button" class="btn btn-primary" onclick="Alpine.$data(document.body).startGateQrScan(this)">' + Reel.icon('camera') + ' Scan gate QR</button>' +
@@ -5202,7 +5202,7 @@
                 if (m && m[1]) {
                   const slug = m[1].toLowerCase();
                   if (slug === String(expectedSlug).toLowerCase()) {
-                    setStatus('Gate QR recognised — opening…', 'alert-info');
+                    setStatus('Gate QR recognised, opening…', 'alert-info');
                     this.stopGateQrScan();
                     this.closeModal();
                     location.hash = '#/gate/' + slug;
@@ -5273,12 +5273,12 @@
         const morning = (this.page && this.page.morning) || {};
         const ids = morning.unmarkedIds || [];
         if (!ids.length) { this.toast('Everyone is already marked.', 'warn'); return; }
-        this.confirmAction('Mark all expected present — unverified',
+        this.confirmAction('Mark all expected present, unverified',
           'Every child on the register today will be marked present without a recorded adult walking them in. Update bringers on the register before pickup.',
           '/learner-attendance/register',
           { body: { records: ids.map((learnerId) => ({ learnerId, status: 'present' })) },
             submitLabel: 'Mark all unverified',
-            successMessage: ids.length + ' children marked unverified — fix bringers on the register.' }
+            successMessage: ids.length + ' children marked unverified, fix bringers on the register.' }
         );
       },
 
@@ -5366,7 +5366,7 @@
               organisationName: org.name || 'Re-EL ECD'
             } : (route.area === 'public' ? {
               title: (route.label || 'Re-EL ECD') + ' | Re-EL ECD',
-              description: 'Re-EL ECD — a calm, complete workspace for early childhood development centres, families and teams.',
+              description: 'Re-EL ECD, a calm, complete workspace for early childhood development centres, families and teams.',
               keywords: ['early childhood development', 'ECD', 'daycare', 'South Africa'],
               image: org.logoUrl || '',
               organisationName: org.name || 'Re-EL ECD'
@@ -5479,7 +5479,7 @@
       async toggleDataSaver() {
         try {
           this.dataSaver = await Reel.offline.setDataSaver(!this.dataSaver);
-          this.toast(this.dataSaver ? 'Data saver on — the app will use cached content only.' : 'Data saver off.');
+          this.toast(this.dataSaver ? 'Data saver on, the app will use cached content only.' : 'Data saver off.');
           await this.navigate(true);
         } catch (error) { this.toast('Could not change data saver.', 'error'); }
       },
@@ -5710,7 +5710,7 @@
         const key = this.signupForm && this.signupForm.planKey;
         const plan = (this.signupPlans || []).find((p) => p.plan_key === key);
         const total = (plan && plan.checkout && plan.checkout.monthly && plan.checkout.monthly.total) || (plan && plan.monthly_price) || 0;
-        return plan ? (plan.name + ' — ' + Reel.money(total, plan.currency || 'ZAR') + '/mo incl. fees')
+        return plan ? (plan.name + ', ' + Reel.money(total, plan.currency || 'ZAR') + '/mo incl. fees')
           : 'Default plan (30-day trial)';
       },
 

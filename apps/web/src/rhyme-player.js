@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Nursery rhyme transport — one audio element for the whole app.
+ * Nursery rhyme transport, one audio element for the whole app.
  *
  * A teacher never wants two songs at once, so every Play goes through here:
  * starting a new rhyme stops the previous one, the now-playing bar stays

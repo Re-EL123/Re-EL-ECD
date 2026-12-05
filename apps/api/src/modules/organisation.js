@@ -249,7 +249,7 @@ function register(router) {
   }, { permission: 'organisation.read.daycare' });
 
   // Settings are security-relevant (late-collection cutoff, retention,
-  // notification channels). Accept only known keys with known shapes — never
+  // notification channels). Accept only known keys with known shapes, never
   // a raw client object merged into the security config.
   const ALLOWED_SETTINGS = new Set([
     'academicYear', 'operatingHours', 'attendancePolicy', 'notificationPreferences',

@@ -34,7 +34,7 @@
       const heatTone = (n) => (n === 0 ? 'badge-danger' : n === 1 ? 'badge-sun' : n < 5 ? 'badge-sun' : 'badge-green');
       return R.pageHead('Staff impact', own
           ? 'Your teaching impact this month.'
-          : 'How the centre is teaching, not just running — contribution per person and coverage per classroom.',
+          : 'How the centre is teaching, not just running, contribution per person and coverage per classroom.',
         (own ? '' : R.exportButtons('/exports/staff-impact', 'from=' + encodeURIComponent(page.from) + '&to=' + encodeURIComponent(page.to))) +
         '<button class="btn btn-secondary btn-sm" @click="navigate(true)">' + R.icon('refresh-cw') + ' Refresh</button>') +
         '<div class="section"></div>' +
@@ -65,7 +65,7 @@
           { label: 'Daily reports', render: (s) => '<span class="' + heatTone(Number(s.daily_reports)) + '">' + R.number(s.daily_reports) + '</span>' },
           { label: 'Register rows', align: 'right', render: (s) => R.number(s.attendance_rows) }
         ], emptyTitle: 'No staff in this range', emptyMessage: 'Teachers who joined this month will appear here.' })) +
-        '<div class="alert alert-info" style="margin-top:14px">' + R.icon('info') + '<span>Low numbers are a signal to support, not to punish — a teacher with three observations might be waiting on time, training or a smaller class. Ask before you assume.</span></div>';
+        '<div class="alert alert-info" style="margin-top:14px">' + R.icon('info') + '<span>Low numbers are a signal to support, not to punish, a teacher with three observations might be waiting on time, training or a smaller class. Ask before you assume.</span></div>';
     }
   };
 })();

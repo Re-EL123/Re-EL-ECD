@@ -2,7 +2,7 @@
 -- encrypted (AES-256-GCM, PAYMENT_CREDENTIALS_KEY); recovery codes are stored
 -- only as SHA-256 hashes. mfa_challenges are short-lived proof tokens that
 -- let a password-authenticated login exchange for a session after the
--- second factor — or a recovery code — checks out.
+-- second factor, or a recovery code, checks out.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS mfa_enabled BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_secret_enc TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS mfa_recovery_hashes JSONB NOT NULL DEFAULT '[]'::jsonb;

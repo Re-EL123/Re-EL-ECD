@@ -299,7 +299,7 @@ function register(router) {
     const module = plan.module_id
       ? await ctx.db.one('SELECT id, title, theme FROM learning_modules WHERE id = $1', [plan.module_id])
       : null;
-    // Saved guide progress for this teacher — used to resume and to know what they finished.
+    // Saved guide progress for this teacher, used to resume and to know what they finished.
     const guidePosition = await ctx.db.one(
       `SELECT step_index, completed_at, updated_at FROM guide_positions
        WHERE organisation_id = $1 AND user_id = $2 AND lesson_plan_id = $3`,
@@ -608,7 +608,7 @@ function register(router) {
 
   // --- Adopt official content ---------------------------------------------------
   // Official (NCF) content stays read-only. Adopting clones it into the tenant
-  // with source attribution (source='ncf') so centres can adapt it freely —
+  // with source attribution (source='ncf') so centres can adapt it freely, 
   // the copy keeps the NCF badge, which is honest attribution, and becomes a
   // normal editable record.
 
@@ -1010,7 +1010,7 @@ function register(router) {
     const title = event.plan_title || event.activity_title || event.title;
     const context = ('Lesson: ' + String(title || '').slice(0, 90)).slice(0, 120);
     const text = String(body.note || '').trim() ||
-      ('Today we enjoyed ' + String(event.title || 'our lesson') + (event.activity_title ? ' — ' + event.activity_title : '') + '.');
+      ('Today we enjoyed ' + String(event.title || 'our lesson') + (event.activity_title ? ', ' + event.activity_title : '') + '.');
     let shared = 0;
     let skipped = 0;
     for (const learner of learners) {

@@ -18,7 +18,7 @@ const { AppError } = require('../../../../packages/contracts/errors');
 
 const ALGORITHM = 'aes-256-gcm';
 // Process-local key for unconfigured non-production environments. It is
-// random per process and never leaves the machine — credentials sealed in a
+// random per process and never leaves the machine, credentials sealed in a
 // dev database become unreadable on restart, which is the loud failure we
 // want rather than sealing under a public constant anyone can derive.
 const DEV_EPHEMERAL_KEY = crypto.randomBytes(32);
@@ -30,7 +30,7 @@ function key() {
   if (process.env.NODE_ENV !== 'production') {
     if (!warnedDevKey) {
       warnedDevKey = true;
-      console.warn('[secretbox] PAYMENT_CREDENTIALS_KEY is not set — using an ephemeral process-local key. Set PAYMENT_CREDENTIALS_KEY to a long random string to persist encrypted credentials.');
+      console.warn('[secretbox] PAYMENT_CREDENTIALS_KEY is not set, using an ephemeral process-local key. Set PAYMENT_CREDENTIALS_KEY to a long random string to persist encrypted credentials.');
     }
     return DEV_EPHEMERAL_KEY;
   }

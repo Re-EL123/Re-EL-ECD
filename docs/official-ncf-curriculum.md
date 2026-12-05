@@ -20,15 +20,15 @@ Plans and modules carry `source = 'ncf'`. Tenants opt in per centre under **Sett
 - Official rows are **read-only** for tenants everywhere (`PATCH`/`DELETE`/`archive`/`transition`/`reorder`/`link` all return `403 Official content is read-only`). This is enforced server-side, not just hidden in the UI.
 - **Adopting** content copies it into the tenant's workspace with source attribution preserved (`source = 'ncf'`) and a fresh draft status: `POST /curriculum/adopt` with `{ "kind": "lesson_plan" | "activity" | "module", "id": "…" }`. Adopting a module copies the module and its five plans with positions intact.
 - A **teacher guide PDF** is generated on demand from the module's plans and objectives: `GET /learning-modules/:id/teacher-guide`.
-- The pack is seeded idempotently on **every catalogue seed** (`packages/database/seeds/official-ncf.js`), which runs on every Vercel cold start (`api/[...path].js` → `seedCatalog`) — so production receives the pack automatically on deploy, and re-running the seed republishes content safely. A failure logs an error and never takes the API down. Run it manually with `node scripts/seed-ncf.js` against `DATABASE_URL`.
+- The pack is seeded idempotently on **every catalogue seed** (`packages/database/seeds/official-ncf.js`), which runs on every Vercel cold start (`api/[...path].js` → `seedCatalog`), so production receives the pack automatically on deploy, and re-running the seed republishes content safely. A failure logs an error and never takes the API down. Run it manually with `node scripts/seed-ncf.js` against `DATABASE_URL`.
 
 ## Updating the content
 
-Edit `packages/database/seeds/official-ncf.js` (framework, domains, objectives, modules, plans, activities — each keyed by stable `source_key`s, upserts in place). Bump `VERSION` to publish a new version. Adopting tenants keep their copies; new-adoptions receive the updated content. Users of already-adopted copies are not force-updated — by design.
+Edit `packages/database/seeds/official-ncf.js` (framework, domains, objectives, modules, plans, activities, each keyed by stable `source_key`s, upserts in place). Bump `VERSION` to publish a new version. Adopting tenants keep their copies; new-adoptions receive the updated content. Users of already-adopted copies are not force-updated, by design.
 
 ## Licensing note
 
-The NCF itself is © Department of Basic Education and remains free to use with attribution. The lesson plans, teacher guides and activity wording in the pack were **drafted in-house by Re-EL ECD**, not copied from DBE publications, so the pack is ours to distribute. Before marketing co-branding or a paid add-on, confirm the position with DBE if you intend to reproduce DBE materials verbatim. Do not claim "DBE-approved" as an endorsement — the NCF is a framework, not an approval mark.
+The NCF itself is © Department of Basic Education and remains free to use with attribution. The lesson plans, teacher guides and activity wording in the pack were **drafted in-house by Re-EL ECD**, not copied from DBE publications, so the pack is ours to distribute. Before marketing co-branding or a paid add-on, confirm the position with DBE if you intend to reproduce DBE materials verbatim. Do not claim "DBE-approved" as an endorsement, the NCF is a framework, not an approval mark.
 
 ## Why it is opt-in and free
 

@@ -254,7 +254,7 @@ function register(router) {
     }
     if (body.status) {
       await ctx.db.query('UPDATE memberships SET status = $1 WHERE id = $2', [body.status, membership.id]);
-      // Revoke only this organisation's access — the member's other tenants,
+      // Revoke only this organisation's access, the member's other tenants,
       // the platform org and their sessions elsewhere are unaffected. The
       // membership check on every request fails closed from now on, and the
       // permission cache is cleared immediately.

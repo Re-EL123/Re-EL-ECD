@@ -77,7 +77,7 @@
         R.card('Organisations', R.table({ rows: orgs, columns: [
           { label: 'Organisation', render: (x) => '<a class="cell-strong" href="#/platform/organisations/' + R.attr(x.id) + '">' + R.esc(x.name) + '</a><span class="cell-sub">' + R.esc(x.slug) + '</span>' },
           { label: 'Status', render: (x) => R.badge(x.status) },
-          { label: 'Plan', render: (x) => R.esc(x.plan_name || '—') + '<span class="cell-sub">' + R.money(x.monthly_price) + '/mo</span>' },
+          { label: 'Plan', render: (x) => R.esc(x.plan_name || 'None') + '<span class="cell-sub">' + R.money(x.monthly_price) + '/mo</span>' },
           { label: 'Learners', align: 'right', render: (x) => R.number(x.learner_count) }
         ], emptyTitle: 'No organisations yet' }), '<a class="btn btn-sm btn-ghost" href="#/platform/organisations">Manage ' + R.icon('arrow-right') + '</a>') +
         R.card('Recent platform activity', (o.recentEvents || []).length ? '<div class="timeline">' + o.recentEvents.slice(0, 8).map((e) =>
@@ -187,7 +187,7 @@
             { name: 'planKey', label: 'Plan', type: 'select', options: planOptions, value: plans.length ? plans[0].plan_key : 'seedling' },
             { name: 'currency', label: 'Currency', type: 'select', options: ['ZAR', 'USD', 'EUR', 'GBP'], value: 'ZAR' },
             { name: 'timezone', label: 'Timezone', value: 'Africa/Johannesburg' },
-            { name: 'temporaryPassword', label: 'Temporary password', type: 'password', help: 'Optional — leave blank to email an invitation' }
+            { name: 'temporaryPassword', label: 'Temporary password', type: 'password', help: 'Optional, leave blank to email an invitation' }
           ]
         });
         return;
@@ -261,7 +261,7 @@
           { label: 'Roles', render: (u) => (u.memberships || []).flatMap((m) => m.roles || []).length
             ? Array.from(new Set((u.memberships || []).flatMap((m) => m.roles || []))).slice(0, 4).map((role) =>
               '<span class="badge badge-muted mono">' + R.esc(role) + '</span>').join(' ')
-            : '—' },
+            : ', ' },
           { label: 'Sessions', align: 'right', render: (u) => R.number(u.active_sessions) },
           { label: 'Last sign-in', render: (u) => u.last_login_at ? '<span class="cell-strong">' + R.date(u.last_login_at) + '</span><span class="cell-sub">' + R.relative(u.last_login_at) + '</span>' : '<span class="muted small">Never</span>' },
           { label: 'Actions', align: 'right', render: (u) => canManage ? '<div class="btn-group">' +
@@ -342,7 +342,7 @@
         R.card('Branches', R.table({ rows: o.branches || [], compact: true, columns: [
           { label: 'Branch', render: (b) => '<span class="cell-strong">' + R.esc(b.name) + '</span><span class="cell-sub">' + R.esc(b.address || '') + '</span>' },
           { label: 'Hours', render: (b) => R.esc((b.opening_time || '').slice(0, 5)) + ' – ' + R.esc((b.closing_time || '').slice(0, 5)) },
-          { label: 'Contact', render: (b) => R.esc(b.contact_email || b.contact_phone || '—') },
+          { label: 'Contact', render: (b) => R.esc(b.contact_email || b.contact_phone || 'None') },
           { label: 'Status', render: (b) => R.badge(b.status) }
         ], emptyTitle: 'No branches' })) +
         '</div><div class="stack">' +
@@ -412,7 +412,7 @@
       }
       if (name === 'manualSetupFeePayment') {
         ctx.openModal({
-          title: 'Record setup fee payment — ' + (org.name || 'organisation'),
+          title: 'Record setup fee payment, ' + (org.name || 'organisation'),
           description: 'Records a manual/EFT payment for the once-off R700 setup & launch package and marks it paid.',
           endpoint: '/platform/organisations/' + encodeURIComponent(org.id) + '/setup-fee/manual-payment',
           submitLabel: 'Record setup payment',
@@ -427,7 +427,7 @@
       }
       if (name === 'waiveSetupFee') {
         ctx.openModal({
-          title: 'Waive setup fee — ' + (org.name || 'organisation'),
+          title: 'Waive setup fee, ' + (org.name || 'organisation'),
           description: 'Mark the once-off R700 setup & launch package as waived for this organisation.',
           endpoint: '/platform/organisations/' + encodeURIComponent(org.id) + '/setup-fee/waive',
           submitLabel: 'Waive setup fee',
@@ -473,13 +473,13 @@
               ] },
             { name: 'feePercent', label: 'Collection fee (%)', type: 'number', value: account.feePercent !== undefined ? account.feePercent : 0, help: 'Deducted from each payout when the platform collects. 0–50.' },
             { name: 'merchantId', label: 'Merchant id', value: account.merchantId || '', placeholder: 'Only for the tenant’s own account' },
-            { name: 'merchantKey', label: 'Merchant key', placeholder: account.merchantKeySet ? 'Currently saved — enter to replace' : 'Only for the tenant’s own account' },
+            { name: 'merchantKey', label: 'Merchant key', placeholder: account.merchantKeySet ? 'Currently saved, enter to replace' : 'Only for the tenant’s own account' },
             { name: 'passphrase', label: 'Passphrase', help: account.passphraseSet ? 'Currently saved. Enter a new value or leave blank to keep it.' : 'Only if the tenant’s PayFast account sets one.' },
             { name: 'clearCredentials', label: 'Forget stored credentials', type: 'checkbox', value: false, help: 'Drops the saved key and passphrase. Does not change the mode.' },
             { name: 'payoutAccountHolder', label: 'Payout account holder', value: payout.accountHolder || '' },
             { name: 'payoutBankName', label: 'Payout bank', value: payout.bankName || '' },
             { name: 'payoutBranchCode', label: 'Branch code', value: payout.branchCode || '' },
-            { name: 'payoutAccountNumber', label: 'Account number', placeholder: payout.accountNumberLast4 ? 'Currently •••• ' + payout.accountNumberLast4 + ' — re-enter to change' : 'Tenant’s settlement account', help: 'Encrypted at rest; used only if the platform collects.' },
+            { name: 'payoutAccountNumber', label: 'Account number', placeholder: payout.accountNumberLast4 ? 'Currently •••• ' + payout.accountNumberLast4 + ', re-enter to change' : 'Tenant’s settlement account', help: 'Encrypted at rest; used only if the platform collects.' },
             { name: 'payoutAccountType', label: 'Account type', type: 'select', value: payout.accountType || 'cheque',
               options: [
                 { value: 'cheque', label: 'Current / cheque' },
@@ -583,7 +583,7 @@
       const moneyCell = (amount, currency) => R.money(amount, currency || (singleCurrency ? mrrByCurrency[0].currency : 'ZAR'));
       const mrrLabel = singleCurrency ? R.money(d.mrr, mrrByCurrency[0].currency) : mrrByCurrency.map((row) => R.money(row.amount, row.currency)).join(' + ');
       const mrrNote = singleCurrency ? 'Normalised monthly · ' + activeCount + ' paying tenants'
-        : 'Split by currency — totals are never mixed';
+        : 'Split by currency, totals are never mixed';
 
       const overview = '<div class="grid grid-3 section">' +
         R.statCard({ label: 'Monthly recurring', value: mrrLabel, icon: 'credit-card', foot: mrrNote }) +
@@ -698,7 +698,7 @@
         { label: 'Period', render: (inv) => R.date(inv.period_start) + ' → ' + R.date(inv.period_end) },
         { label: 'Status', render: (inv) => R.badge(inv.status) + (inv.refunded_at ? ' <span class="badge badge-sun">Refunded</span>' : '') },
         { label: 'Paid / voided', render: (inv) => inv.paid_at ? '<span class="cell-strong">Paid ' + R.date(inv.paid_at) + '</span><span class="cell-sub">' + R.esc(inv.paid_by_name || 'Platform') + '</span>'
-          : inv.voided_at ? '<span class="cell-sub">Voided by ' + R.esc(inv.voided_by_name || 'Platform') + '</span>' : '<span class="muted">—</span>' },
+          : inv.voided_at ? '<span class="cell-sub">Voided by ' + R.esc(inv.voided_by_name || 'Platform') + '</span>' : '<span class="muted">, </span>' },
         { label: 'Due', render: (inv) => R.date(inv.due_at) },
         { label: '', align: 'right', render: (inv) => canSubs ? '<div class="btn-group" style="flex-wrap:nowrap">' +
           (inv.status === 'issued' ? '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'confirmMoney\',\'' + R.attr(inv.id) + '|mark-paid|' + R.attr(inv.invoice_number) + '\')">Mark paid</button>' +
@@ -708,7 +708,7 @@
       const invoiceCount = Number(d.invoiceCount || 0);
       const billing = R.card('Subscription invoices',
         '<div class="sub-count-note">Showing ' + R.number(invoices.length) + ' of ' + R.number(invoiceCount) + ' matching invoices' +
-          (invoiceCount > invoices.length ? ' — narrow the scope or date range to see more.' : '.') + '</div>' +
+          (invoiceCount > invoices.length ? ', narrow the scope or date range to see more.' : '.') + '</div>' +
         R.table({ rows: invoices, columns: invoiceColumns, emptyTitle: 'No invoices in this scope', emptyMessage: 'Widen the scope or date range, or assign a plan to begin billing.' }),
         canAudit ? '<a class="btn btn-sm btn-ghost" href="#/platform/audit">' + R.icon('history') + ' Full audit trail</a>' : '');
 
@@ -746,7 +746,7 @@
         (fee && fee.status !== 'paid' && fee.status !== 'waived' ? '<button type="button" class="btn btn-sm btn-secondary" @click="openNamedModal(\'setupFeePayment\',\'' + R.attr(row.organisation_id) + '\')">' + R.icon('banknote') + ' Setup fee</button>' : '') +
         '</div>' : '';
       return {
-        title: row.organisation_name + ' — subscription',
+        title: row.organisation_name + ', subscription',
         html: '<div class="detail-list">' +
           R.detailItem('Plan', R.esc(row.plan_name || 'No plan') + ' · ' + R.esc(row.plan_currency || row.organisation_currency || 'ZAR')) +
           R.detailItem('Status', R.badge(row.status)) +
@@ -771,7 +771,7 @@
       if (name === 'manualSubscriptionPayment' && id) {
         const subscription = subs.find((entry) => entry.organisation_id === id);
         ctx.openModal({
-          title: 'Record subscription payment — ' + (subscription ? subscription.organisation_name : 'tenant'),
+          title: 'Record subscription payment, ' + (subscription ? subscription.organisation_name : 'tenant'),
           description: 'Records an EFT: marks the current invoice paid and extends the subscription by one period. Leave the amount blank to pay the invoice as issued.',
           endpoint: '/platform/organisations/' + encodeURIComponent(id) + '/subscription/manual-payment',
           submitLabel: 'Record payment', successMessage: 'Subscription payment recorded',
@@ -793,7 +793,7 @@
         }[action];
         if (!meta) return;
         ctx.openModal({
-          title: meta.title + ' — ' + (label || ''),
+          title: meta.title + ', ' + (label || ''),
           descriptionHtml: '<p class="muted small">This changes billing state immediately and is recorded in the platform audit trail. Type <strong>' + R.esc(label) + '</strong> to confirm.</p>',
           endpoint: meta.endpoint, method: 'POST', submitLabel: meta.submit,
           successMessage: meta.title + ' complete', confirmText: label,
@@ -877,7 +877,7 @@
         if (name === 'editPlan' && !plan) { ctx.toast('That plan could not be found.', 'warn'); return; }
         ctx.openModal({
           title: plan ? 'Edit ' + plan.name : 'Create a subscription plan',
-          description: plan ? 'Price, limits and features are read live from this catalogue. Saving a change affects existing tenants on their next invoice or upgrade — there is no price lock.' : 'Plans define price, limits and the features a tenant can use.',
+          description: plan ? 'Price, limits and features are read live from this catalogue. Saving a change affects existing tenants on their next invoice or upgrade, there is no price lock.' : 'Plans define price, limits and the features a tenant can use.',
           endpoint: plan ? '/platform/plans/' + encodeURIComponent(plan.id) : '/platform/plans',
           method: plan ? 'PATCH' : 'POST', submitLabel: plan ? 'Save plan' : 'Create plan',
           successMessage: plan ? 'Plan updated' : 'Plan created', size: 'wide',
@@ -989,7 +989,7 @@
           { label: 'Gross', align: 'right', render: (row) => R.money(row.gross_amount, row.currency) },
           { label: 'Fee', align: 'right', render: (row) => R.money(row.fee_amount, row.currency) },
           { label: 'Net', align: 'right', render: (row) => '<span class="cell-strong">' + R.money(row.net_amount, row.currency) + '</span>' },
-          { label: 'Reference', render: (row) => row.reference ? '<span class="mono small">' + R.esc(row.reference) + '</span>' : '—' },
+          { label: 'Reference', render: (row) => row.reference ? '<span class="mono small">' + R.esc(row.reference) + '</span>' : ', ' },
           { label: '', align: 'right', render: (row) => row.status === 'void' ? '<span class="badge badge-muted">Void</span>'
             : '<button class="btn btn-sm btn-ghost" @click="act(\'POST\',\'/platform/settlements/payouts/' + R.attr(row.id) + '/void\',{},{successMessage:\'Payout voided\'})">Void</button>' }
         ], emptyTitle: 'No payouts yet', emptyMessage: 'Record a payout once you have made the EFT.' })) + '</div>';
@@ -1029,7 +1029,7 @@
         '<a class="btn btn-secondary btn-sm" href="#/platform/support">' + R.icon('life-buoy') + ' Support</a>') +
         R.card('Feature flags', R.table({ rows: features, columns: [
           { label: 'Flag', render: (f) => '<span class="cell-strong mono">' + R.esc(f.flag_key) + '</span><span class="cell-sub">' + R.esc(f.description || '') + '</span>' },
-          { label: 'Plans', render: (f) => (f.plan_availability || []).map((p) => '<span class="badge badge-muted">' + R.esc(p) + '</span>').join(' ') || '—' },
+          { label: 'Plans', render: (f) => (f.plan_availability || []).map((p) => '<span class="badge badge-muted">' + R.esc(p) + '</span>').join(' ') || 'None' },
           { label: 'State', render: (f) => '<span class="badge ' + (f.enabled ? 'badge-green' : 'badge-muted') + '">' + (f.enabled ? 'Enabled' : 'Disabled') + '</span>' },
           { label: 'Updated', render: (f) => R.date(f.updated_at) },
           { label: '', align: 'right', render: (f) => '<button class="btn btn-sm ' + (f.enabled ? 'btn-secondary' : 'btn-primary') + '" @click="act(\'PATCH\',\'/platform/features/' + R.attr(f.flag_key) + '\',{enabled:' + (!f.enabled) + '},{successMessage:\'Feature updated\'})">' + (f.enabled ? 'Disable' : 'Enable') + '</button>' }
@@ -1061,9 +1061,9 @@
           { label: 'When', render: (a) => '<span class="cell-strong">' + R.dateTime(a.occurred_at) + '</span><span class="cell-sub">' + R.relative(a.occurred_at) + '</span>' },
           { label: 'Actor', render: (a) => R.esc(a.actor_name || 'System') + '<span class="cell-sub">' + R.esc(a.actor_email || '') + '</span>' },
           { label: 'Action', render: (a) => '<span class="badge badge-muted mono">' + R.esc(a.action) + '</span>' },
-          { label: 'Resource', render: (a) => R.esc(a.resource_type || '—') + '<span class="cell-sub mono">' + R.esc(R.truncate(a.resource_id, 14)) + '</span>' },
+          { label: 'Resource', render: (a) => R.esc(a.resource_type || 'None') + '<span class="cell-sub mono">' + R.esc(R.truncate(a.resource_id, 14)) + '</span>' },
           { label: 'Tenant', render: (a) => R.esc(a.organisation_name || 'Platform') },
-          { label: 'IP', render: (a) => '<span class="mono small">' + R.esc(a.ip_address || '—') + '</span>' }
+          { label: 'IP', render: (a) => '<span class="mono small">' + R.esc(a.ip_address || 'None') + '</span>' }
         ], emptyTitle: 'No audit events' }) +
         '<div class="muted small" style="margin-top:10px">' + R.number(page.meta.total || 0) + ' events</div>';
     }
@@ -1081,14 +1081,14 @@
         '<button class="btn btn-secondary btn-sm" @click="navigate(true)">' + R.icon('refresh-cw') + ' Re-check</button>') +
         '<div class="grid grid-4 section">' +
         R.statCard({ label: 'Status', value: ok ? 'Operational' : R.titleCase(h.status || 'Unknown'), icon: ok ? 'check-circle' : 'alert-triangle', tone: ok ? 'green' : 'danger', foot: 'Checked ' + R.time(h.checkedAt) }) +
-        R.statCard({ label: 'Database', value: R.titleCase(h.database || '—'), icon: 'database', tone: 'sky', foot: R.number(h.latencyMs) + ' ms latency' }) +
+        R.statCard({ label: 'Database', value: R.titleCase(h.database || 'None'), icon: 'database', tone: 'sky', foot: R.number(h.latencyMs) + ' ms latency' }) +
         R.statCard({ label: 'Uptime', value: Math.floor(Number(h.uptimeSeconds || 0) / 60) + 'm', icon: 'timer', tone: 'plum', foot: 'Since process start' }) +
         R.statCard({ label: 'Failed actions (24h)', value: R.number(h.failedActions24h), icon: 'alert-octagon', tone: Number(h.failedActions24h) ? 'danger' : 'green', foot: 'Errors recorded in audit' }) +
         '</div>' +
         '<div class="split"><div class="stack">' +
         R.card('Runtime', '<div class="detail-list">' +
           R.detailItem('Version', R.esc(h.version)) + R.detailItem('Environment', R.esc(h.environment)) +
-          R.detailItem('Node', R.esc(h.nodeVersion)) + R.detailItem('Region', R.esc(h.region || '—')) +
+          R.detailItem('Node', R.esc(h.nodeVersion)) + R.detailItem('Region', R.esc(h.region || 'None')) +
           '</div>') +
         R.card('Checks', '<ul class="list-clean">' +
           '<li>' + R.icon(ok ? 'check-circle' : 'x-circle') + '<div><div class="strong">API router</div><div class="muted small">Responding to requests</div></div><span class="badge badge-green row-end">Pass</span></li>' +
@@ -1097,11 +1097,11 @@
           '</ul>') +
         '</div><div class="stack">' +
         R.card('Integrations', '<div class="detail-list">' +
-          R.detailItem('Email', R.esc((h.email || {}).provider || '—') + ' · ' + ((h.email || {}).configured ? '<span class="badge badge-green">Configured</span>' : '<span class="badge badge-danger">Not configured</span>')) +
-          R.detailItem('Sender', R.esc((h.email || {}).from || '—')) +
+          R.detailItem('Email', R.esc((h.email || {}).provider || 'None') + ' · ' + ((h.email || {}).configured ? '<span class="badge badge-green">Configured</span>' : '<span class="badge badge-danger">Not configured</span>')) +
+          R.detailItem('Sender', R.esc((h.email || {}).from || 'None')) +
           R.detailItem('PayFast', (((h.payments || {}).payfast || {}).configured ? '<span class="badge badge-green">Configured</span>' : '<span class="badge badge-danger">Not configured</span>') + ' · ' + (((h.payments || {}).payfast || {}).sandbox ? 'Sandbox' : 'Live')) +
-          R.detailItem('Media storage', ((h.storage || {}).configured ? '<span class="badge badge-green">Configured</span>' : '<span class="badge badge-danger">Not configured</span>') + ' · ' + R.esc((h.storage || {}).provider || '—')) +
-          R.detailItem('Bucket', R.esc((h.storage || {}).bucket || '—')) +
+          R.detailItem('Media storage', ((h.storage || {}).configured ? '<span class="badge badge-green">Configured</span>' : '<span class="badge badge-danger">Not configured</span>') + ' · ' + R.esc((h.storage || {}).provider || 'None')) +
+          R.detailItem('Bucket', R.esc((h.storage || {}).bucket || 'None')) +
           '</div>') +
         R.card('Operational notes', '<p class="muted small">Health is computed on each request. In production, point an uptime monitor at <span class="mono">/healthz</span> and alert on non-200 responses.</p>' +
           '<a class="btn btn-secondary btn-sm" href="#/platform/audit">Open audit explorer</a>') +
@@ -1170,11 +1170,11 @@
             '<div class="kpi-row"><span class="kpi-label">Site URL</span><span class="kpi-value mono small">' + R.esc(seo.siteUrl || 'https://ecd.re-el.co.za') + '</span></div>' +
             '<div class="kpi-row"><span class="kpi-label">Google Analytics</span><span class="kpi-value">' + (analytics.measurementId ? R.badge(analytics.measurementId) : R.badge('not connected')) + '</span></div>' +
             '<div class="kpi-row"><span class="kpi-label">Search Console</span><span class="kpi-value">' + R.badge(analytics.verification ? 'verified' : 'not verified') + '</span></div>' +
-            '</div><p class="muted small" style="margin-top:10px">These values appear in the platform homepage metadata and are read by the browser at runtime — no deploy or code change needed.</p>',
+            '</div><p class="muted small" style="margin-top:10px">These values appear in the platform homepage metadata and are read by the browser at runtime, no deploy or code change needed.</p>',
             '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'platformSeo\')">' + R.icon('settings-2') + ' Edit SEO & analytics</button>');
         })() : '') +
         (canManage ? R.card('Manuals and legal documents',
-          '<p class="muted small">Role manuals with SOPs and every legal document. Edit any document, including legal ones — downloads update everywhere instantly.</p>' +
+          '<p class="muted small">Role manuals with SOPs and every legal document. Edit any document, including legal ones, downloads update everywhere instantly.</p>' +
           R.table({ rows: page.documents || [], compact: true, columns: [
             { label: 'Document', render: (d) => '<a class="cell-strong" href="#/app/manuals/' + R.attr(d.slug) + '">' + R.esc(d.title) + '</a><span class="cell-sub">' + R.esc(d.category === 'legal' ? 'Legal' : (d.role_key || 'Manual')) + ' · v' + R.esc(d.version) + '</span>' },
             { label: '', align: 'right', render: (d) => '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'editDocument\', ' + R.attr(JSON.stringify(d.slug)) + ')">Edit</button> <button class="btn btn-sm btn-secondary" @click="downloadExport(\'/documents/' + R.attr(d.slug) + '/pdf\')">PDF</button>' }
@@ -1444,7 +1444,7 @@
         R.card('Cases', R.table({ rows: page.cases || [], columns: [
           { label: 'Subject', render: (c) => '<span class="cell-strong">' + R.esc(c.subject) + '</span><span class="cell-sub">' + R.esc(c.organisation_name || '') + '</span>' },
           { label: 'Status', render: (c) => R.badge(c.status) },
-          { label: 'Access until', render: (c) => c.access_granted_until ? R.dateTime(c.access_granted_until) : '—' },
+          { label: 'Access until', render: (c) => c.access_granted_until ? R.dateTime(c.access_granted_until) : ', ' },
           { label: 'Opened', render: (c) => R.date(c.created_at) },
           { label: 'Description', render: (c) => '<span class="muted small">' + R.esc(R.truncate(c.description, 80)) + '</span>' },
           { label: 'Actions', align: 'right', render: (c) => '<div class="btn-group">' +
@@ -1509,32 +1509,32 @@
       const lowData = (analysis.steps || []).filter((s) => s.lowData).length;
       const tone = (rate) => rate == null ? 'var(--text-muted)' : rate < 40 ? 'var(--reel-danger-500)' : rate < 65 ? 'var(--reel-warn-500)' : 'var(--reel-green-600)';
       const worst = steps.slice(0, 5);
-      return R.pageHead('Item analysis', 'Which interactive slides trip children up across every centre — aggregate only, no child ever identifiable.',
+      return R.pageHead('Item analysis', 'Which interactive slides trip children up across every centre, aggregate only, no child ever identifiable.',
           '<span class="badge badge-muted">Official NCF content · aggregate only</span>') +
         '<div class="section"></div>' +
         (steps.length
           ? '<div class="split"><div class="stack">' +
               R.card('Needs work first (weakest slides)', '<div class="stack">' + worst.map((s) => {
                 const width = s.successRate == null ? 100 : Math.max(2, s.successRate);
-                return '<div class="metric-bar"><span title="' + R.attr(s.planTitle + ' · ' + s.stepTitle) + '">' + R.esc(s.planTitle) + ' — ' + R.esc(R.truncate(s.stepTitle, 34)) + '</span><div class="bar"><span style="width:' + width + '%;background:' + tone(s.successRate) + '"></span></div><span class="val">' + (s.successRate == null ? '—' : R.percent(s.successRate)) + '</span></div>';
+                return '<div class="metric-bar"><span title="' + R.attr(s.planTitle + ' · ' + s.stepTitle) + '">' + R.esc(s.planTitle) + ', ' + R.esc(R.truncate(s.stepTitle, 34)) + '</span><div class="bar"><span style="width:' + width + '%;background:' + tone(s.successRate) + '"></span></div><span class="val">' + (s.successRate == null ? ', ' : R.percent(s.successRate)) + '</span></div>';
               }).join('') + '</div>', '<span class="muted small">Sorted weakest first · ' + R.number(steps.length) + ' scored slides</span>') +
               '<div class="section"></div>' +
               R.card('All scored slides', R.table({ rows: steps, columns: [
                 { label: 'Plan', render: (s) => '<span class="cell-strong">' + R.esc(s.planTitle) + '</span>' },
                 { label: 'Slide', render: (s) => R.esc(s.stepTitle) + '<span class="cell-sub">' + R.esc(R.titleCase(s.type)) + '</span>' },
                 { label: 'Attempts', align: 'right', render: (s) => R.number(s.attempts) },
-                { label: 'Success rate', render: (s) => '<span style="font-variant-numeric:tabular-nums;font-weight:700;color:' + tone(s.successRate) + '">' + (s.successRate == null ? '—' : R.percent(s.successRate)) + '</span>' }
+                { label: 'Success rate', render: (s) => '<span style="font-variant-numeric:tabular-nums;font-weight:700;color:' + tone(s.successRate) + '">' + (s.successRate == null ? ', ' : R.percent(s.successRate)) + '</span>' }
               ], emptyTitle: 'No scored slides yet' })) +
             '</div><div class="stack">' +
               R.card('How to read this', '<ol class="stack" style="gap:8px;padding-left:18px;margin:0">' +
-                '<li>Slides under <strong>40%</strong> are costing learning time — re-teach, re-word, or re-order the step.</li>' +
+                '<li>Slides under <strong>40%</strong> are costing learning time, re-teach, re-word, or re-order the step.</li>' +
                 '<li>Slides between <strong>40–65%</strong> are worth watching before the next term.</li>' +
                 '<li>Every number here is an aggregate across centres. No child appears, no centre is named.</li>' +
-                '<li>Fixes feed <em>official</em> content — centres keep their own adaptations.</li>' +
+                '<li>Fixes feed <em>official</em> content, centres keep their own adaptations.</li>' +
               '</ol>') +
               R.card('Data quality', '<div class="kpi-list">' +
                 '<div class="kpi-row"><span class="kpi-label">Success rate</span><span class="kpi-value">share of fully correct answers (MCQ needs the exact option; matches need every pair right)</span></div>' +
-                '<div class="kpi-row"><span class="kpi-label">Low data</span><span class="kpi-value">' + R.number(lowData) + ' slide(s) hidden — fewer than 5 attempts</span></div>' +
+                '<div class="kpi-row"><span class="kpi-label">Low data</span><span class="kpi-value">' + R.number(lowData) + ' slide(s) hidden, fewer than 5 attempts</span></div>' +
                 '<div class="kpi-row"><span class="kpi-label">POPIA</span><span class="kpi-value">aggregate only · official NCF content only · no identifying data leaves the centre</span></div>' +
               '</div>') +
             '</div></div>'
@@ -1543,7 +1543,7 @@
   };
 
   // Diagnostics: consent-gated, privacy-safe product telemetry. No child data,
-  // no user id, no free text — just coarse device facts and sanitised events.
+  // no user id, no free text, just coarse device facts and sanitised events.
   V.platformDiagnostics = {
     async load(ctx) {
       const hours = Number((ctx.query && ctx.query.hours) || 24);
@@ -1575,7 +1575,7 @@
         ? R.table({ rows: errors.slice(0, 20), compact: true, columns: [
             { label: 'When', render: (row) => R.date(row.occurred_at) },
             { label: 'Event', render: (row) => R.esc(row.name) },
-            { label: 'Message', render: (row) => R.esc((row.details && row.details.message) || '—') },
+            { label: 'Message', render: (row) => R.esc((row.details && row.details.message) || 'None') },
             { label: 'Device', render: (row) => R.esc((row.device || '?') + ' · ' + (row.os || '?') + ' · ' + (row.browser || '?')) },
             { label: 'Route', render: (row) => R.esc(row.path) }
           ] })
@@ -1590,7 +1590,7 @@
         '</select></div>';
 
       return R.pageHead('Diagnostics',
-        'Privacy-safe product telemetry — only collected with consent, never child data or record identifiers.', selects) +
+        'Privacy-safe product telemetry, only collected with consent, never child data or record identifiers.', selects) +
         '<div class="grid grid-4 section">' +
           R.statCard({ label: 'Events', value: R.number(totals.events || 0), icon: 'activity', tone: 'plum', foot: 'In window' }) +
           R.statCard({ label: 'Errors', value: R.number(totals.errors || 0), icon: 'alert-triangle', tone: 'danger', foot: 'Browser errors' }) +

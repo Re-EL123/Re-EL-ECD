@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Parent-app pickup: a guardian can act as the collector from their own
--- authenticated app — no QR, no PIN — and the centre still sees exactly who
+-- authenticated app, no QR, no PIN, and the centre still sees exactly who
 -- is standing at the gate and that the identity is verified by login.
 -- ============================================================================
 

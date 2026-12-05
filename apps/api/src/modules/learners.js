@@ -211,7 +211,7 @@ function register(router) {
     });
     const learner = await getLearner(ctx, ctx.params.id);
     if (!has(ctx, 'learners.update.daycare') && !has(ctx, 'learners.update.assigned')) throw new AppError('FORBIDDEN');
-    // Archiving/withdrawing a child is an org-level decision — it needs the
+    // Archiving/withdrawing a child is an org-level decision, it needs the
     // dedicated archive permission, not just a classroom update grant.
     if (body.status && ['archived', 'withdrawn', 'completed'].includes(body.status) && !has(ctx, 'learners.archive.daycare')) {
       throw new AppError('FORBIDDEN');
@@ -530,7 +530,7 @@ function register(router) {
 
   // --- The Collection Gate -------------------------------------------------
   // Match a child to an authorised collector, capture the proof, and tell the
-  // parents the moment the handover happens — never by morning after.
+  // parents the moment the handover happens, never by morning after.
 
   const VERIFICATION_LABELS = {
     guardian_present: 'a guardian',
@@ -699,7 +699,7 @@ function register(router) {
       throw new AppError('FORBIDDEN', null, 'A supervisor override requires management permission.');
     }
     if (body.verificationMethod === 'override' && (!body.overrideReason || body.overrideReason.trim().length < 10)) {
-      fail('VALIDATION', [{ field: 'overrideReason', message: 'Write the override reason — at least ten characters.' }]);
+      fail('VALIDATION', [{ field: 'overrideReason', message: 'Write the override reason, at least ten characters.' }]);
     }
     const codeMethods = ['pin', 'qr_code', 'code_word'];
     if (codeMethods.includes(body.verificationMethod) && body.collectorId) {
@@ -748,7 +748,7 @@ function register(router) {
       collectorName = collector.name;
       relationship = collector.relationship;
       if (body.verificationMethod === 'known_to_staff' && !collector.is_trusted) {
-        fail('VALIDATION', [{ field: 'verificationMethod', message: '“Known to staff” is not enough for this collector — ask the guardian to approve or verify with an ID, QR code or PIN.' }]);
+        fail('VALIDATION', [{ field: 'verificationMethod', message: '“Known to staff” is not enough for this collector, ask the guardian to approve or verify with an ID, QR code or PIN.' }]);
       }
     }
 
@@ -762,12 +762,12 @@ function register(router) {
     const stale = !prior || !prior.latest || (Date.now() - new Date(prior.latest).getTime()) > 60 * 86400000;
     const needsApproval = !guardianCollect && stale && body.verificationMethod !== 'override';
     if (body.verificationMethod === 'guardian_approval') {
-      // "Guardian approval" is not a bypass — it's only valid when there really
+      // "Guardian approval" is not a bypass, it's only valid when there really
       // is an approved request. Anyone can tap this option from the menu; the
       // server still insists on the matching approval before releasing.
       const approved = collector ? await pendingApprovalFor(ctx.db, ctx.organisationId, learner.id, collector.id) : null;
-      if (!approved && !needsApproval) fail('VALIDATION', [{ field: 'verificationMethod', message: 'This collector has collected this child before and does not need a new approval — pick a normal method (ID, code or trusted knowledge).' }]);
-      if (!approved) fail('VALIDATION', [{ field: 'verificationMethod', message: 'Auntie Nomsa has not been approved by the guardian yet — the parent gets the approval on their phone. Try again after they confirm.' }]);
+      if (!approved && !needsApproval) fail('VALIDATION', [{ field: 'verificationMethod', message: 'This collector has collected this child before and does not need a new approval, pick a normal method (ID, code or trusted knowledge).' }]);
+      if (!approved) fail('VALIDATION', [{ field: 'verificationMethod', message: 'Auntie Nomsa has not been approved by the guardian yet, the parent gets the approval on their phone. Try again after they confirm.' }]);
       body.verificationMethod = 'guardian_approval';
       body.requestId = approved.id;
     }
@@ -794,7 +794,7 @@ function register(router) {
             recipientUserIds: guardians.map((g) => g.user_id),
             type: 'collection',
             title: collectorName + ' is collecting ' + learner.first_name,
-            body: 'Tap to approve or decline — the gate is waiting.',
+            body: 'Tap to approve or decline, the gate is waiting.',
             url: '/parent/attendance?approval=' + request.id,
             organisationId: ctx.organisationId
           });
@@ -891,7 +891,7 @@ function register(router) {
     );
     const assigned = await assignedClassroomIds(ctx);
     // Fail closed: no classroom assignments and no daycare-wide collection
-    // oversight means an empty gate — never every child in the building.
+    // oversight means an empty gate, never every child in the building.
     const orgWide = has(ctx, 'organisation.settings.manage') || has(ctx, 'collections.manage.daycare') || has(ctx, 'attendance.read.daycare') || has(ctx, 'attendance.record.daycare');
     if (!orgWide && assigned.length === 0) {
       const orgRow = await ctx.db.one('SELECT timezone FROM organisations WHERE id = $1', [ctx.organisationId]).catch(() => null);

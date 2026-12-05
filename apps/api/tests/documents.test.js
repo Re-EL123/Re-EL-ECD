@@ -29,7 +29,7 @@ test('role manuals seed for every capacity and download as branded PDFs', async 
   assert.ok(pdf.text.startsWith('%PDF-'));
   assert.ok(pdf.text.length > 2000);
 
-  // Manual slugs contain underscores (from role keys) — detail and PDF
+  // Manual slugs contain underscores (from role keys), detail and PDF
   // must resolve them, not 422.
   const underscored = await client.get('/documents/manual-admissions_officer');
   assert.equal(underscored.status, 200, underscored.text);
@@ -56,13 +56,13 @@ test('legal PDFs are public and the super admin can edit every document', async 
   const teacher = users.data.find((u) => u.email === 'teacher@littlesprouts.local');
   assert.ok(teacher);
   const edited = await platformClient.patch('/platform/documents/manual-teacher', {
-    title: 'Teacher Manual — edited',
+    title: 'Teacher Manual, edited',
     lede: 'Edited lede for test.',
     intro: ['Edited intro.'],
     sections: [{ heading: 'Edited SOP', paragraphs: ['Do the edited thing.'], steps: ['1. Edit', '2. Save'] }]
   });
   assert.equal(edited.status, 200, edited.text);
-  assert.equal(edited.data.title, 'Teacher Manual — edited');
+  assert.equal(edited.data.title, 'Teacher Manual, edited');
   assert.ok(edited.data.version >= 2);
 
   // Editing a manual whose slug has underscores must work too.

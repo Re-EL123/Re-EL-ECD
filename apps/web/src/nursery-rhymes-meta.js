@@ -5,7 +5,7 @@
  * and the small localStorage sets (favourites, recents, requests) that make
  * a 33-song library feel personal instead of alphabetical.
  *
- * Classic script — no imports. Everything is defensive because a blocked
+ * Classic script, no imports. Everything is defensive because a blocked
  * localStorage must never break the song library.
  */
 (function () {
@@ -67,7 +67,7 @@
     return BANDS[2];
   }
 
-  // Curated "most used first" order — the order the built-in library ships in.
+  // Curated "most used first" order, the order the built-in library ships in.
   // Custom rhymes are always appended, so they simply follow the classics.
   function popularRank(rhyme, list) {
     if (!rhyme) return 9999;

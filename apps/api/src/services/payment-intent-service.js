@@ -76,7 +76,7 @@ async function createPaymentIntent(db, options) {
   const urls = payfast.checkoutUrls(req, reference, scope);
   const checkout = payfast.buildCheckout({
     amount: value,
-    itemName: itemName || (invoice ? 'School fees — ' + invoice.invoice_number : 'Payment'),
+    itemName: itemName || (invoice ? 'School fees, ' + invoice.invoice_number : 'Payment'),
     itemDescription: itemDescription || (invoice ? invoice.description : null) || null,
     reference,
     email: contact ? contact.email : null,

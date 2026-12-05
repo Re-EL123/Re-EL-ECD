@@ -11,7 +11,7 @@
     return keys.map((key) =>
       '<div class="correction-diff">' +
         '<span class="correction-field">' + R.esc(R.titleCase(key)) + '</span>' +
-        '<code>' + R.esc(JSON.stringify((before || {})[key] === undefined ? '—' : (before || {})[key])) + '</code>' +
+        '<code>' + R.esc(JSON.stringify((before || {})[key] === undefined ? ', ' : (before || {})[key])) + '</code>' +
         R.icon('arrow-right') +
         '<code class="is-new">' + R.esc(JSON.stringify(after[key])) + '</code>' +
       '</div>').join('');
@@ -69,7 +69,7 @@
           '<div class="field"><label>Record ID</label><input class="input" type="text" placeholder="Paste the record ID" x-model="correction.resourceId" @change="loadCorrectionFields()"></div>' +
         '</div>' +
         '<template x-if="correction.fields && correction.fields.length"><div class="section">' +
-          '<p class="muted small">Current values for this <span x-text="correction.label"></span> — change only what is wrong.</p>' +
+          '<p class="muted small">Current values for this <span x-text="correction.label"></span>, change only what is wrong.</p>' +
           editor + '</div></template>' +
         '<div class="field section"><label>Why is this correction needed?</label>' +
           '<textarea class="textarea" rows="3" placeholder="Describe the mistake and the correct information" x-model="correction.reason"></textarea></div>' +
@@ -77,7 +77,7 @@
         '<button class="btn btn-primary btn-sm" @click="submitCorrection()">' + R.icon('send') + ' Submit for approval</button>');
 
       return R.pageHead('Record corrections',
-        'Fix inaccurate records without losing history — every change needs a reason and an approval.') +
+        'Fix inaccurate records without losing history, every change needs a reason and an approval.') +
         '<div class="section"><div class="alert alert-info"><i data-lucide="shield-check"></i><span>' +
         'Corrections do not overwrite the past silently. The previous value, your reason and the approver are kept in the audit log.</span></div></div>' +
         '<div class="section">' + form + '</div>' +

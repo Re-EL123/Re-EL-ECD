@@ -1,6 +1,6 @@
 'use strict';
 
-/* The Gate — one QR for the whole centre.
+/* The Gate, one QR for the whole centre.
    Scan with your phone. Type your name + PIN once. The page lists only the
    children you are cleared for, with today's live state:
    - "Arriving" marks them present instantly (drop-off, no staff action).
@@ -22,7 +22,7 @@
     render(ctx, params, page) {
       const org = page.org || {};
       const orgName = org.name || 'This centre';
-      // The slug is user-controlled (hash route) — only ever interpolate a
+      // The slug is user-controlled (hash route), only ever interpolate a
       // verified pattern, never raw text, into the markup and Alpine JS.
       const rawSlug = String(page.slug || '');
       const slug = /^[a-z0-9-]{2,64}$/.test(rawSlug) ? rawSlug : 'this-centre';
@@ -34,14 +34,14 @@
         '<div class="card" style="padding:28px;margin:0;text-align:left" x-data="{' +
           'name: \'\', pin: \'\', step: \'signin\', children: [], collectorName: \'\', busy: false, error: null, note: \'\', waiting: [],' +
           'state(child) { if (this.waiting.includes(child.id)) return \'waiting\'; if (child.check_out_at || child.attendance_status === \'collected\') return \'gone\'; if (child.check_in_at) return \'in\'; return \'not-in\'; },' +
-          'signin() { const self = this; self.busy = true; self.error = null; const base = (window.Reel && Reel.apiBase ? Reel.apiBase() : \'\'); fetch(base + \'/api/v1/gate/' + slug + '/signin\', { method: \'POST\', headers: { \'Content-Type\': \'application/json\' }, body: JSON.stringify({ name: self.name, pin: self.pin }) }).then(async r => { const text = await r.text(); try { return JSON.parse(text); } catch(e) { return { error: { message: \'Gate is unavailable. Please try again at the centre.\' } }; } }).then(p => { if (p.error) { self.error = p.error.message || \'That name or PIN is not on the list.\'; self.busy = false; return; } self.children = (p.data && p.data.children) || []; self.collectorName = ((p.data && p.data.collector) || {}).name || \'\'; self.waiting = []; self.step = self.children.length ? \'pickup\' : \'signin\'; if (!self.children.length) self.error = \'No children are linked to you yet — ask at reception to be added.\'; self.busy = false; }).catch(() => { self.error = \'Gate is unavailable. Please try again.\'; self.busy = false; }); },' +
-          'act(childId, action) { const self = this; self.busy = true; self.error = null; self.note = \'\'; const path = action === \'arrive\' ? \'arrive\' : \'collect\'; const base = (window.Reel && Reel.apiBase ? Reel.apiBase() : \'\'); fetch(base + \'/api/v1/gate/' + slug + '/\' + path, { method: \'POST\', headers: { \'Content-Type\': \'application/json\' }, body: JSON.stringify({ name: self.name, pin: self.pin, learnerId: childId }) }).then(async r => { const text = await r.text(); try { return JSON.parse(text); } catch(e) { return { error: { message: \'Gate is unavailable. Please try again.\' } }; } }).then(p => { if (p.error) { self.error = p.error.message; self.busy = false; return; } const child = self.children.find((c) => c.id === childId); if (action === \'arrive\') { child.check_in_at = new Date().toISOString(); child.attendance_status = \'present\'; child.check_out_at = null; self.note = child.first_name + (p.data && p.data.wasAlreadyIn ? \' is already signed in — bringer updated.\' : \' — arriving recorded. Have a good day!\'); } else { if (!self.waiting.includes(childId)) self.waiting.push(childId); self.note = child.first_name + \' — reception has been told you are here. They will bring \' + child.first_name + \' out shortly.\'; } self.busy = false; }).catch(() => { self.error = \'Gate is unavailable. Please try again.\'; self.busy = false; }); },' +
+          'signin() { const self = this; self.busy = true; self.error = null; const base = (window.Reel && Reel.apiBase ? Reel.apiBase() : \'\'); fetch(base + \'/api/v1/gate/' + slug + '/signin\', { method: \'POST\', headers: { \'Content-Type\': \'application/json\' }, body: JSON.stringify({ name: self.name, pin: self.pin }) }).then(async r => { const text = await r.text(); try { return JSON.parse(text); } catch(e) { return { error: { message: \'Gate is unavailable. Please try again at the centre.\' } }; } }).then(p => { if (p.error) { self.error = p.error.message || \'That name or PIN is not on the list.\'; self.busy = false; return; } self.children = (p.data && p.data.children) || []; self.collectorName = ((p.data && p.data.collector) || {}).name || \'\'; self.waiting = []; self.step = self.children.length ? \'pickup\' : \'signin\'; if (!self.children.length) self.error = \'No children are linked to you yet, ask at reception to be added.\'; self.busy = false; }).catch(() => { self.error = \'Gate is unavailable. Please try again.\'; self.busy = false; }); },' +
+          'act(childId, action) { const self = this; self.busy = true; self.error = null; self.note = \'\'; const path = action === \'arrive\' ? \'arrive\' : \'collect\'; const base = (window.Reel && Reel.apiBase ? Reel.apiBase() : \'\'); fetch(base + \'/api/v1/gate/' + slug + '/\' + path, { method: \'POST\', headers: { \'Content-Type\': \'application/json\' }, body: JSON.stringify({ name: self.name, pin: self.pin, learnerId: childId }) }).then(async r => { const text = await r.text(); try { return JSON.parse(text); } catch(e) { return { error: { message: \'Gate is unavailable. Please try again.\' } }; } }).then(p => { if (p.error) { self.error = p.error.message; self.busy = false; return; } const child = self.children.find((c) => c.id === childId); if (action === \'arrive\') { child.check_in_at = new Date().toISOString(); child.attendance_status = \'present\'; child.check_out_at = null; self.note = child.first_name + (p.data && p.data.wasAlreadyIn ? \' is already signed in, bringer updated.\' : \', arriving recorded. Have a good day!\'); } else { if (!self.waiting.includes(childId)) self.waiting.push(childId); self.note = child.first_name + \', reception has been told you are here. They will bring \' + child.first_name + \' out shortly.\'; } self.busy = false; }).catch(() => { self.error = \'Gate is unavailable. Please try again.\'; self.busy = false; }); },' +
           'switchUser() { this.step = \'signin\'; this.note = \'\'; this.error = null; this.pin = \'\'; this.children = []; this.waiting = []; },' +
         '}">' +
           '<form x-show="step === \'signin\'" @submit.prevent="$data.signin()">' +
             '<div class="stack" style="gap:12px">' +
-              '<h2 style="margin-top:0;font-size:1.05rem">Welcome — sign in to check in or collect</h2>' +
-              '<p class="muted small" style="margin:0">Name and code are both required — nobody is checked in or released without the correct code.</p>' +
+              '<h2 style="margin-top:0;font-size:1.05rem">Welcome, sign in to check in or collect</h2>' +
+              '<p class="muted small" style="margin:0">Name and code are both required, nobody is checked in or released without the correct code.</p>' +
               '<label class="field" style="margin:0"><span class="field-label">Your name</span>' +
                 '<input class="input" type="text" x-model="name" placeholder="Type your first or last name" autocomplete="name" required>' +
               '</label>' +
@@ -81,7 +81,7 @@
           '</div>' +
           '<div class="alert alert-danger" x-show="error" style="margin-top:12px"><i data-lucide="alert-triangle"></i><span x-text="error"></span></div>' +
         '</div>' +
-        '<p class="muted small" style="text-align:center;margin-top:18px">Not cleared? The centre can add you — ask at reception.</p>' +
+        '<p class="muted small" style="text-align:center;margin-top:18px">Not cleared? The centre can add you, ask at reception.</p>' +
       '</div>';
     }
   };

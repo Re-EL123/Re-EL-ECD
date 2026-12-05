@@ -102,7 +102,7 @@
         }).join('') + '</div>' : '<p class="muted small">No observations recorded yet.</p>') +
         R.card('Children without recent observations', R.table({ rows: o.missingObservations || [], compact: true, columns: [
           { label: 'Child', render: (l) => '<a class="cell-strong" href="#/app/learners/' + R.attr(l.id) + '">' + R.esc(l.first_name + ' ' + l.last_name) + '</a>' },
-          { label: 'Classroom', render: (l) => R.esc(l.classroom_name || '—') },
+          { label: 'Classroom', render: (l) => R.esc(l.classroom_name || 'None') },
           { label: '', align: 'right', render: (l) => '<button class="btn btn-sm btn-secondary" @click="openViewModal(\'observationFor\',\'' + R.attr(l.id) + '\')">Observe</button>' }
         ], emptyTitle: 'Everyone has recent observations', emptyMessage: 'Great coverage across the centre.' })) +
         (function overdueByClassroom() {
@@ -142,13 +142,13 @@
           R.selectFilter(ctx, 'status', [{ value: 'draft', label: 'Draft' }, { value: 'submitted', label: 'Submitted' }, { value: 'published', label: 'Published' }, { value: 'amended', label: 'Amended' }], 'All statuses')) +
         R.table({ rows, selectable: true, columns: [
           { label: 'Child', render: (o) => '<a class="cell-strong" href="#/app/learners/' + R.attr(o.learner_id) + '">' + R.esc(o.first_name + ' ' + o.last_name) + '</a>' },
-          { label: 'Objective', render: (o) => '<span class="mono badge badge-muted">' + R.esc(o.objective_code || '—') + '</span><span class="cell-sub">' + R.esc(o.domain_name || '') + '</span>' },
+          { label: 'Objective', render: (o) => '<span class="mono badge badge-muted">' + R.esc(o.objective_code || 'None') + '</span><span class="cell-sub">' + R.esc(o.domain_name || '') + '</span>' },
           { label: 'Observation', render: (o) => R.esc(R.truncate(o.observation_text, 90)) + '<span class="cell-sub">' + R.esc(o.context || '') + '</span>' },
-          { label: 'Media', render: (o) => { const media = R.mediaList(o.photo_urls); return media.length ? '<div class="row" style="gap:4px">' + media.slice(0, 3).map((url) => R.mediaThumb(url, 'Observation media')).join('') + '</div>' : '<span class="muted">—</span>'; } },
+          { label: 'Media', render: (o) => { const media = R.mediaList(o.photo_urls); return media.length ? '<div class="row" style="gap:4px">' + media.slice(0, 3).map((url) => R.mediaThumb(url, 'Observation media')).join('') + '</div>' : '<span class="muted">, </span>'; } },
           { label: 'Date', render: (o) => R.date(o.observation_date) },
-          { label: 'Seen', render: (o) => o.parent_viewed_at ? '<span class="badge badge-green" title="' + R.attr('Seen by a parent on ' + R.dateTime(o.parent_viewed_at)) + '">Seen</span>' : '<span class="badge badge-muted">—</span>' },
+          { label: 'Seen', render: (o) => o.parent_viewed_at ? '<span class="badge badge-green" title="' + R.attr('Seen by a parent on ' + R.dateTime(o.parent_viewed_at)) + '">Seen</span>' : '<span class="badge badge-muted">, </span>' },
           { label: 'Status', render: (o) => R.badge(o.assessment_status) + ' ' + R.badge(o.visibility_status || 'internal') },
-          { label: 'By', render: (o) => R.esc(o.recorded_by_name || '—') },
+          { label: 'By', render: (o) => R.esc(o.recorded_by_name || 'None') },
           { label: '', align: 'right', render: (o) => '<div class="btn-group">' +
             '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'feedbackThread\',\'' + R.attr(o.id) + '\')">Feedback</button>' +
             '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'saveObservationTemplate\',\'' + R.attr(o.id) + '\')">Save as template</button>' +
@@ -156,7 +156,7 @@
             (o.assessment_status !== 'published' && canPublish ? '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/assessments/observations/' + R.attr(o.id) + '/publish\',{},{successMessage:\'Observation published\'})">Publish</button>' : '') +
             (o.assessment_status === 'published' ? '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'amend\',\'' + R.attr(o.id) + '\')">Amend</button>' : '') +
             '</div>' }
-        ], emptyTitle: 'No observations', emptyMessage: 'Record what you see children doing — that is the heart of assessment.' });
+        ], emptyTitle: 'No observations', emptyMessage: 'Record what you see children doing, that is the heart of assessment.' });
     },
 
     renderReview(ctx, page) {
@@ -165,11 +165,11 @@
       return (canPublish ? R.bulkBar([{ label: 'Publish selected', icon: 'upload', path: '/assessments/observations/bulk', action: 'publish' }], { hint: 'Publishing shares the observation with the family.' }) : '') +
         R.table({ rows, selectable: canPublish, columns: [
           { label: 'Child', render: (o) => '<a class="cell-strong" href="#/app/learners/' + R.attr(o.learner_id) + '">' + R.esc(o.first_name + ' ' + o.last_name) + '</a>' },
-          { label: 'Objective', render: (o) => '<span class="mono badge badge-muted">' + R.esc(o.objective_code || '—') + '</span><span class="cell-sub">' + R.esc(o.domain_name || '') + '</span>' },
+          { label: 'Objective', render: (o) => '<span class="mono badge badge-muted">' + R.esc(o.objective_code || 'None') + '</span><span class="cell-sub">' + R.esc(o.domain_name || '') + '</span>' },
           { label: 'Observation', render: (o) => R.esc(R.truncate(o.observation_text, 90)) + '<span class="cell-sub">' + R.esc(o.context || '') + '</span>' },
           { label: 'Date', render: (o) => R.date(o.observation_date) },
-          { label: 'Seen', render: (o) => o.parent_viewed_at ? '<span class="badge badge-green">Seen</span>' : '<span class="badge badge-muted">—</span>' },
-          { label: 'By', render: (o) => R.esc(o.recorded_by_name || '—') },
+          { label: 'Seen', render: (o) => o.parent_viewed_at ? '<span class="badge badge-green">Seen</span>' : '<span class="badge badge-muted">, </span>' },
+          { label: 'By', render: (o) => R.esc(o.recorded_by_name || 'None') },
           { label: '', align: 'right', render: (o) => (canPublish ? '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/assessments/observations/' + R.attr(o.id) + '/publish\',{},{successMessage:\'Observation published\'})">Publish</button>' : '') }
         ], emptyTitle: 'Nothing awaiting review', emptyMessage: 'Submitted observations will appear here for publishing.' });
     },
@@ -193,7 +193,7 @@
       if (!children.length) {
         return R.emptyState('No children to write for', 'Once learners are enrolled and assigned to a classroom they will appear here.', '', 'users');
       }
-      return R.card('The month’s story — ' + monthLabel,
+      return R.card('The month’s story, ' + monthLabel,
         '<p class="muted small" style="margin:0 0 12px">One short paragraph per child, written for their family. It travels inside the portfolio report on the 15th. Ten honest sentences beat a page of forms.</p>' +
         '<div class="stack">' + children.map((child) =>
           '<div style="border:1px solid var(--border-subtle);border-radius:14px;padding:12px 14px">' +
@@ -201,7 +201,7 @@
               '<div style="min-width:0"><span class="strong">' + R.esc(child.firstName + ' ' + child.lastName) + '</span>' + (child.classroom ? '<span class="muted small" style="margin-left:8px">' + R.esc(child.classroom) + '</span>' : '') + '</div>' +
               (child.updatedAt ? '<span class="badge badge-green" style="white-space:nowrap">Saved ' + R.relative(child.updatedAt) + '</span>' : '<span class="badge badge-sun" style="white-space:nowrap">Not written yet</span>') +
             '</div>' +
-            '<textarea class="input" id="arc-' + R.attr(child.id) + '" rows="2" style="width:100%" maxlength="1200" placeholder="In November, ' + R.attr(child.firstName) + ' moved from parallel play to cooperative play — here is the evidence…">' + R.esc(child.paragraph || '') + '</textarea>' +
+            '<textarea class="input" id="arc-' + R.attr(child.id) + '" rows="2" style="width:100%" maxlength="1200" placeholder="In November, ' + R.attr(child.firstName) + ' moved from parallel play to cooperative play, here is the evidence…">' + R.esc(child.paragraph || '') + '</textarea>' +
             '<div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted small">One paragraph. Families keep these.</span>' +
               '<button class="btn btn-secondary btn-sm" @click="saveArc(\'' + R.attr(child.id) + '\')">' + R.icon('save') + ' Save</button></div>' +
           '</div>').join('') + '</div>',
@@ -233,7 +233,7 @@
         R.card('Assessment guidance', '<ul class="list-clean">' +
           '<li>' + R.icon('check') + '<span>Describe what you actually saw, in plain language.</span></li>' +
           '<li>' + R.icon('check') + '<span>Link each observation to one objective only.</span></li>' +
-          '<li>' + R.icon('check') + '<span>Review before publishing — families see published observations.</span></li>' +
+          '<li>' + R.icon('check') + '<span>Review before publishing, families see published observations.</span></li>' +
           '<li>' + R.icon('check') + '<span>Use the report to plan next steps, not to rank children.</span></li>' +
           '</ul>') +
         '</div></div>';
@@ -265,8 +265,8 @@
       } else if (name === 'feedback' && id) {
         ctx.openModal({
           title: 'Add feedback', endpoint: '/assessments/observations/' + id + '/comments', submitLabel: 'Send feedback',
-          description: 'Be specific — one observation, one next step. The teacher sees this on the observation.',
-          fields: [{ name: 'body', label: 'Feedback', type: 'textarea', required: true, span: 2, placeholder: 'Beautiful work — next time try …' }]
+          description: 'Be specific, one observation, one next step. The teacher sees this on the observation.',
+          fields: [{ name: 'body', label: 'Feedback', type: 'textarea', required: true, span: 2, placeholder: 'Beautiful work, next time try …' }]
         });
       } else if (name === 'saveObservationTemplate' && id) {
         const observation = (page.observations || []).find((o) => o.id === id) || {};
@@ -338,7 +338,7 @@
         fields: [
         { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, value: learnerId || '', options: learnerOptions },
         { name: 'objectiveId', label: 'Learning objective', type: 'searchselect', required: true, placeholder: 'Search by code or description…', options: objectiveOptions },
-        { name: 'template', label: 'Use a template', type: 'select', options: (observationTemplates || []).map((t) => ({ value: t.id, label: t.name || 'Template' })), span: 2, help: 'Applying a template fills the observation text — you can still edit it.',
+        { name: 'template', label: 'Use a template', type: 'select', options: (observationTemplates || []).map((t) => ({ value: t.id, label: t.name || 'Template' })), span: 2, help: 'Applying a template fills the observation text, you can still edit it.',
           onChange: (event, data) => {
             const tpl = (observationTemplates || []).find((t) => t.id === event.target.value);
             if (tpl && tpl.payload && tpl.payload.text) data.observationText = tpl.payload.text;

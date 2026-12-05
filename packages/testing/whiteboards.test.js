@@ -84,7 +84,7 @@ test('the editor exposes presentation, history, export and conflict choices', ()
   assert.ok(source.includes("'Keep my work'"), 'conflict keeps teacher work');
   assert.ok(source.includes("'Use their version'"), 'conflict offers remote state');
   assert.ok(source.includes('Saved just now'), 'live saved status');
-  assert.ok(source.includes('Offline — changes queued'));
+  assert.ok(source.includes('Offline, changes queued'));
   assert.ok(source.includes('View only'), 'read-only badge');
 });
 

@@ -40,7 +40,7 @@
         (canCreate ? '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'learner\')">' + R.icon('user-plus') + ' Add learner</button>' : '') +
         R.exportButtons('/exports/learners')) +
         (unlinked
-          ? '<div class="alert alert-warn section">' + R.icon('user-x') + '<span><strong>' + R.number(unlinked) + ' child' + (unlinked === 1 ? '' : 'ren') + ' on this page aren’t linked to a guardian.</strong> Daily reports and messages won’t reach those families — open each profile and add the guardian.</span></div>'
+          ? '<div class="alert alert-warn section">' + R.icon('user-x') + '<span><strong>' + R.number(unlinked) + ' child' + (unlinked === 1 ? '' : 'ren') + ' on this page aren’t linked to a guardian.</strong> Daily reports and messages won’t reach those families, open each profile and add the guardian.</span></div>'
           : '') +
         R.filterBar(
           R.searchFilter(ctx, 'q', 'Search name or reference…') +
@@ -67,7 +67,7 @@
                 '<div class="kpi-row"><span class="kpi-label">Age</span><span class="kpi-value">' + R.esc(l.age_years) + ' yrs</span></div>' +
                 '<div class="kpi-row"><span class="kpi-label">DOB</span><span class="kpi-value">' + R.date(l.date_of_birth) + '</span></div>' +
                 '<div class="kpi-row"><span class="kpi-label">Classroom</span><span class="kpi-value">' + R.esc(l.classroom_name || 'Unassigned') + '</span></div>' +
-                '<div class="kpi-row"><span class="kpi-label">Branch</span><span class="kpi-value">' + R.esc(l.branch_name || '—') + '</span></div>' +
+                '<div class="kpi-row"><span class="kpi-label">Branch</span><span class="kpi-value">' + R.esc(l.branch_name || 'None') + '</span></div>' +
                 '<div class="kpi-row"><span class="kpi-label">Guardian</span><span class="kpi-value">' + (l.primary_guardian ? R.esc(l.primary_guardian.first_name + ' ' + l.primary_guardian.last_name) : '<span class="badge badge-sun">Not linked</span>') + '</span></div>' +
                 (l.primary_guardian && (l.primary_guardian.phone || l.primary_guardian.email) ? '<div class="kpi-row"><span class="kpi-label">Guardian contact</span><span class="kpi-value">' + R.esc(l.primary_guardian.phone || l.primary_guardian.email) + '</span></div>' : '') +
                 '<div class="kpi-row"><span class="kpi-label">Status</span><span class="kpi-value">' + R.badge(l.status) + '</span></div>' +
@@ -176,8 +176,8 @@
         '</div></div>';
 
       const summary = '<div class="grid grid-4 section">' +
-        R.statCard({ label: 'Age', value: (R.ageYears(l.date_of_birth) || '—') + ' yrs', icon: 'cake', foot: 'Born ' + R.date(l.date_of_birth) }) +
-        R.statCard({ label: 'Attendance', value: attendance.length ? R.percent((attendance.filter((a) => a.attendance_status === 'present').length / attendance.length) * 100) : '—', icon: 'calendar-check', tone: 'sky', foot: attendance.length + ' recorded days' }) +
+        R.statCard({ label: 'Age', value: (R.ageYears(l.date_of_birth) || 'None') + ' yrs', icon: 'cake', foot: 'Born ' + R.date(l.date_of_birth) }) +
+        R.statCard({ label: 'Attendance', value: attendance.length ? R.percent((attendance.filter((a) => a.attendance_status === 'present').length / attendance.length) * 100) : ', ', icon: 'calendar-check', tone: 'sky', foot: attendance.length + ' recorded days' }) +
         R.statCard({ label: 'Outstanding', value: R.money((page.finance || {}).balance), icon: 'wallet', tone: 'clay', foot: ((page.finance || {}).invoices || []).length + ' invoices' }) +
         R.statCard({ label: 'Observations', value: R.number(((page.progress || {}).observations || []).length), icon: 'sparkles', tone: 'plum', foot: 'Developmental notes' }) +
         '</div>';
@@ -211,7 +211,7 @@
       } else if (tab === 'guardians') {
         body = R.card('Guardians and authorised collectors', R.table({ rows: guardians, columns: [
           { label: 'Name', render: (g) => '<span class="cell-strong">' + R.esc(g.first_name + ' ' + g.last_name) + '</span><span class="cell-sub">' + R.esc(R.titleCase(g.relationship_type || '')) + '</span>' },
-          { label: 'Contact', render: (g) => R.esc(g.email || '—') + '<span class="cell-sub">' + R.esc(g.phone || '') + '</span>' },
+          { label: 'Contact', render: (g) => R.esc(g.email || 'None') + '<span class="cell-sub">' + R.esc(g.phone || '') + '</span>' },
           { label: 'Portal', render: (g) => R.badge(g.portal_access_status) },
           { label: 'Permissions', render: (g) => [g.is_primary_contact ? 'Primary' : null, g.can_collect ? 'Collect' : null, g.can_receive_reports ? 'Reports' : null, g.can_receive_financial_information ? 'Finance' : null].filter(Boolean).map((x) => '<span class="badge badge-muted">' + x + '</span>').join(' ') }
         ], emptyTitle: 'No guardians linked', emptyMessage: 'Add a parent or caregiver to open the family portal.' }),
@@ -219,8 +219,8 @@
           '<div class="section"></div>' +
           R.card('Collection history', R.table({ rows: page.collections || [], compact: true, columns: [
             { label: 'When', render: (c) => R.dateTime(c.occurred_at || c.created_at) },
-            { label: 'Collector', render: (c) => R.esc(c.collector_name || '—') },
-            { label: 'Verified by', render: (c) => R.esc(R.titleCase(c.verification_method || '—')) },
+            { label: 'Collector', render: (c) => R.esc(c.collector_name || 'None') },
+            { label: 'Verified by', render: (c) => R.esc(R.titleCase(c.verification_method || 'None')) },
             { label: 'Notes', render: (c) => R.esc(R.truncate(c.notes, 60)) }
           ], emptyTitle: 'No collections recorded' }), '<button class="btn btn-sm btn-secondary" @click="openNamedModal(\'collection\')">Record collection</button>');
       } else if (tab === 'attendance') {
@@ -229,7 +229,7 @@
           { label: 'Status', render: (a) => R.badge(a.attendance_status) },
           { label: 'Check in', render: (a) => R.time(a.check_in_at) },
           { label: 'Check out', render: (a) => R.time(a.check_out_at) },
-          { label: 'Reason', render: (a) => R.esc(a.absence_reason || '—') }
+          { label: 'Reason', render: (a) => R.esc(a.absence_reason || 'None') }
         ], emptyTitle: 'No attendance yet', emptyMessage: 'Registers recorded by the classroom will appear here.' }), '<a class="btn btn-sm btn-ghost" href="#/app/learner-attendance">Open register</a>');
       } else if (tab === 'progress') {
         const p = page.progress || {};
@@ -248,9 +248,9 @@
           '<div class="section"></div>' +
           R.card('Recent observations', R.table({ rows: p.observations || [], compact: true, columns: [
             { label: 'Date', render: (o) => R.date(o.observation_date) },
-            { label: 'Domain', render: (o) => R.esc(o.domain_name || '—') },
+            { label: 'Domain', render: (o) => R.esc(o.domain_name || 'None') },
             { label: 'Observation', render: (o) => R.esc(R.truncate(o.observation_text, 100)) },
-            { label: 'Media', render: (o) => { const media = R.mediaList(o.photo_urls); return media.length ? '<div class="row" style="gap:4px;flex-wrap:wrap">' + media.slice(0, 3).map((url) => R.mediaThumb(url, 'Observation media')).join('') + (media.length > 3 ? ' <span class="muted small">+' + (media.length - 3) + '</span>' : '') + '</div>' : '<span class="muted">—</span>'; } },
+            { label: 'Media', render: (o) => { const media = R.mediaList(o.photo_urls); return media.length ? '<div class="row" style="gap:4px;flex-wrap:wrap">' + media.slice(0, 3).map((url) => R.mediaThumb(url, 'Observation media')).join('') + (media.length > 3 ? ' <span class="muted small">+' + (media.length - 3) + '</span>' : '') + '</div>' : '<span class="muted">, </span>'; } },
             { label: 'Status', render: (o) => R.badge(o.assessment_status) }
           ], emptyTitle: 'No observations' }), '<a class="btn btn-sm btn-ghost" href="#/app/assessments">Assessments ' + R.icon('arrow-right') + '</a>') +
           '<div class="section"></div>' +
@@ -258,18 +258,18 @@
             '<div class="timeline-item"><div class="t-time">' + R.dateTime(c.answeredAt) + ' · ' + R.esc(R.titleCase(c.stepType)) + '</div>' +
             '<div class="t-title">' + R.esc(c.stepTitle || 'Live check') + '</div>' +
             '<div class="t-body">' + R.esc(c.planTitle || '') + (c.correct === true ? ' · <span class="badge badge-green">Correct</span>' : c.correct === false ? ' · <span class="badge badge-danger">Missed</span>' : '') + '</div></div>').join('') + '</div>'
-            : R.emptyState('No live checks yet', 'Interactive slides answered by this child in the lesson guide appear here — and feed observation drafts for review.', '', 'check-circle-2'),
+            : R.emptyState('No live checks yet', 'Interactive slides answered by this child in the lesson guide appear here, and feed observation drafts for review.', '', 'check-circle-2'),
             ctx.has('organisation.settings.manage') ? '<button class="btn btn-sm btn-ghost" @click="confirmAction(\'Erase live-check history\',\'Permanently delete this child’s raw live-check answers. The anonymous aggregates stay; the identifiable answers do not.\',\'/presentations/responses/learner/' + R.attr(l.id) + '\',{method:\'DELETE\',submitLabel:\'Erase history\',successMessage:\'Live-check history erased\'})">Erase history</button>' : '');
       } else if (tab === 'daily') {
         body = R.card('Daily reports', R.table({ rows: page.dailyReports || [], columns: [
           { label: 'Date', render: (d) => R.date(d.report_date) },
           { label: 'Mood', render: (d) => R.badge(d.mood) },
-          { label: 'Meals', render: (d) => R.esc(d.meals || '—') },
-          { label: 'Naps', render: (d) => R.esc(d.naps || '—') },
+          { label: 'Meals', render: (d) => R.esc(d.meals || 'None') },
+          { label: 'Naps', render: (d) => R.esc(d.naps || 'None') },
           { label: 'Summary', render: (d) => R.esc(R.truncate(d.activities_summary || d.notes, 80)) },
-          { label: 'Media', render: (d) => { const media = R.mediaList(d.photo_urls); return media.length ? '<div class="row" style="gap:4px">' + media.slice(0, 3).map((url) => R.mediaThumb(url, 'Report media')).join('') + '</div>' : '<span class="muted">—</span>'; } },
+          { label: 'Media', render: (d) => { const media = R.mediaList(d.photo_urls); return media.length ? '<div class="row" style="gap:4px">' + media.slice(0, 3).map((url) => R.mediaThumb(url, 'Report media')).join('') + '</div>' : '<span class="muted">, </span>'; } },
           { label: 'Shared', render: (d) => d.shared_with_guardians ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-muted">No</span>' },
-          { label: 'Seen', render: (d) => d.parent_viewed_at ? '<span class="badge badge-green" title="Seen by a parent on ' + R.attr(R.dateTime(d.parent_viewed_at)) + '">Seen</span>' : '<span class="badge badge-muted">—</span>' },
+          { label: 'Seen', render: (d) => d.parent_viewed_at ? '<span class="badge badge-green" title="Seen by a parent on ' + R.attr(R.dateTime(d.parent_viewed_at)) + '">Seen</span>' : '<span class="badge badge-muted">, </span>' },
           { label: '', align: 'right', render: (d) => '<button class="btn btn-sm btn-ghost" @click="openNamedModal(\'editDailyReport\',\'' + R.attr(d.id) + '\')">Edit</button>' }
         ], emptyTitle: 'No daily reports', emptyMessage: 'Write a report to share the child\'s day with their family.' }), '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'dailyReport\')">' + R.icon('plus') + ' New report</button>');
       } else if (tab === 'portfolio') {
@@ -288,8 +288,8 @@
       } else if (tab === 'documents') {
         body = R.card('Documents', R.table({ rows: page.documents || [], columns: [
           { label: 'Document', render: (d) => '<span class="cell-strong">' + R.esc(d.title) + '</span><span class="cell-sub">' + R.esc(R.titleCase(d.document_type)) + '</span>' },
-          { label: 'File', render: (d) => d.file_url ? '<a class="btn btn-sm btn-ghost" href="' + R.attr(d.file_url) + '" target="_blank" rel="noopener">' + R.icon('external-link') + ' Open</a>' : '<span class="muted">—</span>' },
-          { label: 'Type', render: (d) => R.esc(R.titleCase(d.media_type || '—')) },
+          { label: 'File', render: (d) => d.file_url ? '<a class="btn btn-sm btn-ghost" href="' + R.attr(d.file_url) + '" target="_blank" rel="noopener">' + R.icon('external-link') + ' Open</a>' : '<span class="muted">, </span>' },
+          { label: 'Type', render: (d) => R.esc(R.titleCase(d.media_type || 'None')) },
           { label: 'Visibility', render: (d) => R.badge(d.visibility) },
           { label: 'Expires', render: (d) => R.date(d.expires_at) },
           { label: 'Added', render: (d) => R.date(d.created_at) }

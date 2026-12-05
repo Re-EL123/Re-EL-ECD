@@ -52,7 +52,7 @@ async function resolveBringer(ctx, learner, body) {
       throw new AppError('VALIDATION', [{ field: 'broughtByCollectorId', message: 'That person is not on this child’s trusted list.' }]);
     }
     if (collector.approval_status !== 'approved') {
-      throw new AppError('VALIDATION', [{ field: 'broughtByCollectorId', message: 'That person is not approved yet — the centre must approve them or a guardian must supply a photo.' }]);
+      throw new AppError('VALIDATION', [{ field: 'broughtByCollectorId', message: 'That person is not approved yet, the centre must approve them or a guardian must supply a photo.' }]);
     }
     return { broughtByCollectorId: collector.id, broughtByName: collector.name, broughtByUnverified: false };
   }
@@ -152,21 +152,21 @@ function register(router) {
       const learner = await getLearner(ctx, record.learnerId);
       if (allowedClassrooms && !allowedClassrooms.includes(learner.classroom_id)) throw new AppError('FORBIDDEN');
       // A child already checked in has a verified bringer and a check-in time.
-      // Silently overwriting them from a bulk form erases custody evidence —
+      // Silently overwriting them from a bulk form erases custody evidence, 
       // those rows are corrected through the adjustments flow, not here.
       const existing = await ctx.db.one(
         'SELECT * FROM learner_attendance WHERE learner_id = $1 AND attendance_date = $2',
         [learner.id, date]
       );
       if (existing && existing.check_in_at) {
-        skipped.push({ id: learner.id, name: learner.first_name + ' ' + learner.last_name, reason: 'Already checked in today — use Corrections to change them' });
+        skipped.push({ id: learner.id, name: learner.first_name + ' ' + learner.last_name, reason: 'Already checked in today, use Corrections to change them' });
         continue;
       }
       if (record.checkInAt && record.checkOutAt && new Date(record.checkOutAt) < new Date(record.checkInAt)) {
         fail('VALIDATION', [{ field: 'checkOutAt', message: 'Check-out cannot precede check-in.' }]);
       }
       // A live check-in only happens for today. Marking a past register is a
-      // historical record — it must not fabricate a check-in at "now".
+      // historical record, it must not fabricate a check-in at "now".
       const autoCheckIn = date === today() && (record.status === 'present' || record.status === 'late');
       const saved = await ctx.db.withTransaction((client) => upsertAttendance(client, ctx, learner, {
         date, status: record.status, absenceReason: record.absenceReason,
@@ -185,7 +185,7 @@ function register(router) {
 
   // Manager release without a gate scan: the parent's phone died, the QR
   // cannot be used, and the child still has to go home. Deliberate, named
-  // and audited — the register never releases silently. Full custody
+  // and audited, the register never releases silently. Full custody
   // evidence is captured: who took the child, the parent-given code (if the
   // collector knows it), and their hand signature on the tablet.
   router.post('/learner-attendance/record/:id/manual-release', async (ctx) => {
@@ -207,10 +207,10 @@ function register(router) {
     if (existing.check_out_at) fail('CONFLICT', null, 'This child has already been collected.');
     const learner = await getLearner(ctx, existing.learner_id);
     if (learner.collection_hold_reason) {
-      fail('CONFLICT', null, 'A custody hold is on this child — collection is blocked until management clears it.');
+      fail('CONFLICT', null, 'A custody hold is on this child, collection is blocked until management clears it.');
     }
     // If the collector knows the code the parent gave them, verify it
-    // against the trusted list — that upgrades the release from a staff
+    // against the trusted list, that upgrades the release from a staff
     // override to a code-verified handover.
     let collectorId = null;
     let collectorName = body.collectorName.trim();
@@ -238,7 +238,7 @@ function register(router) {
         }
       }
       if (!matched) {
-        fail('VALIDATION', [{ field: 'collectorPin', message: 'That code does not match anyone on this child’s trusted list — check it with the parent, or release without the code.' }]);
+        fail('VALIDATION', [{ field: 'collectorPin', message: 'That code does not match anyone on this child’s trusted list, check it with the parent, or release without the code.' }]);
       }
       collectorId = matched.id;
       collectorName = matched.name;
@@ -335,7 +335,7 @@ function register(router) {
     );
     if (!existing || !existing.check_in_at) fail('CONFLICT', null, 'This learner is not checked in.');
     if (existing.check_out_at) fail('CONFLICT', null, 'This learner has already been checked out.');
-    // The register no longer checks children out for staff — that power belongs
+    // The register no longer checks children out for staff, that power belongs
     // to the gate, where the collector is proven by the centre QR.
     throw new AppError('CONFLICT', null, 'The gate releases ' + learner.first_name + ': they sign in with the centre QR, then you tap Release on the "Today at the gate" panel above the register.');
 

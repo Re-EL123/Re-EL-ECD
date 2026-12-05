@@ -96,7 +96,7 @@ test('presence, named history and print handout are implemented', () => {
 
 test('read-only mode is explicit', () => {
   assert.match(view, /wb-readonly-banner/);
-  assert.match(view, /View only — you can look around but cannot edit/);
+  assert.match(view, /View only, you can look around but cannot edit/);
   assert.match(css, /\.wb-readonly \.wb-tool/);
   assert.match(view, /engine\.setReadOnly\(!canEdit\)/);
 });

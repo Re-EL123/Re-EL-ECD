@@ -23,7 +23,7 @@ const KINDS = {
   break: {
     type: 'attendance_reminder_break',
     title: 'Time for your break',
-    body: 'You have been on site a while — remember to record your break when you take it.'
+    body: 'You have been on site a while, remember to record your break when you take it.'
   },
   clock_out: {
     type: 'attendance_reminder_clock_out',

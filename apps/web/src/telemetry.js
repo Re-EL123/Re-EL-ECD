@@ -5,7 +5,7 @@
  *
  * Nothing is collected unless the visitor granted optional analytics consent.
  * We record coarse interaction signals (taps, scroll depth, route views) and
- * runtime errors with device/OS/browser facts — never form values, child data,
+ * runtime errors with device/OS/browser facts, never form values, child data,
  * record identifiers or free text. Events are batched and sent to our own API.
  */
 (function () {

@@ -1500,7 +1500,7 @@ function register(router) {
       createdBy: ctx.user.id,
       req: ctx.req,
       scope: 'staff',
-      itemName: 'Re-EL ECD — ' + subscription.plan_name + ' (' + body.billingPeriod + ')',
+      itemName: 'Re-EL ECD, ' + subscription.plan_name + ' (' + body.billingPeriod + ')',
       itemDescription: organisation.name
     });
 
@@ -1906,7 +1906,7 @@ function register(router) {
         adminEmail: ctx.user.email, supportCaseId: body.supportCaseId, reason: body.reason,
         expiresAt: created.session.expires_at }
     });
-    // Tell the centre what is happening — trust depends on visibility.
+    // Tell the centre what is happening, trust depends on visibility.
     const owners = await ctx.db.many(
       `SELECT DISTINCT u.id, u.email, u.display_name FROM memberships m
        JOIN users u ON u.id = m.user_id

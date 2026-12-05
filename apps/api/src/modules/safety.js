@@ -188,10 +188,10 @@ function register(router) {
         });
       }
       // SMS is opt-in per organisation and reserved for high/critical safety
-      // incidents. No child's name goes into the text — it lands on a phone.
+      // incidents. No child's name goes into the text, it lands on a phone.
       if (await smsPreference(ctx.db, ctx.organisationId, 'smsIncidents')) {
         const message = 'Re-EL ECD: ' + body.severity + ' incident at ' + (branch.name || 'your centre') +
-          ' (' + body.incidentType + '). ' + body.description.slice(0, 110) + ' — open the app.';
+          ' (' + body.incidentType + '). ' + body.description.slice(0, 110) + ', open the app.';
         await Promise.allSettled(
           leaders.filter((leader) => leader.phone).map((leader) => {
             const delivery = (notified || []).find((row) => row.recipient_user_id === leader.user_id);

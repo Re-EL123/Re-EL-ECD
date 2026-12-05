@@ -161,7 +161,7 @@ const templates = {
   welcome(data) {
     const url = appLink('/#/reset-password?token=' + encodeURIComponent(data.token));
     return {
-      subject: 'Welcome to Re-EL ECD — ' + data.organisationName,
+      subject: 'Welcome to Re-EL ECD, ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'Welcome, ' + data.ownerName,
@@ -178,7 +178,7 @@ const templates = {
   signupWelcome(data) {
     const url = appLink('/#/login');
     return {
-      subject: 'Your Re-EL ECD centre is ready — ' + data.organisationName,
+      subject: 'Your Re-EL ECD centre is ready, ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'Welcome, ' + data.ownerName,
@@ -186,7 +186,7 @@ const templates = {
         rows: [{ label: 'Organisation', value: data.organisationName }, { label: 'Your role', value: 'Owner' }],
         ctaLabel: 'Sign in to Re-EL ECD',
         ctaUrl: url,
-        footer: 'If you did not sign up for this, ignore this email — no account will be used without an owner signing in.'
+        footer: 'If you did not sign up for this, ignore this email, no account will be used without an owner signing in.'
       }),
       text: plain(['Your Re-EL ECD centre is ready: ' + data.organisationName, 'Sign in: ' + url])
     };
@@ -238,7 +238,7 @@ const templates = {
         intro: 'Use the button below to choose a new password. The link expires in one hour and can only be used once.',
         ctaLabel: 'Choose a new password',
         ctaUrl: url,
-        footer: 'If you did not ask for a reset, no action is needed — your password has not changed.'
+        footer: 'If you did not ask for a reset, no action is needed, your password has not changed.'
       }),
       text: plain(['Reset your password: ' + url, 'This link expires in one hour.'])
     };
@@ -250,7 +250,7 @@ const templates = {
       html: layout({
         brand: data.brand,
         heading: 'New enquiry from the website',
-        intro: (data.childName ? data.childName + ' — ' : '') + 'submitted by ' + data.guardianName + '.',
+        intro: (data.childName ? data.childName + ', ' : '') + 'submitted by ' + data.guardianName + '.',
         rows: [
           { label: 'Email', value: data.email },
           { label: 'Phone', value: data.phone },
@@ -266,7 +266,7 @@ const templates = {
 
   enquiryAcknowledgement(data) {
     return {
-      subject: 'We received your enquiry — ' + data.organisationName,
+      subject: 'We received your enquiry, ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'Thank you, ' + data.guardianName,
@@ -315,7 +315,7 @@ const templates = {
         ? '<p style="margin:0 0 6px;font-size:15px;line-height:1.5;color:#16211a">&ldquo;' + escRaw(String(moment.text || '').trim().replace(/\.$/, '')) + '.&rdquo;</p>' +
           '<div style="font-size:12px;color:#8a968c;margin-bottom:10px">Moment shared by ' + escRaw(moment.teacherFirst || 'your child’s teacher') + (dateLabel ? ' · ' + escRaw(dateLabel) : '') + '</div>' +
           (photo ? '<img src="' + escRaw(photo) + '" alt="' + escRaw(child.firstName + ' at the centre') + '" style="width:100%;max-width:420px;border-radius:12px;display:block;margin:0 0 10px">' : '')
-        : '<p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#46524a">A gentler week — mostly play, rest and quiet wins. We will share more moments as the month unfolds.</p>';
+        : '<p style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#46524a">A gentler week, mostly play, rest and quiet wins. We will share more moments as the month unfolds.</p>';
       return '<div style="border:1px solid #e2e8df;border-radius:14px;padding:14px 16px;margin:0 0 12px">' +
         '<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a968c;margin-bottom:8px">' + escRaw(child.name) + '</div>' +
         inner +
@@ -326,18 +326,18 @@ const templates = {
     };
     const sections = (data.children || []).map(section).join('');
     const body = (data.preview
-        ? '<p style="background:#FFF7E6;border:1px solid #F5D98B;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5318;margin:0 0 12px">This is a one-time preview of the family digest. It lands every Friday from now on — reply to this email to stay, or tell us to stop.</p>'
+        ? '<p style="background:#FFF7E6;border:1px solid #F5D98B;border-radius:10px;padding:10px 12px;font-size:13px;color:#6b5318;margin:0 0 12px">This is a one-time preview of the family digest. It lands every Friday from now on, reply to this email to stay, or tell us to stop.</p>'
         : '') +
       sections +
       (data.highlight ? '<p style="white-space:pre-wrap;margin:4px 0 10px;color:#46524a">' + esc(data.highlight) + '</p>' : '') +
       (data.feesUrl ? '<p style="margin-top:10px;color:#46524a">Outstanding balance? <a href="' + esc(appLink(data.feesUrl)) + '">Pay online in under a minute</a>.</p>' : '');
     const cta = data.ctaUrl || '/#/parent/overview?src=weekly-digest';
     return {
-      subject: (data.preview ? 'A preview for you — ' : '') + weekLabel + ' — ' + data.organisationName,
+      subject: (data.preview ? 'A preview for you, ' : '') + weekLabel + ', ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: weekLabel,
-        intro: 'A little note about how your children spent their week at ' + data.organisationName + ' — the moments we saw, not just the numbers.',
+        intro: 'A little note about how your children spent their week at ' + data.organisationName + ', the moments we saw, not just the numbers.',
         body,
         ctaLabel: 'Open the parent portal',
         ctaUrl: appLink(cta),
@@ -349,11 +349,11 @@ const templates = {
 
   portfolioDigest(data) {
     return {
-      subject: 'Your child\'s month at ' + data.organisationName + ' — ' + (data.childName || 'progress digest'),
+      subject: 'Your child\'s month at ' + data.organisationName + ', ' + (data.childName || 'progress digest'),
       html: layout({
         brand: data.brand,
         heading: data.childName || 'Progress digest',
-        intro: 'A gentle snapshot of what your child did, learned and loved this month. The attached report is yours to keep — talk to us any time.',
+        intro: 'A gentle snapshot of what your child did, learned and loved this month. The attached report is yours to keep, talk to us any time.',
         rows: [
           { label: 'Child', value: data.childName },
           { label: 'Period', value: data.periodLabel || 'This month' },
@@ -376,8 +376,8 @@ const templates = {
       html: layout({
         brand: data.brand,
         heading: 'We miss seeing you on the app',
-        intro: 'Hello ' + (data.guardianName || 'there') + ' — a gentle note from ' + data.organisationName + '.',
-        body: '<p style="white-space:pre-wrap">' + esc(data.message || 'Your children had a wonderful week. We share photos, moments and Friday notes on the family portal — we would love you to open it when you have a minute.') + '</p>',
+        intro: 'Hello ' + (data.guardianName || 'there') + ', a gentle note from ' + data.organisationName + '.',
+        body: '<p style="white-space:pre-wrap">' + esc(data.message || 'Your children had a wonderful week. We share photos, moments and Friday notes on the family portal, we would love you to open it when you have a minute.') + '</p>',
         ctaLabel: 'Open the family portal',
         ctaUrl: appLink('/#/parent/overview?src=nudge'),
         footer: 'You are receiving this because you are linked as a guardian at ' + data.organisationName + '. If you would rather not receive these, reply to this email and we will stop.'
@@ -388,15 +388,15 @@ const templates = {
 
   parentWelcome(data) {
     return {
-      subject: 'Welcome to ' + data.organisationName + ' — you are connected',
+      subject: 'Welcome to ' + data.organisationName + ', you are connected',
       html: layout({
         brand: data.brand,
         heading: 'Welcome to ' + data.organisationName,
-        intro: 'Hello ' + (data.guardianName || 'there') + ' — your family portal is ready. From now on you will receive photos, moments and a short note every Friday about ' + (data.firstChild || 'your child') + '’s week.',
+        intro: 'Hello ' + (data.guardianName || 'there') + ', your family portal is ready. From now on you will receive photos, moments and a short note every Friday about ' + (data.firstChild || 'your child') + '’s week.',
         rows: [
-          { label: 'Notifications', value: 'Tap Enable when the app asks — it is where moments land first' },
+          { label: 'Notifications', value: 'Tap Enable when the app asks, it is where moments land first' },
           { label: 'Read receipts', value: 'Tick ✓ on a report so the teachers know it reached you' },
-          { label: 'Anything to ask', value: 'Reply to this email — we read everything' }
+          { label: 'Anything to ask', value: 'Reply to this email, we read everything' }
         ],
         ctaLabel: 'Open the family portal',
         ctaUrl: appLink('/#/parent/overview'),
@@ -411,9 +411,9 @@ const templates = {
       subject: 'Day 3 at ' + data.organisationName,
       html: layout({
         brand: data.brand,
-        heading: 'Three days in — settling beautifully',
-        intro: 'Hello ' + (data.guardianName || 'there') + ' — ' + (data.firstChild || 'your child') + ' is finding their rhythm. Paint drying racks included.',
-        body: '<p>Moments and photos from the classroom will start landing in your portal this week. If you have not enabled notifications yet, do it now — a single tap and the good stuff arrives on its own.</p>',
+        heading: 'Three days in, settling beautifully',
+        intro: 'Hello ' + (data.guardianName || 'there') + ', ' + (data.firstChild || 'your child') + ' is finding their rhythm. Paint drying racks included.',
+        body: '<p>Moments and photos from the classroom will start landing in your portal this week. If you have not enabled notifications yet, do it now, a single tap and the good stuff arrives on its own.</p>',
         ctaLabel: 'See the family portal',
         ctaUrl: appLink('/#/parent/overview'),
         footer: 'You are receiving this because you were linked as a guardian at ' + data.organisationName + '.'
@@ -428,9 +428,9 @@ const templates = {
       html: layout({
         brand: data.brand,
         heading: 'Your first week, wrapped up',
-        intro: 'Hello ' + (data.guardianName || 'there') + ' — one week down. Here is what it looked like from our side.',
+        intro: 'Hello ' + (data.guardianName || 'there') + ', one week down. Here is what it looked like from our side.',
         rows: (data.stats || []).map((s) => ({ label: s.label, value: s.value })),
-        body: '<p style="margin-top:4px;color:#46524a">If you only do one thing this weekend: open the portal and see ' + (data.firstChild || 'your child') + '’s moments — the teachers put care into every one.</p>',
+        body: '<p style="margin-top:4px;color:#46524a">If you only do one thing this weekend: open the portal and see ' + (data.firstChild || 'your child') + '’s moments, the teachers put care into every one.</p>',
         ctaLabel: 'Open the family portal',
         ctaUrl: appLink('/#/parent/overview'),
         footer: 'You are receiving this because you were linked as a guardian at ' + data.organisationName + '.'
@@ -445,18 +445,18 @@ const templates = {
       html: layout({
         brand: data.brand,
         heading: (data.childName || 'Your child') + ' is safely collected',
-        intro: 'Hello ' + (data.guardianName || 'there') + ' — ' + (data.childName || 'your child') + ' left the centre at ' + (data.time || 'today') + ' in the company of ' + (data.collectorName || 'an authorised collector') + '.',
+        intro: 'Hello ' + (data.guardianName || 'there') + ', ' + (data.childName || 'your child') + ' left the centre at ' + (data.time || 'today') + ' in the company of ' + (data.collectorName || 'an authorised collector') + '.',
         rows: [
-          { label: 'Collected by', value: data.collectorName || '—' },
-          { label: 'Relationship', value: data.relationship || '—' },
-          { label: 'Verified by', value: data.verificationLabel || '—' },
-          { label: 'Time', value: data.time || '—' }
+          { label: 'Collected by', value: data.collectorName || 'None' },
+          { label: 'Relationship', value: data.relationship || 'None' },
+          { label: 'Verified by', value: data.verificationLabel || 'None' },
+          { label: 'Time', value: data.time || 'None' }
         ],
         ctaLabel: 'See the full record',
         ctaUrl: appLink('/#/parent/attendance?src=collection'),
-        footer: 'You are receiving this because you are linked as a guardian at ' + data.organisationName + '. If something about this does not feel right, reply now — we would rather know.'
+        footer: 'You are receiving this because you are linked as a guardian at ' + data.organisationName + '. If something about this does not feel right, reply now, we would rather know.'
       }),
-      text: plain([data.childName + ' was collected by ' + data.collectorName, 'Relationship: ' + (data.relationship || '—'), 'Verified by: ' + (data.verificationLabel || '—'), 'Time: ' + (data.time || '—')])
+      text: plain([data.childName + ' was collected by ' + data.collectorName, 'Relationship: ' + (data.relationship || 'None'), 'Verified by: ' + (data.verificationLabel || 'None'), 'Time: ' + (data.time || 'None')])
     };
   },
 
@@ -466,19 +466,19 @@ const templates = {
       html: layout({
         brand: data.brand,
         heading: 'An override was recorded at the gate',
-        intro: 'Hello ' + (data.guardianName || 'there') + ' — ' + (data.overriderName || 'a member of the team') + ' released ' + (data.childName || 'your child') + ' to ' + (data.collectorName || 'a collector') + ' outside the standard checks.',
+        intro: 'Hello ' + (data.guardianName || 'there') + ', ' + (data.overriderName || 'a member of the team') + ' released ' + (data.childName || 'your child') + ' to ' + (data.collectorName || 'a collector') + ' outside the standard checks.',
         rows: [
-          { label: 'Released to', value: data.collectorName || '—' },
-          { label: 'Override reason', value: data.overrideReason || '—' },
-          { label: 'Override by', value: data.overriderName || '—' },
-          { label: 'Time', value: data.time || '—' }
+          { label: 'Released to', value: data.collectorName || 'None' },
+          { label: 'Override reason', value: data.overrideReason || 'None' },
+          { label: 'Override by', value: data.overriderName || 'None' },
+          { label: 'Time', value: data.time || 'None' }
         ],
         body: '<p>We are telling you in plain language because we never hide a lapse from the person who most deserves to know. If this was not expected, reply to this email or call the centre now.</p>',
         ctaLabel: 'See the full record',
         ctaUrl: appLink('/#/parent/attendance?src=collection'),
         footer: 'You are receiving this because you are linked as a guardian at ' + data.organisationName + '.'
       }),
-      text: plain(['Override at the gate', data.childName + ' was collected by ' + data.collectorName, 'Reason: ' + (data.overrideReason || '—'), 'By: ' + (data.overriderName || '—')])
+      text: plain(['Override at the gate', data.childName + ' was collected by ' + data.collectorName, 'Reason: ' + (data.overrideReason || 'None'), 'By: ' + (data.overriderName || 'None')])
     };
   },
 
@@ -499,7 +499,7 @@ const templates = {
 
   subscriptionReminder(data) {
     return {
-      subject: 'Your Re-EL ECD subscription is overdue — ' + data.organisationName,
+      subject: 'Your Re-EL ECD subscription is overdue, ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'Subscription payment due',
@@ -544,7 +544,7 @@ const templates = {
 
   paymentReceipt(data) {
     return {
-      subject: 'Payment received — ' + data.organisationName,
+      subject: 'Payment received, ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'Thank you, payment received',
@@ -565,7 +565,7 @@ const templates = {
 
   applicationFee(data) {
     return {
-      subject: 'Application fee for ' + (data.childName || 'your child') + ' — ' + data.organisationName,
+      subject: 'Application fee for ' + (data.childName || 'your child') + ', ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'Application fee',
@@ -589,7 +589,7 @@ const templates = {
 
   incidentAlert(data) {
     return {
-      subject: '[' + String(data.severity).toUpperCase() + '] Incident reported — ' + data.learnerName,
+      subject: '[' + String(data.severity).toUpperCase() + '] Incident reported, ' + data.learnerName,
       html: layout({
         brand: data.brand,
         heading: 'Incident reported',
@@ -660,7 +660,7 @@ const templates = {
 
   enrolmentConfirmed(data) {
     return {
-      subject: 'Welcome to ' + data.organisationName + ' — ' + data.childName + ' is enrolled',
+      subject: 'Welcome to ' + data.organisationName + ', ' + data.childName + ' is enrolled',
       html: layout({
         brand: data.brand,
         heading: 'Enrolment confirmed',
@@ -702,7 +702,7 @@ const templates = {
 
   incidentGuardianNotice(data) {
     return {
-      subject: 'Update about ' + data.childName + ' — ' + data.organisationName,
+      subject: 'Update about ' + data.childName + ', ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'A note about your child',
@@ -774,7 +774,7 @@ const templates = {
           (data.centre || 'your centre') + '.',
         rows: [
           { label: 'Reason', value: data.reason || 'Support request' },
-          { label: 'Support case', value: data.caseId || '—' },
+          { label: 'Support case', value: data.caseId || 'None' },
           { label: 'Access ends', value: data.expiresAt ? new Date(data.expiresAt).toLocaleString('en-ZA') : 'within 30 minutes' }
         ],
         ctaLabel: 'View the platform access log',
@@ -857,7 +857,7 @@ const templates = {
 
   manualPaymentReceipt(data) {
     return {
-      subject: 'Payment recorded — ' + data.organisationName,
+      subject: 'Payment recorded, ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'Payment recorded',
@@ -882,7 +882,7 @@ const templates = {
     const overdue = Number(data.daysOverdue || 0) > 0;
     return {
       subject: (overdue ? 'Overdue: invoice ' : 'Reminder: invoice ') + data.invoiceNumber +
-        ' — ' + data.organisationName,
+        ', ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: overdue ? 'Invoice overdue' : 'Friendly payment reminder',
@@ -905,7 +905,7 @@ const templates = {
   statementReady(data) {
     const count = Number(data.invoiceCount || 0);
     return {
-      subject: 'Your account statement — ' + data.organisationName,
+      subject: 'Your account statement, ' + data.organisationName,
       html: layout({
         brand: data.brand,
         heading: 'Your account statement',

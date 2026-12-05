@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Magic writing — handwriting and shape recognition for the whiteboard.
+ * Magic writing, handwriting and shape recognition for the whiteboard.
  *
  * No network calls and no model downloads: everything runs in the browser.
  * Shapes are recognised from geometry (closedness, corners, circularity) and

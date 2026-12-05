@@ -1,6 +1,6 @@
 # Security Incident & Breach Response Procedure
 
-**Status: DRAFT — requires approval by Re-EL ECD's Information Officer (or Deputy) and review by a South African attorney before adoption.** This is an operational procedure, not legal advice.
+**Status: DRAFT, requires approval by Re-EL ECD's Information Officer (or Deputy) and review by a South African attorney before adoption.** This is an operational procedure, not legal advice.
 
 ## Scenario this answers
 
@@ -12,7 +12,7 @@ This document describes exactly what happens, in order, who does what, and what 
 
 - The **centre** is the **responsible party** for the learner, guardian and staff information it enters. Its **Information Officer (IO) or Deputy Information Officer** must notify the **Information Regulator** and the affected **data subjects**.
 - **Re-EL ECD Technologies (Pty) Ltd** is normally an **operator** (processor) of that information. When Re-EL becomes aware of a security compromise affecting a centre, it must **immediately notify the centre**, and give the centre the information it needs to notify the Regulator and data subjects.
-- Re-EL only notifies the Regulator directly where Re-EL itself is the responsible party — for example, a compromise of its own platform account or billing data.
+- Re-EL only notifies the Regulator directly where Re-EL itself is the responsible party, for example, a compromise of its own platform account or billing data.
 - Re-EL must never notify parents/guardians on a centre's behalf unless the centre asks it to in writing and the centre remains responsible for the content and timing.
 
 **Clock starts at T0** = the moment there are reasonable grounds to believe personal information was accessed or acquired without authorisation. The compromise does not have to be confirmed before reporting starts. A full investigation is not a precondition. If there is a delay, the reason must be recorded and explained in the notification.
@@ -37,7 +37,7 @@ This document describes exactly what happens, in order, who does what, and what 
 2. **Record T0.** Write down when the incident was first noticed, who noticed it, and what was observed. Do not wait for certainty.
 3. **Appoint an incident lead.** Re-EL: engineering lead + Information Officer. Centre: owner/principal + safeguarding lead. One person owns the incident log; one person owns communications.
 4. **Open the incident record** (see template A). Give it an incident number.
-5. **Triage questions** — answer in writing as facts arrive:
+5. **Triage questions**, answer in writing as facts arrive:
    - What happened and how was it discovered?
    - Which system/tenant was affected; was access still active at discovery?
    - Which categories of personal information were involved (children's information, medical/special personal information, guardian contact details, finance)?
@@ -52,12 +52,12 @@ This document describes exactly what happens, in order, who does what, and what 
 
 Do these in order, recording each action and its time:
 
-1. **Preserve first, then contain** — if containment would destroy volatile evidence, capture it first (step 3).
+1. **Preserve first, then contain**, if containment would destroy volatile evidence, capture it first (step 3).
 2. **Revoke the account's sessions** and all active impersonation sessions (`revokeAllSessions`, impersonation cookie revocation).
 3. **Disable or suspend the affected user** (or all users in the affected centre if scope is unclear). Suspension immediately revokes sessions across branches.
 4. **Rotate credentials** for any exposed API keys, R2 tokens, TOTP secrets or PayFast credentials; invalidate reset and verification tokens for affected accounts.
-5. **Block the source** — rate-limit or block offending IPs at the edge/WAF, and disable public signup or the affected public endpoint if it is the entry point.
-6. **Close the path** — patch the vulnerability, remove the malicious artefact, and verify no persistence remains (new users, new roles, new API tokens, changed settings).
+5. **Block the source**, rate-limit or block offending IPs at the edge/WAF, and disable public signup or the affected public endpoint if it is the entry point.
+6. **Close the path**, patch the vulnerability, remove the malicious artefact, and verify no persistence remains (new users, new roles, new API tokens, changed settings).
 7. **Verify containment** with a second person before declaring access closed. Write the verification result into the incident record.
 8. **Do not** delete records, wipe logs or rebuild systems until the evidence register is complete.
 
@@ -71,13 +71,13 @@ Do these in order, recording each action and its time:
 2. **Export to immutable storage** with a dated folder per incident number. Take a database snapshot before any destructive migration or cleanup.
 3. **Keep a chain of custody:** who collected each artefact, when, from where, its hash, and who accessed it afterwards. Limit access to the incident team.
 4. **Do not search personal data more widely than necessary.** Evidence handling is itself processing of personal information.
-5. **Preserve privileged material** carefully — legal advice and law-enforcement correspondence may be privileged; label it accordingly.
+5. **Preserve privileged material** carefully, legal advice and law-enforcement correspondence may be privileged; label it accordingly.
 
 Evidence register fields: artefact · source · time range · collected by · hash · storage location · accessed by · retained until.
 
 ## 4. Informing the affected centre
 
-1. **Timing:** Re-EL notifies the centre **immediately** once it is aware of a suspected or confirmed compromise affecting that centre — before the investigation is complete. Further information follows as it is established.
+1. **Timing:** Re-EL notifies the centre **immediately** once it is aware of a suspected or confirmed compromise affecting that centre, before the investigation is complete. Further information follows as it is established.
 2. **Channel:** written notice by email to the owner/principal (plus in-app notification where available), with a phone call for high-risk incidents. Record the time and method.
 3. **Minimum content:**
    - that a security compromise is suspected/confirmed and when it occurred or was discovered;
@@ -86,7 +86,7 @@ Evidence register fields: artefact · source · time range · collected by · ha
    - what Re-EL has already done to contain it;
    - what the centre must do now (see below);
    - who at Re-EL to contact, and a commitment to provide updates.
-4. **Tell the centre clearly that it must notify** the Information Regulator and affected data subjects — Re-EL cannot do this for them. Point them to section 6 and to the official guidance.
+4. **Tell the centre clearly that it must notify** the Information Regulator and affected data subjects, Re-EL cannot do this for them. Point them to section 6 and to the official guidance.
 5. **Ask the centre to confirm** its Information Officer/Deputy details, and whether law enforcement or DSD/DBE has been engaged.
 
 Template B (centre notice) is below.
@@ -94,7 +94,7 @@ Template B (centre notice) is below.
 ## 5. Determining which individuals are affected
 
 1. Scope by tenant (`organisation_id`), then by records the attacker could actually reach: learners, guardians, staff, linked medical records, attendance, observations, documents, invoices and media.
-2. Establish, per record, whether there are **reasonable grounds to believe** the information was accessed or acquired by an unauthorised person. Reasonable grounds is enough — proof of actual viewing is not required.
+2. Establish, per record, whether there are **reasonable grounds to believe** the information was accessed or acquired by an unauthorised person. Reasonable grounds is enough, proof of actual viewing is not required.
 3. List data categories separately: identity, contact details, dates of birth, medical/allergy notes (special personal information), photos, finance, and any other special personal information.
 4. Count affected individuals and, where possible, identify them. If identities cannot be established, record why and keep the reasoning.
 5. Note the consequences that could follow for each category (identity theft, targeted contact, exposure of health information, custody or safeguarding risk).
@@ -108,7 +108,7 @@ Template B (centre notice) is below.
 1. **Notify the Information Regulator** as soon as reasonably possible after discovery, using the current prescribed **Security Compromise Notification Form** and guidance, lodged through the Regulator's **eServices portal**. If the portal is unavailable, confirm the alternative channel in the current guidance and keep proof of submission.
    - The form asks for: date of compromise and date of reporting; type of compromise; incident description; type of personal information (children's, special personal information, identifiers, other); number of affected data subjects and method of notification; possible consequences; measures taken or planned; recommended mitigation steps for data subjects; identity of the unauthorised person if known; and whether the compromise is confirmed or alleged.
    - Save the acknowledgement and reference number.
-2. **Notify affected data subjects in writing** — letter, email, prominent website notice, or media notice, as directed by the Regulator. The notice must give enough information to take protective measures:
+2. **Notify affected data subjects in writing**, letter, email, prominent website notice, or media notice, as directed by the Regulator. The notice must give enough information to take protective measures:
    - what happened and when;
    - the possible consequences;
    - measures the centre has taken or will take;
@@ -146,7 +146,7 @@ Official guidance (check for the current version before each incident):
 
 ---
 
-## Template A — internal incident record
+## Template A, internal incident record
 
 ```
 Incident number:        T0 (discovery):        Discovered by:
@@ -161,10 +161,10 @@ Root cause:             Corrective actions (owner / due / verified):
 Lessons / follow-up:    Record closed by / date:
 ```
 
-## Template B — notice to the centre (from Re-EL as operator)
+## Template B, notice to the centre (from Re-EL as operator)
 
 ```
-Subject: Security incident affecting [Centre name] — immediate action required
+Subject: Security incident affecting [Centre name], immediate action required
 
 Hello [name],
 
@@ -190,7 +190,7 @@ We will keep you updated as facts are confirmed. Contact: privacy@re-el.co.za.
 [Name], [role], Re-EL ECD
 ```
 
-## Template C — data-subject notice (centre to send)
+## Template C, data-subject notice (centre to send)
 
 ```
 Subject: Important information about your child's records

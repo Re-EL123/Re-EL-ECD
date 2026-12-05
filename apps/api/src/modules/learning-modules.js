@@ -231,7 +231,7 @@ function register(router) {
     sections.push({
       heading: 'How to use this guide',
       paragraphs: [
-        'This guide walks you through ' + module.title + ' in the order children will experience it. Plans build on one another, so run them in sequence where you can, and trust the children\'s pace — repeating a plan or stretching one over two weeks is a normal, healthy choice.',
+        'This guide walks you through ' + module.title + ' in the order children will experience it. Plans build on one another, so run them in sequence where you can, and trust the children\'s pace, repeating a plan or stretching one over two weeks is a normal, healthy choice.',
         'Every plan is play-based and links back to observable NCF outcomes. Record observations as you go; they feed the progress report automatically.' + (isOfficialModule ? ' This module is an official NCF pack: the activities, approaches and wording are ready to use as they are.' : '')
       ]
     });
@@ -241,12 +241,12 @@ function register(router) {
       paragraphs: plans.map((plan, index) => (index + 1) + '. ' + plan.title + (plan.theme ? ' (' + plan.theme + ')' : ''))
     });
     for (const [index, plan] of plans.entries()) {
-      const lines = ['Theme: ' + (plan.theme || '—') + '.'];
+      const lines = ['Theme: ' + (plan.theme || 'None') + '.'];
       const linked = (plan.objective_ids || []).map((id) => objectiveById.get(id)).filter(Boolean);
       if (linked.length) {
         lines.push('Outcomes this plan works towards:');
         for (const objective of linked) {
-          lines.push('  ' + objective.code + ' — ' + objective.description);
+          lines.push('  ' + objective.code + ', ' + objective.description);
         }
       }
       if (plan.preparation_notes) lines.push('Preparation: ' + plan.preparation_notes);
@@ -256,18 +256,18 @@ function register(router) {
       heading: 'NCF alignment',
       paragraphs: [
         'This pack aligns to the National Curriculum Framework for Children from Birth to Four (© Department of Basic Education, 2015). It is a play-based guide, not a prescriptive curriculum: adapt pacing, materials and language to the children in front of you.',
-        'A skill without an observation is not treated as a developmental concern — it simply has not been seen yet. Observe generously, record what you see, and let the pattern emerge.'
+        'A skill without an observation is not treated as a developmental concern, it simply has not been seen yet. Observe generously, record what you see, and let the pattern emerge.'
       ]
     });
 
     const pdf = exportService.toDocumentPdf({
       title: module.title,
-      subtitle: 'Teacher guide' + (module.theme ? ' — ' + module.theme : ''),
+      subtitle: 'Teacher guide' + (module.theme ? ', ' + module.theme : ''),
       organisationName: org,
       intro: ['One module. ' + plans.length + ' lesson plan' + (plans.length === 1 ? '' : 's') + '. A few hours of setup. A term of joyful, purposeful play.'],
       sections,
       updatedAt: module.updated_at || new Date().toISOString(),
-      footer: 'Re-EL ECD — ' + org + ' · Official NCF pack (© DBE, 2015)'
+      footer: 'Re-EL ECD, ' + org + ' · Official NCF pack (© DBE, 2015)'
     });
     ctx.rawResponse = true;
     ctx.res.statusCode = 200;

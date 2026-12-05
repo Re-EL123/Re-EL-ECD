@@ -6,7 +6,7 @@
  * Book Dash defaults (CC BY 4.0) are stored in the platform organisation's
  * settings so every centre receives them. Centres can add their own books,
  * and platform admins can publish more books for everyone. Only metadata and
- * short media-proxy URLs live here — the PDFs are stored in R2.
+ * short media-proxy URLs live here, the PDFs are stored in R2.
  */
 
 const { validate } = require('../../../../packages/contracts/validate');

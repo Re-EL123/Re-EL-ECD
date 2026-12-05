@@ -1,5 +1,5 @@
 -- ============================================================================
--- The Gate — one QR, one scan, one tap. Transport drivers and family collectors
+-- The Gate, one QR, one scan, one tap. Transport drivers and family collectors
 -- are the same verified people in the same table; the only difference is a tag.
 -- ============================================================================
 

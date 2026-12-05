@@ -69,7 +69,7 @@ function columnWidths(columns, rows) {
 
 function csvCell(value) {
   let text = value === undefined || value === null ? '' : String(value);
-  // Spreadsheet formula injection guard — cells that start with =, +, - or @
+  // Spreadsheet formula injection guard, cells that start with =, +, - or @
   // execute as formulas in Excel; prefix with an apostrophe.
   if (/^[=+\-@]/.test(text)) text = "'" + text;
   return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
@@ -291,7 +291,7 @@ function columnLetter(index) {
 function pdfText(value) {
   // A conservative WinAnsi-ish mapping. Anything unsupported becomes '?'.
   const map = {
-    '‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...',
+    '‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', ', ': '-', '…': '...',
     '•': '-', ' ': ' ', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'á': 'a', 'à': 'a', 'â': 'a',
     'ä': 'a', 'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', 'ó': 'o', 'ò': 'o', 'ô': 'o', 'ö': 'o',
     'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ñ': 'n', 'ç': 'c', 'š': 's', 'ž': 'z', 'ć': 'c', 'ď': 'd', 'ř': 'r',
@@ -299,7 +299,7 @@ function pdfText(value) {
   };
   return String(value === undefined || value === null ? '' : value)
     .replace(/[\r\n\t]+/g, ' ')
-    .replace(/[‘’“”–—…• ]/g, (ch) => map[ch] !== undefined ? map[ch] : '?')
+    .replace(/[‘’“”–, …• ]/g, (ch) => map[ch] !== undefined ? map[ch] : '?')
     .replace(/[^\x20-\x7E]/g, (ch) => (map[ch] !== undefined ? map[ch] : '?'));
 }
 

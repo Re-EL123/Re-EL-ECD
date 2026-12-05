@@ -5,13 +5,13 @@
  *
  * A small, dependency-light animation layer for the shell:
  *
- *   springEase / springLinear   Spring & physics-based timing — integrates a
+ *   springEase / springLinear   Spring & physics-based timing, integrates a
  *                               damped harmonic oscillator (stiffness, damping,
  *                               mass, initial velocity) into either a function
  *                               or a CSS linear() easing string.
  *   keyframes(el, frames, opts) Keyframe animator on top of the Web Animations
  *                               API with spring easing and automatic cleanup.
- *   phase(el, phases, opts)     Phase animator — runs sequential phases
+ *   phase(el, phases, opts)     Phase animator, runs sequential phases
  *                               (enter → hold → exit), each with its own
  *                               keyframes, spring settings and delay.
  *   windowIn / windowOut        Zoom-in / window transitions for overlays
@@ -326,7 +326,7 @@
   }
 
   /**
-   * Shared-element (hero) transition — FLIP from a source rect to a target
+   * Shared-element (hero) transition, FLIP from a source rect to a target
    * element, so a tapped row appears to grow into the sheet/detail view.
    */
   function hero(fromEl, toEl, options) {

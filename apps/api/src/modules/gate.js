@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * The Gate — one QR, one scan, one tap.
+ * The Gate, one QR, one scan, one tap.
  *
  * The centre prints one QR (Settings → Gate QR). A collector scans it with
  * their phone, types their name + PIN (set by the parent), and the page lists
@@ -10,7 +10,7 @@
  *  - "Arriving"  → drop-off: attendance flips to present instantly with the
  *                  verified bringer recorded. No staff action.
  *  - "Collecting" → records a verified arrival (gate_scans). The child is
- *                  NOT marked gone — staff still taps Release on the
+ *                  NOT marked gone, staff still taps Release on the
  *                  attendance screen. That tap is the only thing that
  *                  flips the register to collected.
  *
@@ -77,7 +77,7 @@ async function authenticateCollector(db, org, body) {
     }
   }
   if (!matched.length && !guardianMatches.length) {
-    // Intentionally vague — never reveal which part was wrong.
+    // Intentionally vague, never reveal which part was wrong.
     throw new AppError('UNAUTHENTICATED', null, 'That name or PIN does not match anyone cleared for this centre.');
   }
   if (matched.length) {
@@ -121,7 +121,7 @@ async function assertLinkedLearner(db, org, matched, learnerId) {
   );
   if (!learner) throw new AppError('NOT_FOUND');
   if (!learnerIdsOf(matched).includes(learner.id)) {
-    throw new AppError('FORBIDDEN', null, 'This child is not on your cleared list — ask their parent to add you for ' + learner.first_name + '.');
+    throw new AppError('FORBIDDEN', null, 'This child is not on your cleared list, ask their parent to add you for ' + learner.first_name + '.');
   }
   if (learner.status !== 'enrolled') fail('CONFLICT', null, 'This child is not enrolled.');
   return learner;
@@ -200,7 +200,7 @@ function register(router) {
       ? ['brought_by_guardian_id', collector.guardian_id]
       : ['brought_by_collector_id', collector.id];
     if (existing && existing.check_in_at) {
-      // Already signed in today — idempotent: fill in the verified bringer if
+      // Already signed in today, idempotent: fill in the verified bringer if
       // the record so far has none (e.g. "mark all present" beat them to it).
       wasAlreadyIn = true;
       await ctx.db.query(
@@ -211,7 +211,7 @@ function register(router) {
       );
     } else if (existing) {
       // A row exists but was never checked in (absent / excused / expected /
-      // bulk "mark all present" with no time). Flip it to present in place —
+      // bulk "mark all present" with no time). Flip it to present in place, 
       // the daily row is unique per learner, so never insert a second one.
       await ctx.db.query(
         `UPDATE learner_attendance
@@ -237,7 +237,7 @@ function register(router) {
   }, { public: true });
 
   // Collection: record the verified arrival only. The register stays "present"
-  // until a staff member taps Release — an accidental morning tap cannot send
+  // until a staff member taps Release, an accidental morning tap cannot send
   // a child home on paper.
   router.post('/gate/:slug/collect', async (ctx) => {
     const limit = rateLimit('gate-collect:' + ctx.ip, 20, 10 * 60 * 1000);
@@ -258,7 +258,7 @@ function register(router) {
       'SELECT * FROM learner_attendance WHERE learner_id = $1 AND attendance_date = CURRENT_DATE', [learner.id]
     );
     if (!attendance || !attendance.check_in_at) {
-      fail('CONFLICT', null, learner.first_name + ' is not signed in yet — tap Arriving at drop-off first.');
+      fail('CONFLICT', null, learner.first_name + ' is not signed in yet, tap Arriving at drop-off first.');
     }
     if (attendance.check_out_at) {
       fail('CONFLICT', null, learner.first_name + ' has already gone home today.');
@@ -304,7 +304,7 @@ function register(router) {
     return { pending };
   }, { permission: 'collections.record.daycare' });
 
-  // Staff confirms release — the only path that flips the register to
+  // Staff confirms release, the only path that flips the register to
   // collected. Custody holds and already-gone children are blocked here too,
   // because hours may pass between the scan and the release.
   router.post('/gate/scans/:id/release', async (ctx) => {
@@ -317,13 +317,13 @@ function register(router) {
     if (!scan) throw new AppError('NOT_FOUND');
     if (scan.released_at) fail('CONFLICT', null, 'This arrival was already released.');
     if (scan.collection_hold_reason) {
-      fail('CONFLICT', null, 'A custody hold is on this child — collection is blocked until management clears it.');
+      fail('CONFLICT', null, 'A custody hold is on this child, collection is blocked until management clears it.');
     }
     const attendance = await ctx.db.one(
       'SELECT * FROM learner_attendance WHERE learner_id = $1 AND attendance_date = CURRENT_DATE', [scan.learner_id]
     );
     if (!attendance || !attendance.check_in_at) {
-      fail('CONFLICT', null, scan.first_name + ' is not signed in today — check the register first.');
+      fail('CONFLICT', null, scan.first_name + ' is not signed in today, check the register first.');
     }
     if (attendance.check_out_at) {
       fail('CONFLICT', null, scan.first_name + ' has already been collected today.');

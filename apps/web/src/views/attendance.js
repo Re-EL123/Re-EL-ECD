@@ -50,7 +50,7 @@
         R.exportButtons('/exports/attendance', 'from=' + encodeURIComponent(range.from) + '&to=' + encodeURIComponent(range.to)) +
         '<button class="btn btn-ghost btn-sm" @click="downloadExport(\'/exports/attendance?format=pdf&from=' + R.attr(page.date) + '&to=' + R.attr(page.date) + '\')" title="Download today’s register as a single printable PDF">' + R.icon('printer') + ' Print register</button>' +
         (canRecord ? '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'register\')">' + R.icon('clipboard-list') + ' Record register</button>' +
-          (Number(summary.unmarked) > 0 ? '<button class="btn btn-secondary btn-sm" @click="markAllExpectedPresent()" title="Mark every expected, unrecorded child present — you can undo for a few seconds">' + R.icon('check-check') + ' Mark all expected present</button>' : '') : '')) +
+          (Number(summary.unmarked) > 0 ? '<button class="btn btn-secondary btn-sm" @click="markAllExpectedPresent()" title="Mark every expected, unrecorded child present, you can undo for a few seconds">' + R.icon('check-check') + ' Mark all expected present</button>' : '') : '')) +
         '<div class="grid grid-4 section">' +
         R.statCard({ label: 'Expected', value: R.number(rows.length), icon: 'users', foot: R.date(page.date) }) +
         R.statCard({ label: 'Present', value: R.number(summary.present), icon: 'check-circle', foot: (() => { const marked = Number(summary.marked) || 0; return (marked ? R.percent(Math.round(((Number(summary.present) || 0) / marked) * 100)) + ' attendance' : 'Nothing marked yet'); })() }) +
@@ -60,7 +60,7 @@
         (unverified > 0 && isToday ? '<div class="section"></div><div class="card" style="border:1px solid var(--sun-300);background:var(--sun-50)">' +
           '<div class="row" style="gap:10px;align-items:center">' +
           '<span class="badge badge-sun" style="white-space:nowrap">' + R.number(unverified) + ' unverified drop-off' + (unverified === 1 ? '' : 's') + '</span>' +
-          '<span class="muted small" style="flex:1">These children were walked in by an adult nobody could name. Fix the bringer on each row — the gate checks collectors against this list.</span>' +
+          '<span class="muted small" style="flex:1">These children were walked in by an adult nobody could name. Fix the bringer on each row, the gate checks collectors against this list.</span>' +
           '</div></div>' : '') +
         this.renderGatePanel(ctx, page, canRelease) +
         R.tabs(tabs, activeTab) +
@@ -80,7 +80,7 @@
             R.avatar(scan, scan.collector_name || (scan.first_name + ' ' + (scan.last_name || '')), { size: 48, tip: (scan.first_name + ' ' + (scan.last_name || '')).trim() + (scan.classroom_name ? ' · ' + scan.classroom_name : '') + ' · awaiting release' }) +
             '<div style="flex:1;min-width:0"><div class="strong" style="font-size:0.9rem">' + R.esc(scan.collector_name) + '</div>' +
             '<div class="muted small">' + R.esc(scan.first_name + ' ' + (scan.last_name || '')) + (scan.classroom_name ? ' · ' + R.esc(scan.classroom_name) : '') + (scan.collector_type === 'driver' || scan.collector_type === 'taxi' ? ' · driver' : '') + ' · signed in ' + R.time(scan.confirmed_at) + (scan.source === 'parent_app' ? ' <span class="badge badge-sky" style="font-size:0.62rem">verified in app</span>' : '') + '</div></div>' +
-            (scan.on_hold ? '<span class="badge badge-danger">Hold — blocked</span>' : '') +
+            (scan.on_hold ? '<span class="badge badge-danger">Hold, blocked</span>' : '') +
             (scan.check_out_at
               ? '<span class="badge badge-green" style="white-space:nowrap">' + R.icon('check') + ' Already collected</span>'
               : '<button class="btn btn-primary btn-sm" @click="releaseScan(\'' + R.attr(scan.id) + '\')" ' + (scan.on_hold ? 'disabled' : '') + '>Release</button>') +
@@ -102,14 +102,14 @@
           : '<a class="btn btn-sm btn-secondary" href="#/app/learner-attendance?unmarked=1" title="Only the children still to record">Unmarked only</a>')) +
         R.table({ rows: regRows, pinFirst: true, columns: [
           { label: 'Child', render: (r) => '<a class="cell-strong" href="#/app/learners/' + R.attr(r.learner_id) + '">' + R.esc(r.first_name + ' ' + r.last_name) + '</a><span class="cell-sub mono">' + R.esc(r.learner_reference) + '</span>' },
-          { label: 'Classroom', render: (r) => R.esc(r.classroom_name || '—') },
+          { label: 'Classroom', render: (r) => R.esc(r.classroom_name || 'None') },
           { label: 'In by', render: (r) => {
               if (!r.attendance_id) return '<span class="muted small">Not checked in</span>';
               const id = r.attendance_id;
               const childId = r.learner_id;
               const firstName = r.first_name;
               const unverified = Boolean(r.brought_by_unverified);
-              // A recorded adult is the record — show it. Only the missing
+              // A recorded adult is the record, show it. Only the missing
               // or flagged-unverified ones need action.
               if (r.brought_by_name && !unverified) return '<span class="cell-strong">' + R.esc(r.brought_by_name) + '</span>';
               const picker =
@@ -151,12 +151,12 @@
           { label: 'Status', render: (r) => r.attendance_status ? R.badge(r.attendance_status) : '<span class="badge badge-muted">Unmarked</span>' },
           { label: 'In', render: (r) => R.time(r.check_in_at) },
           { label: 'Out', render: (r) => R.time(r.check_out_at) },
-          { label: 'Collected by', render: (r) => r.collected_by_name ? '<span class="cell-strong">' + R.esc(r.collected_by_name) + '</span>' : '<span class="muted small">—</span>' },
+          { label: 'Collected by', render: (r) => r.collected_by_name ? '<span class="cell-strong">' + R.esc(r.collected_by_name) + '</span>' : '<span class="muted small">, </span>' },
           { label: 'Note', render: (r) => R.esc(r.absence_reason || '') },
           { label: '', align: 'right', render: (r) => {
             if (!canRecord) return '';
             if (!r.attendance_id) {
-              // Past dates have no live gate — mark presence historically
+              // Past dates have no live gate, mark presence historically
               // instead of running the today-only check-in + bringer flow.
               if (!isToday) {
                 return '<div class="btn-group">' +
@@ -198,7 +198,7 @@
               '</div>';
             }
             if (r.check_in_at && !r.check_out_at) {
-              // Release only where a verified gate scan is waiting — the
+              // Release only where a verified gate scan is waiting, the
               // register has no silent check-out path. Past dates have no
               // live gate state; they are history, not a queue.
               if (!isToday) return '<span class="muted small">Not collected</span>';
@@ -209,13 +209,13 @@
               if (pendingScan) return '<span class="badge badge-sun" style="white-space:nowrap">At the gate</span>';
               // Escape hatch for the deadlock when no collector can scan
               // (phone dead, PIN forgotten): a named, reasoned, audited
-              // release — never a silent check-out.
+              // release, never a silent check-out.
               if (canManageRelease) {
                 return '<button class="btn btn-ghost btn-sm" style="white-space:nowrap" @click="openViewModal(\'manualRelease\',\'' + R.attr(r.attendance_id) + '\')">' + R.icon('key') + ' Release without QR</button>';
               }
               return '<span class="muted small">Waiting on the gate QR</span>';
             }
-            // The Status column already says collected/recorded — no echo.
+            // The Status column already says collected/recorded, no echo.
             return '';
           } }
         ], emptyTitle: 'No children to show', emptyMessage: 'Adjust the date or filters, or enrol a learner first.' });
@@ -278,7 +278,7 @@
       return R.card('Attendance corrections', R.table({ rows: page.adjustments || [], columns: [
         { label: 'Child', render: (a) => R.esc((a.first_name || '') + ' ' + (a.last_name || '')) + '<span class="cell-sub">' + R.date(a.attendance_date) + '</span>' },
         { label: 'Reason', render: (a) => R.esc(R.truncate(a.reason, 80)) },
-        { label: 'Requested by', render: (a) => R.esc(a.requested_by_name || '—') },
+        { label: 'Requested by', render: (a) => R.esc(a.requested_by_name || 'None') },
         { label: 'Status', render: (a) => R.badge(a.status) },
         { label: '', align: 'right', render: (a) => a.status === 'pending' ? '<div class="btn-group">' +
           '<button class="btn btn-sm btn-primary" @click="act(\'POST\',\'/learner-attendance/adjustments/' + R.attr(a.id) + '/approve\',{decision:\'approved\'},{successMessage:\'Adjustment approved\'})">Approve</button>' +
@@ -289,12 +289,12 @@
     openModal(ctx, name, id) {
       if (name === 'markAllPresent') {
         ctx.openModal({
-          title: 'Mark all expected present — unverified',
-          description: 'Every child on the register today will be marked present without a recorded adult walking them in. Use this only if the queue was too long to field everyone — then open each row and set the actual bringer on the register afterwards.',
+          title: 'Mark all expected present, unverified',
+          description: 'Every child on the register today will be marked present without a recorded adult walking them in. Use this only if the queue was too long to field everyone, then open each row and set the actual bringer on the register afterwards.',
           endpoint: '/learner-attendance/register',
           method: 'POST',
           submitLabel: 'Mark all unverified',
-          successMessage: 'Marked — update bringers on the register before the gate.',
+          successMessage: 'Marked, update bringers on the register before the gate.',
           fields: [
             { name: 'date', label: 'Date', type: 'date', required: true, value: (ctx.page || {}).date || R.today() },
             { name: 'status', label: 'Status', type: 'select', span: 2, value: 'present', options: ['present'] }
@@ -313,7 +313,7 @@
         const rows = ((ctx.page.register || {}).rows || []).map((r) => ({
           id: r.learner_id, first_name: r.first_name, last_name: r.last_name, classroom_name: r.classroom_name
         }));
-        // Preselect the children still unmarked — re-submitting children who
+        // Preselect the children still unmarked, re-submitting children who
         // are already checked in would ask the server to skip them.
         const preselect = ((ctx.page.register || {}).rows || []).filter((r) => !r.attendance_id).map((r) => r.learner_id);
         ctx.openModal({
@@ -321,7 +321,7 @@
           endpoint: '/learner-attendance/register',
           submitLabel: 'Save register',
           size: 'wide',
-          description: 'Choose the children and one status for the whole group. Children already checked in are skipped — use Corrections to change them.',
+          description: 'Choose the children and one status for the whole group. Children already checked in are skipped, use Corrections to change them.',
           fields: [
             { name: 'date', label: 'Date', type: 'date', required: true, value: (ctx.page || {}).date || R.today() },
             { name: 'status', label: 'Status', type: 'select', required: true, value: 'present', options: STATUSES.map((s) => ({ value: s, label: R.titleCase(s) })) },
@@ -337,16 +337,16 @@
         const child = row.first_name || 'this child';
         ctx.openModal({
           title: 'Release ' + child + ' without the QR',
-          description: 'Use this only when no collector can scan. Record who takes the child, their signature, and — if they know it — the code the parent gave them. The release is recorded under your name and the parent is notified.',
+          description: 'Use this only when no collector can scan. Record who takes the child, their signature, and, if they know it, the code the parent gave them. The release is recorded under your name and the parent is notified.',
           endpoint: '/learner-attendance/record/' + id + '/manual-release',
           method: 'POST',
           submitLabel: 'Release child',
-          successMessage: 'Released — signature and custody record saved, and the parent has been notified.',
+          successMessage: 'Released, signature and custody record saved, and the parent has been notified.',
           fields: [
             { name: 'collectorName', label: 'Who is taking ' + child + ' (ask them)', type: 'text', required: true, span: 2, placeholder: 'Full name, as they tell you' },
-            { name: 'collectorPin', label: 'Parent-given code (optional)', type: 'text', span: 2, inputmode: 'numeric', maxlength: 8, placeholder: '6-digit code, if they know it', help: 'If they know the code the parent gave them it verifies them against the trusted list — otherwise leave it blank.' },
+            { name: 'collectorPin', label: 'Parent-given code (optional)', type: 'text', span: 2, inputmode: 'numeric', maxlength: 8, placeholder: '6-digit code, if they know it', help: 'If they know the code the parent gave them it verifies them against the trusted list, otherwise leave it blank.' },
             { name: 'signature', label: 'Their signature (draw on the line)', type: 'signature', required: true, span: 2 },
-            { name: 'reason', label: 'Why the QR was not used', type: 'textarea', required: true, span: 2, placeholder: 'Parent sent someone new without a phone; identity checked by signature and code…', help: 'At least 10 characters — this is written to the audit log.' }
+            { name: 'reason', label: 'Why the QR was not used', type: 'textarea', required: true, span: 2, placeholder: 'Parent sent someone new without a phone; identity checked by signature and code…', help: 'At least 10 characters, this is written to the audit log.' }
           ]
         });
       } else if (name === 'absence' && id) {

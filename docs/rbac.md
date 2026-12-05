@@ -3,7 +3,7 @@
 Re-EL ECD uses deny-by-default authorisation. Every protected API route
 declares the permission it needs; the server resolves the caller's membership,
 roles, delegations and branch scope before the handler runs. The frontend uses
-the same permission list only to decide what to show — it is never the
+the same permission list only to decide what to show, it is never the
 enforcement point.
 
 ## Permission naming
@@ -58,7 +58,7 @@ catalogue when the catalogue is seeded.
    produces a permission set plus branch scope. Results are cached for 15
    seconds per user/organisation and invalidated on access changes.
 4. The router checks the route permission (`any` or `all` semantics).
-5. Handlers re-check scope where a record is involved — for example a teacher
+5. Handlers re-check scope where a record is involved, for example a teacher
    may read only assigned learners, and a guardian only linked children.
 6. Every sensitive write records an audit event.
 

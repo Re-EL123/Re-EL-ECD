@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Re-EL ECD is an early childhood development platform for South African daycare centres — attendance, teaching, family communication, admissions and daily operations in one calm workspace.">
+  <meta name="description" content="Re-EL ECD is an early childhood development platform for South African daycare centres, attendance, teaching, family communication, admissions and daily operations in one calm workspace.">
   <meta name="keywords" content="early childhood development, ECD, daycare management, preschool software, South Africa, learner attendance, parent communication">
   <meta name="author" content="Re-EL ECD">
   <meta name="robots" content="index, follow">
@@ -20,7 +20,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/branding/apple-touch-icon.png">
   <meta property="og:title" content="Re-EL ECD | Run your ECD centre with calm, clarity and care">
-  <meta property="og:description" content="Early childhood, elevated — one calm workspace for enrolment, learning, families and finance.">
+  <meta property="og:description" content="Early childhood, elevated, one calm workspace for enrolment, learning, families and finance.">
   <meta property="og:image" content="https://ecd.re-el.co.za/assets/branding/logo-re-el-ecd.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ecd.re-el.co.za/">
@@ -28,11 +28,11 @@
   <meta property="og:locale" content="en_ZA">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Re-EL ECD | Run your ECD centre with calm, clarity and care">
-  <meta name="twitter:description" content="Early childhood, elevated — one calm workspace for enrolment, learning, families and finance.">
+  <meta name="twitter:description" content="Early childhood, elevated, one calm workspace for enrolment, learning, families and finance.">
   <meta name="twitter:image" content="https://ecd.re-el.co.za/assets/branding/logo-re-el-ecd.png">
   <!-- Security headers for hosts that cannot set them (GitHub Pages).
        script-src needs 'unsafe-inline' for inline handlers the views emit and
-       'unsafe-eval' for Alpine's expression evaluator — tightening further
+       'unsafe-eval' for Alpine's expression evaluator, tightening further
        requires migrating the views off inline handlers. The other directives
        (object-src, base-uri, form-action, upgrade-insecure-requests) still
        block whole classes of injection. -->
@@ -280,14 +280,14 @@
           <div class="empty-icon"><i :data-lucide="billingLocked ? 'lock' : 'lock'"></i></div>
           <template x-if="billingLocked">
             <div>
-              <h3>Workspace locked — subscription payment overdue</h3>
+              <h3>Workspace locked, subscription payment overdue</h3>
               <p>Your subscription payment is overdue, so this workspace is temporarily locked. Pay the outstanding subscription invoice to resume access automatically.</p>
               <div class="btn-group" style="justify-content:center;margin-top:14px;flex-wrap:wrap">
                 <button class="btn btn-primary" @click="paySubscription()"><i data-lucide="credit-card"></i> Pay and resume workspace</button>
                 <button class="btn btn-secondary" @click="navigate(true)">Refresh status</button>
                 <button class="btn btn-ghost" @click="signOut()">Sign out</button>
               </div>
-              <p class="muted small" style="margin-top:10px">After payment you’ll return here — use Refresh status if access hasn’t resumed yet.</p>
+              <p class="muted small" style="margin-top:10px">After payment you’ll return here, use Refresh status if access hasn’t resumed yet.</p>
             </div>
           </template>
           <template x-if="!billingLocked && suspendedWorkspace">
@@ -639,7 +639,7 @@
           </template>
         </div>
         <div class="alert alert-danger" x-show="upgradeModal.error" x-text="upgradeModal.error"></div>
-        <p class="upgrade-note"><i data-lucide="shield-check"></i> The amount shown is exactly what PayFast will charge, including the online processing fee (base price shown underneath). Annual is 12 months upfront. Your new limits apply as soon as payment is confirmed — nothing is charged on this screen.</p>
+        <p class="upgrade-note"><i data-lucide="shield-check"></i> The amount shown is exactly what PayFast will charge, including the online processing fee (base price shown underneath). Annual is 12 months upfront. Your new limits apply as soon as payment is confirmed, nothing is charged on this screen.</p>
       </div>
       <div class="modal-foot upgrade-foot">
         <button class="btn btn-secondary" @click="closeUpgradeModal()">Cancel</button>
@@ -695,7 +695,7 @@
               <template x-for="(o, oi) in lessonObjectives()" :key="o.id || oi">
                 <div class="lesson-objective"><span class="badge badge-muted" x-text="o.code || ('Objective ' + (oi + 1))"></span><span x-text="o.description || ''"></span></div>
               </template>
-              <p class="muted small" x-show="!lessonObjectives().length">No objectives linked — capture a moment to build evidence.</p>
+              <p class="muted small" x-show="!lessonObjectives().length">No objectives linked, capture a moment to build evidence.</p>
             </div>
             <div class="lesson-toolkit-card">
               <h5><i data-lucide="package"></i> Materials & setup <span class="muted small" x-text="lessonMaterials().filter(m => lessonMaterialDone(m)).length + '/' + lessonMaterials().length"></span></h5>
@@ -714,7 +714,7 @@
             </div>
             <div class="lesson-toolkit-card">
               <h5><i data-lucide="sparkles"></i> Capture a moment</h5>
-              <p class="muted small">Record evidence while the lesson is fresh — select one or more children below.</p>
+              <p class="muted small">Record evidence while the lesson is fresh, select one or more children below.</p>
               <div class="row" style="gap:8px;flex-wrap:wrap">
                 <button type="button" class="btn btn-sm btn-primary" @click="lessonCapture()"><i data-lucide="camera"></i> Capture for selected children</button>
                 <template x-for="(c, ci) in (guide && guide.block ? (guide.block.participation || []).slice(0, 6) : [])" :key="c.learnerId || ci">
@@ -762,8 +762,8 @@
                   <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
                     <span class="badge" :class="step.step_type === 'mcq' ? 'badge-sky' : (step.step_type === 'poll' ? 'badge-sun' : (step.step_type === 'dragdrop' ? 'badge-green' : 'badge-plum'))" x-text="step.step_type === 'poll' ? 'Live poll' : (step.step_type === 'mcq' ? 'Multiple choice' : (step.step_type === 'dragdrop' ? 'Match activity' : 'Whiteboard'))"></span>
                     <span class="badge badge-green" x-show="guide.session && guide.session.status !== 'closed' && step.step_type !== 'whiteboard'"><i data-lucide="radio" style="width:12px;height:12px"></i> Live</span>
-                    <span class="badge badge-sky" x-show="guide.session && guide.session.participant_mode === 'class_roster'" title="Named session — every answer is a POPIA record of a child in this classroom">Named · roster</span>
-                    <span class="badge badge-muted" x-show="guide.session && guide.session.participant_mode === 'anonymous'" title="Counts only — no child is ever identifiable">Anonymous</span>
+                    <span class="badge badge-sky" x-show="guide.session && guide.session.participant_mode === 'class_roster'" title="Named session, every answer is a POPIA record of a child in this classroom">Named · roster</span>
+                    <span class="badge badge-muted" x-show="guide.session && guide.session.participant_mode === 'anonymous'" title="Counts only, no child is ever identifiable">Anonymous</span>
                     <span class="badge badge-muted" x-show="guide.session && guide.session.status === 'closed' && step.step_type !== 'whiteboard'">Session closed</span>
                   </div>
                   <h5 style="margin:6px 0 0" x-text="step.step_type === 'whiteboard' ? (step.title || 'Interactive whiteboard') : (guideInteractive(step).question || step.title || 'Live activity')"></h5>
@@ -801,7 +801,7 @@
                     <input class="input" style="max-width:240px" placeholder="Your name (optional)" x-model="guide.participantName" x-show="!(guide.session && guide.session.participant_mode === 'class_roster')">
                     <button type="button" class="btn btn-primary" @click="guideSubmitResponse(step)" :disabled="Boolean(guidePicked(step.id) === undefined || guidePicked(step.id) === null || guidePicked(step.id) === '')"><i data-lucide="send"></i> Submit answer</button>
                   </div>
-                  <div class="muted small" style="margin-top:8px" x-show="!guide.session">Pick an answer now — start a live session when you’re ready to collect and show responses.</div>
+                  <div class="muted small" style="margin-top:8px" x-show="!guide.session">Pick an answer now, start a live session when you’re ready to collect and show responses.</div>
                   <div class="interactive-results" x-show="guideResultFor(step)">
                     <div class="row" style="justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px">
                       <div class="strong small">Live results</div>
@@ -817,7 +817,7 @@
                     <div class="stack" x-cloak x-show="guide.session && guide.session.participant_mode === 'class_roster'" style="gap:4px;margin-top:10px">
                       <div class="muted small" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:0.68rem">Who answered</div>
                       <template x-for="kid in ((guideResultFor(step) || {}).responses || [])" :key="kid.learnerId || kid.participantName">
-                        <div class="kpi-row" style="padding:2px 0"><span class="kpi-label" x-text="kid.participantName"></span><span :class="kid.correct === true ? 'badge badge-green' : (kid.correct === false ? 'badge badge-danger' : 'badge badge-muted')" x-text="kid.correct === true ? 'Correct' : (kid.correct === false ? 'Missed' : '—')"></span></div>
+                        <div class="kpi-row" style="padding:2px 0"><span class="kpi-label" x-text="kid.participantName"></span><span :class="kid.correct === true ? 'badge badge-green' : (kid.correct === false ? 'badge badge-danger' : 'badge badge-muted')" x-text="kid.correct === true ? 'Correct' : (kid.correct === false ? 'Missed' : ', ')"></span></div>
                       </template>
                     </div>
                   </div>
@@ -861,7 +861,7 @@
                     <input class="input" style="max-width:240px" placeholder="Your name (optional)" x-model="guide.participantName" x-show="!(guide.session && guide.session.participant_mode === 'class_roster')">
                     <button type="button" class="btn btn-primary" @click="guideSubmitResponse(step)"><i data-lucide="send"></i> Submit matches</button>
                   </div>
-                  <div class="muted small" style="margin-top:8px" x-show="!guide.session">Make your matches — start a live session when you’re ready to collect and see results.</div>
+                  <div class="muted small" style="margin-top:8px" x-show="!guide.session">Make your matches, start a live session when you’re ready to collect and see results.</div>
                   <div class="interactive-results" x-show="guideResultFor(step)">
                     <div class="row" style="justify-content:space-between;gap:8px;align-items:center">
                       <div class="strong small">Live results</div>
@@ -873,7 +873,7 @@
                     <div class="stack" x-cloak x-show="guide.session && guide.session.participant_mode === 'class_roster'" style="gap:4px;margin-top:8px">
                       <div class="muted small" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:0.68rem">Who matched</div>
                       <template x-for="kid in ((guideResultFor(step) || {}).responses || [])" :key="kid.learnerId || kid.participantName">
-                        <div class="kpi-row" style="padding:2px 0"><span class="kpi-label" x-text="kid.participantName"></span><span :class="kid.correct === true ? 'badge badge-green' : (kid.correct === false ? 'badge badge-danger' : 'badge badge-muted')" x-text="kid.correct === true ? 'Correct' : (kid.correct === false ? 'Missed' : '—')"></span></div>
+                        <div class="kpi-row" style="padding:2px 0"><span class="kpi-label" x-text="kid.participantName"></span><span :class="kid.correct === true ? 'badge badge-green' : (kid.correct === false ? 'badge badge-danger' : 'badge badge-muted')" x-text="kid.correct === true ? 'Correct' : (kid.correct === false ? 'Missed' : ', ')"></span></div>
                       </template>
                     </div>
                   </div>

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Nursery rhyme library — traditional, public-domain verses.
+ * Nursery rhyme library, traditional, public-domain verses.
  *
  * The titles were gathered from TunePocket's nursery-rhyme collections as a
  * reference for what centres actually use. The lyrics below are the classic

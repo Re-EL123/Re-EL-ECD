@@ -84,8 +84,8 @@
         R.filterBar('<select class="select" @change="setFilter(\'sort\',$event.target.value)" aria-label="Sort plans"><option value="created"' + (sortKey === 'created' ? ' selected' : '') + '>Newest first</option><option value="title"' + (sortKey === 'title' ? ' selected' : '') + '>Title A–Z</option><option value="status"' + (sortKey === 'status' ? ' selected' : '') + '>Status</option><option value="classroom"' + (sortKey === 'classroom' ? ' selected' : '') + '>Classroom</option></select>') +
         R.table({ rows: plans, selectable: actions.length > 0, columns: [
         { label: 'Plan', render: (p) => '<span class="cell-strong">' + R.esc(p.title) + '</span><span class="cell-sub">' + R.esc(p.theme || '') + (p.source === 'ncf' ? ' · ' : '') + '</span>' },
-        { label: 'Classroom', render: (p) => (p.source === 'ncf' ? NCF : '') + ' ' + R.esc(p.classroom_name || (isOfficialRow(p) ? 'Official' : '—')) },
-        { label: 'Module', render: (p) => p.module_id ? '<a href="#/app/modules/' + R.attr(p.module_id) + '">' + R.esc(p.module_title || 'Module') + '</a>' : '<span class="muted">—</span>' },
+        { label: 'Classroom', render: (p) => (p.source === 'ncf' ? NCF : '') + ' ' + R.esc(p.classroom_name || (isOfficialRow(p) ? 'Official' : ', ')) },
+        { label: 'Module', render: (p) => p.module_id ? '<a href="#/app/modules/' + R.attr(p.module_id) + '">' + R.esc(p.module_title || 'Module') + '</a>' : '<span class="muted">, </span>' },
         { label: 'Objectives', render: (p) => '<span class="badge badge-muted">' + ((p.objective_ids || []).length) + '</span>' },
         { label: 'Status', render: (p) => R.badge(p.status) },
         { label: 'Created', render: (p) => R.date(p.created_at) },
@@ -150,7 +150,7 @@
         { label: 'Age group', render: (o) => '<span class="badge badge-muted">' + R.esc(o.age_group || 'All ages') + '</span>' },
         { label: 'Status', render: (o) => R.badge(o.status) }
       ], emptyTitle: 'No objectives yet', emptyMessage: hasOwn
-        ? 'Objectives describe what children are learning to do. Add your first one — your framework has domains ready.'
+        ? 'Objectives describe what children are learning to do. Add your first one, your framework has domains ready.'
         : 'You do not have your own framework yet. Adapt the official NCF pack (a full framework with six domains and 72 outcomes you fully own and can edit), or create a blank one.',
         emptyAction, emptyIcon: 'target' });
     },
@@ -173,7 +173,7 @@
         ctx.openModal({ title: 'New curriculum framework', endpoint: '/curriculum/frameworks', submitLabel: 'Create framework', size: 'wide',
           description: 'Pick a template to create the domains and objectives in one go, or start from a blank framework.',
           fields: [
-            { name: 'template', label: 'Start from template', type: 'select', span: 2, options: frameworkTemplates.map((t) => ({ value: t.id, label: t.name })), help: 'The domains and objectives from the template are created for you — you can edit them afterwards.',
+            { name: 'template', label: 'Start from template', type: 'select', span: 2, options: frameworkTemplates.map((t) => ({ value: t.id, label: t.name })), help: 'The domains and objectives from the template are created for you, you can edit them afterwards.',
               onChange: (event, data) => {
                 const tpl = frameworkTemplates.find((t) => t.id === event.target.value);
                 if (!tpl) return;
@@ -239,7 +239,7 @@
         const ownFrameworks = frameworks.filter((f) => !isOfficialRow(f));
         const domains = ownFrameworks.flatMap((f) => (f.domains || []).map((d) => ({ id: d.id, name: f.name + ' · ' + d.name })));
         if (!domains.length) {
-          ctx.toast('Create your own framework first (Frameworks tab → New framework, or Adapt the official pack) — you need at least one domain before objectives can be added to it.', 'warn');
+          ctx.toast('Create your own framework first (Frameworks tab → New framework, or Adapt the official pack), you need at least one domain before objectives can be added to it.', 'warn');
           ctx.setTab('frameworks');
           return;
         }
@@ -255,8 +255,8 @@
         if (!official) { ctx.toast('The official pack is not enabled for this centre. Enable it in Settings.', 'warn'); return; }
         ctx.openConfirm(
           'Adapt the official NCF pack',
-          'This copies the entire official starter framework — six domains and all their outcomes — into your workspace. You keep full ownership: edit, rename or archive anything, and it will never be overwritten by a future update to the official pack.',
-          { endpoint: '/curriculum/adopt', method: 'POST', body: { kind: 'framework', id: official.id }, submitLabel: 'Copy into my workspace', successMessage: 'The official framework is yours — edit it freely.' }
+          'This copies the entire official starter framework, six domains and all their outcomes, into your workspace. You keep full ownership: edit, rename or archive anything, and it will never be overwritten by a future update to the official pack.',
+          { endpoint: '/curriculum/adopt', method: 'POST', body: { kind: 'framework', id: official.id }, submitLabel: 'Copy into my workspace', successMessage: 'The official framework is yours, edit it freely.' }
         );
       } else if (name === 'plan') {
         const objectives = page.objectives || [];
@@ -268,7 +268,7 @@
             ? 'This plan joins the end of the module sequence. Pick the objectives it works towards.'
             : 'Pick the objectives this plan works towards. Search by code, domain or phrase.',
           fields: [
-            { name: 'template', label: 'Start from template', type: 'select', options: planTemplates.map((t) => ({ value: t.id, label: t.name })), span: 2, help: 'Applying a template fills the fields below — you can still edit them.',
+            { name: 'template', label: 'Start from template', type: 'select', options: planTemplates.map((t) => ({ value: t.id, label: t.name })), span: 2, help: 'Applying a template fills the fields below, you can still edit them.',
               onChange: (event, data) => {
                 const tpl = planTemplates.find((t) => t.id === event.target.value);
                 if (!tpl) return;
@@ -344,7 +344,7 @@
       } else if (name === 'transition' && id) {
         const plan = (page.plans || []).find((p) => p.id === id) || {};
         const next = nextAction(plan.status);
-        ctx.openModal({ title: 'Advance plan — ' + (next ? next.label : 'update status'), endpoint: '/curriculum/lesson-plans/' + id + '/transition', submitLabel: 'Confirm', fields: [
+        ctx.openModal({ title: 'Advance plan, ' + (next ? next.label : 'update status'), endpoint: '/curriculum/lesson-plans/' + id + '/transition', submitLabel: 'Confirm', fields: [
           { name: 'status', label: 'New status', type: 'select', required: true, value: next ? next.target : undefined, options: NEXT_STATUS[plan.status] || [] },
           { name: 'notes', label: 'Notes', type: 'textarea', span: 2 }
         ] });
@@ -402,7 +402,7 @@
         && (!query || (a.title + ' ' + (a.description || '') + ' ' + (a.materials || '') + ' ' + (a.activity_type || '')).toLowerCase().includes(query)));
       const types = Array.from(new Set(all.map((a) => a.activity_type).filter(Boolean))).sort();
       const ages = Array.from(new Set(all.map((a) => a.age_group).filter(Boolean))).sort();
-      return R.pageHead('Activities', 'The experiences that fill the day — from sensory play to early literacy.',
+      return R.pageHead('Activities', 'The experiences that fill the day, from sensory play to early literacy.',
         '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'activity\')">' + R.icon('plus') + ' New activity</button>' + R.exportButtons('/exports/activities') +
         R.refreshButton()) +
         R.teachingNav(ctx, 'activities') +
@@ -415,7 +415,7 @@
         '<div class="grid grid-3">' + shown.map((a) => R.card(a.title,
           '<div class="row" style="margin-bottom:8px"><span class="badge badge-sun">' + R.esc(ageLabel(a)) + '</span><span class="badge badge-muted">' + R.esc(R.titleCase(a.activity_type || 'activity')) + '</span><span class="badge badge-sky">' + R.number(a.duration_minutes) + ' min</span></div>' +
           '<p class="muted small">' + R.esc(a.description || '') + '</p>' +
-          '<div class="muted small"><strong>Materials:</strong> ' + R.esc(a.materials || '—') + '</div>' +
+          '<div class="muted small"><strong>Materials:</strong> ' + R.esc(a.materials || 'None') + '</div>' +
           (a.safety_notes ? '<div class="alert alert-warn" style="margin-top:8px">' + R.icon('shield-alert') + '<span>' + R.esc(a.safety_notes) + '</span></div>' : ''),
           '<div class="btn-group">' + R.badge(a.status) +
             (isOfficialRow(a)
@@ -478,7 +478,7 @@
       const activityTemplates = page.activityTemplates || [];
       ctx.openModal({ title: 'New activity', endpoint: '/curriculum/activities', submitLabel: 'Create activity', size: 'wide',
         fields: [
-          { name: 'template', label: 'Start from template', type: 'select', options: activityTemplates.map((t) => ({ value: t.id, label: t.name })), span: 2, help: 'Applying a template fills the fields below — you can still edit them.',
+          { name: 'template', label: 'Start from template', type: 'select', options: activityTemplates.map((t) => ({ value: t.id, label: t.name })), span: 2, help: 'Applying a template fills the fields below, you can still edit them.',
             onChange: (event, data) => {
               const tpl = activityTemplates.find((t) => t.id === event.target.value);
               if (tpl && tpl.payload) Object.assign(data, tpl.payload);
@@ -751,7 +751,7 @@
 
       const drawer = ui.drawerEventId ? this.renderDrawer(ctx, page, ui, conflicts) : '';
 
-      return R.pageHead('Learning calendar', 'Plan, run and track each day — schedule activities, open guides and capture participation.',
+      return R.pageHead('Learning calendar', 'Plan, run and track each day, schedule activities, open guides and capture participation.',
         '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'event\')">' + R.icon('calendar-plus') + ' Schedule activity</button>' +
         '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'calNewItem\')">' + R.icon('calendar-days') + ' Add event / note</button>' +
         '<button class="btn btn-secondary btn-sm" onclick="window.print()">' + R.icon('printer') + ' Print</button>' +
@@ -1101,10 +1101,10 @@
       h += '<div class="cal-drawer-body">';
       h += '<div class="cal-detail-grid">';
       h += R.detailItem('Classroom', R.esc(e.classroom_name || 'Whole centre'));
-      h += R.detailItem('Lead staff', R.esc(e.staff_name || '—'));
-      h += R.detailItem('Lesson plan', e.lesson_plan_title ? R.esc(e.lesson_plan_title) : '—');
-      h += R.detailItem('Activity', e.activity_title ? R.esc(e.activity_title) : '—');
-      h += R.detailItem('Module', moduleTitle ? R.esc(moduleTitle) : '—');
+      h += R.detailItem('Lead staff', R.esc(e.staff_name || 'None'));
+      h += R.detailItem('Lesson plan', e.lesson_plan_title ? R.esc(e.lesson_plan_title) : ', ');
+      h += R.detailItem('Activity', e.activity_title ? R.esc(e.activity_title) : ', ');
+      h += R.detailItem('Module', moduleTitle ? R.esc(moduleTitle) : ', ');
       h += R.detailItem('Participation', R.number(e.participation_count || (e.participation ? e.participation.length : 0)) + ' recorded' + (e.participated_count ? ' · ' + R.number(e.participated_count) + ' participated' : ''));
       h += '</div>';
       if (e.learner_first_name) h += '<div class="cal-drawer-section"><h4>Child</h4><p class="muted small">' + R.esc(e.learner_first_name + ' ' + (e.learner_last_name || '')) + '</p></div>';
@@ -1493,7 +1493,7 @@
         const duration = ev.ends_at && ev.starts_at ? (new Date(ev.ends_at) - new Date(ev.starts_at)) : 1800000;
         const end = start ? calAddMinutesToInput(start, Math.round(duration/60000)) : '';
         ctx.openModal({ title: 'Duplicate activity', endpoint: '/curriculum/calendar/events/' + id + '/duplicate', method: 'POST', submitLabel: 'Create copy', size: 'wide',
-          successMessage: 'Activity duplicated — opening the copy.',
+          successMessage: 'Activity duplicated, opening the copy.',
           fields: [
             { name: 'title', label: 'Title', required: true, span: 2, value: (ev.title || 'Activity') + ' (copy)' },
             { name: 'startsAt', label: 'Starts at', type: 'datetime-local', required: true, value: start },

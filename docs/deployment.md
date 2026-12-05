@@ -156,7 +156,7 @@ static output. Configure these environment variables in Vercel:
 | `R2_ENDPOINT` | No | Overrides the endpoint derived from `R2_ACCOUNT_ID`. |
 | `R2_REGION` | No | Defaults to `auto`, which is what R2 expects. |
 | `VAPID_PUBLIC_KEY` | For web push | Base64url uncompressed P-256 point (starts with `B`). Set with `VAPID_PRIVATE_KEY` (raw 32-byte scalar, base64url) and optionally `VAPID_SUBJECT` (a `mailto:` or `https:` URL identifying the sender, for example `mailto:hello@re-el.co.za`). Sending them explicitly is the recommended setup. |
-| `PUSH_CREDENTIALS_KEY` | For auto-generated web push keys | Long random string (32+ characters). When no `VAPID_*` keys are provided the API mints a VAPID pair once and seals the private key at rest with this value (falls back to `PAYMENT_CREDENTIALS_KEY`). Generate one with `openssl rand -base64 32`; never reuse it across environments and never change it while keys are sealed with it, or the stored private key can no longer be opened and push breaks. To rotate: delete the `push_config` row (or set `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`) and redeploy — subscribed browsers must re-subscribe. |
+| `PUSH_CREDENTIALS_KEY` | For auto-generated web push keys | Long random string (32+ characters). When no `VAPID_*` keys are provided the API mints a VAPID pair once and seals the private key at rest with this value (falls back to `PAYMENT_CREDENTIALS_KEY`). Generate one with `openssl rand -base64 32`; never reuse it across environments and never change it while keys are sealed with it, or the stored private key can no longer be opened and push breaks. To rotate: delete the `push_config` row (or set `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`) and redeploy, subscribed browsers must re-subscribe. |
 
 ### Custom website domains
 
@@ -210,8 +210,8 @@ not answer, so the editor must not promise "always on". The API exposes the
 truth through `GET /api/v1/website/addresses`, which probes the free subdomain
 and the CNAME target over DNS and TLS, and the domains card only offers an
 `Open`/copy link for an address that actually serves. Canonical URLs and SEO
-metadata point at `https://ecd.re-el.co.za/#/site/<slug>` — the platform host,
-which always resolves with a valid certificate — whenever a tenant address is
+metadata point at `https://ecd.re-el.co.za/#/site/<slug>`, the platform host,
+which always resolves with a valid certificate, whenever a tenant address is
 not yet live. The `<slug>.re-el.co.za` subdomain becomes the canonical address
 automatically once its TLS probe passes. Wiring that up (wildcard certificate,
 `*.re-el.co.za` attached at the edge, and every tenant subdomain mapped to the
@@ -331,7 +331,7 @@ Two deployment choices affect who holds tenant money:
 - **Tenant collects parent fees.** By default the platform collects and then
   pays each tenant by EFT (Platform → Settlements), minus the collection fee
   configured in the tenant's payment account. Alternatively the tenant can
-  connect their **own** PayFast merchant account in Settings → Billing —
+  connect their **own** PayFast merchant account in Settings → Billing, 
   checkouts then sign with the tenant's credentials and PayFast settles
   directly to the tenant's bank account. Tenant credentials require
   `PAYMENT_CREDENTIALS_KEY` on production (see the environment table). Any
@@ -349,9 +349,9 @@ missing secret gets 403).
 
 | Schedule (UTC) | Cron path | Manual trigger | What it does |
 | --- | --- | --- | --- |
-| Fridays 15:00 | `/api/v1/cron/weekly-digest` | Reports → Send weekly digest now | Friday “week at the centre” email to every opted-in guardian — a story per child: the week’s strongest moment, the teacher’s name, a photo and a deep link, with the counts in the small print. Opens are stamped on the parent portal (`src=weekly-digest`). |
+| Fridays 15:00 | `/api/v1/cron/weekly-digest` | Reports → Send weekly digest now | Friday “week at the centre” email to every opted-in guardian, a story per child: the week’s strongest moment, the teacher’s name, a photo and a deep link, with the counts in the small print. Opens are stamped on the parent portal (`src=weekly-digest`). |
 | 15th of month 16:00 | `/api/v1/cron/portfolio-digest` | Reports → Send monthly portfolio digest now | Branded per-child PDF of the month’s observations, with the teacher’s one-paragraph arc (“This month’s story”) leading the document; emailed to every opted-in guardian. |
-| Weekdays 13:00 (15:00 SAST) | `/api/v1/cron/pickup-brief` | Reports → Send pickup briefs now | “Tonight at pickup”: mood, meals, naps and one question about the week’s most recent moment — one push plus an in-app notification per linked guardian who can receive reports. |
+| Weekdays 13:00 (15:00 SAST) | `/api/v1/cron/pickup-brief` | Reports → Send pickup briefs now | “Tonight at pickup”: mood, meals, naps and one question about the week’s most recent moment, one push plus an in-app notification per linked guardian who can receive reports. |
 | Daily 05:00 (07:00 SAST) | `/api/v1/cron/parent-onboarding` | Reports → Run onboarding sweep now | Week-one journey for guardian memberships: day 1 welcome email + push, day 3 the first moment (or a gentle fallback email), day 5 a one-time preview of the digest regardless of opt-in, day 7 the first-week recap. Markers stored in `memberships.activation`. |
 
 Parent-engagement signals (quiet families this week, first-60-day cohort with
@@ -391,14 +391,14 @@ notifications. See `.env.example` for all variables.
   `SMS_AT_USERNAME`, `SMS_AT_API_KEY` and optionally `SMS_AT_FROM` (alphanumeric
   sender ID). Global alternative: `SMS_PROVIDER=twilio` with
   `SMS_TWILIO_SID`, `SMS_TWILIO_TOKEN`, `SMS_TWILIO_FROM`.
-- Centres enable **Settings → Operations → SMS — high/critical safety
-  incidents** and **SMS — pickup brief**. Guardian/staff phone numbers are
+- Centres enable **Settings → Operations → SMS, high/critical safety
+  incidents** and **SMS, pickup brief**. Guardian/staff phone numbers are
   normalised to international format (`082…` → `+2782…`).
 
 Every attempt against a notification is written to `notification_deliveries`
 with channel `sms` (`sent` = provider accepted, not carrier-confirmed delivery;
 `failed` carries the provider error). Check that table first when texts don't
-arrive. Keep SMS to incidents and time-critical pickup notes — daily reports and
+arrive. Keep SMS to incidents and time-critical pickup notes, daily reports and
 digests go by email/in-app.
 
 ## 5. Frontend on GitHub Pages

@@ -131,7 +131,7 @@
   /**
    * A JS string literal safe to embed inside a double-quoted HTML attribute
    * that Alpine then evaluates. Produces a double-quoted JS string with HTML
-   * entities for the surrounding attribute — the HTML parser decodes the
+   * entities for the surrounding attribute, the HTML parser decodes the
    * entities, Alpine sees a well-formed string literal, and nothing from the
    * value can break out of either context.
    */
@@ -189,26 +189,26 @@
   }
 
   function percent(value, digits) {
-    if (value === null || value === undefined || Number.isNaN(Number(value))) return '—';
+    if (value === null || value === undefined || Number.isNaN(Number(value))) return ', ';
     return Number(value).toFixed(digits === undefined ? 0 : digits) + '%';
   }
 
   function date(value) {
-    if (!value) return '—';
+    if (!value) return ', ';
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return String(value);
     return d.toLocaleDateString('en-ZA', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   function dateTime(value) {
-    if (!value) return '—';
+    if (!value) return ', ';
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return String(value);
     return d.toLocaleString('en-ZA', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
 
   function time(value) {
-    if (!value) return '—';
+    if (!value) return ', ';
     if (/^\d{2}:\d{2}/.test(String(value))) return String(value).slice(0, 5);
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return String(value);
@@ -216,7 +216,7 @@
   }
 
   function relative(value) {
-    if (!value) return '—';
+    if (!value) return ', ';
     const then = new Date(value).getTime();
     if (Number.isNaN(then)) return String(value);
     const diff = Date.now() - then;
@@ -243,7 +243,7 @@
     return years;
   }
 
-  // Local wall-clock date (org timezone for ZA centres) — never UTC, which
+  // Local wall-clock date (org timezone for ZA centres), never UTC, which
   // flips to yesterday between 00:00 and 02:00 SAST.
   function today() {
     const d = new Date();
@@ -299,7 +299,7 @@
    * The seven teaching screens, one shared sub-navigation. Rendered under the
    * page header on every Teaching view so switching between Today, Calendar,
    * Whiteboards, Modules, Curriculum, Activities and Assessments never goes
-   * through the sidebar — the teaching day flows in one tap.
+   * through the sidebar, the teaching day flows in one tap.
    */
   const TEACHING_NAV = [
     { key: 'today', path: '/app/today', label: 'Today', icon: 'sun', permission: ['reports.read.daycare', 'tasks.read.own', 'attendance.read.assigned', 'curriculum.create.daycare', 'assessments.create.assigned', 'attendance.record.assigned', 'attendance.record.own', 'staff_attendance.record.assigned', 'staff_attendance.record.own'] },
@@ -324,7 +324,7 @@
   }
 
   /**
-   * The standard secondary "Refresh" action for page headers — reloads the
+   * The standard secondary "Refresh" action for page headers, reloads the
    * current view with a spinner-free full navigation.
    */
   function refreshButton() {
@@ -354,7 +354,7 @@
       : '') + columns.map((c) => {
       const value = c.render ? c.render(row) : esc(row[c.key]);
       const label = c.label ? ' data-label="' + attr(c.label) + '"' : ' data-label=""';
-      return '<td' + label + (c.align ? ' class="' + (c.align === 'right' ? 'num' : '') + '"' : '') + '>' + (value === undefined || value === null || value === '' ? '<span class="muted">—</span>' : value) + '</td>';
+      return '<td' + label + (c.align ? ' class="' + (c.align === 'right' ? 'num' : '') + '"' : '') + '>' + (value === undefined || value === null || value === '' ? '<span class="muted">, </span>' : value) + '</td>';
     }).join('') + '</tr>').join('');
     return '<div class="table-wrap' + (opts.pinFirst ? ' pin-first' : '') + (opts.className ? ' ' + esc(opts.className) : '') + '"><table class="table ' + (opts.compact ? 'compact' : '') + '"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }
@@ -383,7 +383,7 @@
   }
 
   function detailItem(label, value) {
-    return '<div class="detail-item"><div class="d-label">' + esc(label) + '</div><div class="d-value">' + (value || '<span class="muted">—</span>') + '</div></div>';
+    return '<div class="detail-item"><div class="d-label">' + esc(label) + '</div><div class="d-value">' + (value || '<span class="muted">, </span>') + '</div></div>';
   }
 
   function tabs(items, active) {
@@ -716,7 +716,7 @@
   }
 
   /**
-   * Media URLs must be http(s) or site-relative — never javascript:, data:,
+   * Media URLs must be http(s) or site-relative, never javascript:, data:,
    * blob: or other scriptable schemes. Everything media goes through this.
    */
   function safeUrl(value) {
@@ -816,7 +816,7 @@
 
   // Open-Meteo's geocoder knows most South African townships, but a few only
   // resolve to a nearby suburb (or not at all). This small gazetteer gives
-  // those names reliable centroid coordinates — the weather is still fetched
+  // those names reliable centroid coordinates, the weather is still fetched
   // live from Open-Meteo, only the lookup is local. Kept deliberately short:
   // it is a fallback for the townships this platform actually serves.
   const WEATHER_TOWNSHIPS = [
@@ -1462,7 +1462,7 @@
     const ext = String(extension || 'png').toLowerCase();
     const primary = isHex(opts.primary) ? opts.primary : PLATFORM_BRAND.theme.primary;
     const config = qrOptions(Object.assign({}, opts, { primary, size: 640 }), ext === 'svg' ? 'svg' : 'canvas', 640);
-    // A data-URL centre image makes this QR library render nothing — export a
+    // A data-URL centre image makes this QR library render nothing, export a
     // clean, scannable code instead.
     const qr = new window.QRCodeStyling(config);
     const name = dataset.filename || 'website-qr';
@@ -1567,7 +1567,7 @@
 
 /* ─────────────────────────────  Web Push  ───────────────────────────── */
 /* Same-origin helper: subscribe this device, unsubscribe, and tell the UI
-   whether we can deliver push at all. All calls fail soft — a centre must
+   whether we can deliver push at all. All calls fail soft, a centre must
    never lose features because a browser has no push support. */
 (function () {
   const Reel = window.Reel;

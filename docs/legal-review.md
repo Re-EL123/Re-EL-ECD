@@ -1,6 +1,6 @@
-# Legal review checklist — Operator / DPA and safeguarding disclaimer
+# Legal review checklist, Operator / DPA and safeguarding disclaimer
 
-**Status: DRAFT — NOT REVIEWED BY A SOUTH AFRICAN ATTORNEY.**
+**Status: DRAFT, NOT REVIEWED BY A SOUTH AFRICAN ATTORNEY.**
 
 I prepared these documents as working templates. I cannot engage or instruct an
 attorney, and nothing here is legal advice. They must be reviewed by a qualified
@@ -20,7 +20,7 @@ status changes.
 The public pages are in `apps/web/src/views/public.js` (`LEGAL_PAGES`). The
 editable copies are seeded from `apps/api/src/services/document-service.js`
 (`DEFAULT_DOCUMENTS`) and migration `056_legal_data_agreements.sql`. The live
-page prefers the database copy, so **update both** when counsel returns edits —
+page prefers the database copy, so **update both** when counsel returns edits, 
 platform admins can edit the database copy at Platform → Configuration →
 Documents.
 
@@ -65,7 +65,7 @@ Documents.
 7. **Retention and deletion.** Confirm the 30-day deletion commitment is
    operationally achievable, how backups are handled, and which records must be
    kept under tax, company and ECD law. There is currently no self-service
-   "delete my organisation" flow — the agreement should not imply one.
+   "delete my organisation" flow, the agreement should not imply one.
 8. **Incident response.** Confirm POPIA s22 timelines, who notifies the
    Information Regulator, and the centre's own notification duties. Add a
    monitored `security@re-el.co.za` (or equivalent) address before publication.

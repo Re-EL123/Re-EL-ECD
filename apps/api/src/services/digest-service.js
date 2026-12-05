@@ -107,7 +107,7 @@ async function highlights(db, organisationId) {
      GROUP BY sa.title ORDER BY count DESC LIMIT 1`,
     [organisationId]
   );
-  return top && top.count ? top.title + ' — ' + top.count + ' children took part' : null;
+  return top && top.count ? top.title + ', ' + top.count + ' children took part' : null;
 }
 
 function lineFor(stats) {
@@ -162,7 +162,7 @@ async function sendWeeklyDigest(db, { organisation, triggeredBy, onlyUserId = nu
           }
           : null,
         collectLine: collectedCount
-          ? 'Collected safely ' + collectedCount + (collectedNames.length ? ' — usually by ' + collectedNames.join(' & ') : '')
+          ? 'Collected safely ' + collectedCount + (collectedNames.length ? ', usually by ' + collectedNames.join(' & ') : '')
           : null,
         link: '/#/parent/children/' + child.id + '?src=weekly-digest'
       });
@@ -231,13 +231,13 @@ function portfolioPdf(organisation, learner, observations, periodLabel, monthArc
     const author = monthArc.author ? String(monthArc.author).trim().split(' ')[0] : null;
     sections.push({
       heading: (monthLabel || periodLabel) + ' at a glance',
-      paragraphs: [monthArc.paragraph, author ? '— ' + author + ', your child’s teacher' : '']
+      paragraphs: [monthArc.paragraph, author ? ', ' + author + ', your child’s teacher' : '']
     });
   } else {
     sections.push({
       heading: 'Month at a glance',
       paragraphs: [
-        'Here is a calm snapshot of ' + learner.first_name + ' this ' + periodLabel + ' — moments we recorded, outcomes we saw and tiny triumphs worth celebrating.',
+        'Here is a calm snapshot of ' + learner.first_name + ' this ' + periodLabel + ', moments we recorded, outcomes we saw and tiny triumphs worth celebrating.',
         'Observations this month: ' + observations.length + '.'
       ]
     });
@@ -245,7 +245,7 @@ function portfolioPdf(organisation, learner, observations, periodLabel, monthArc
   if (observations.length) {
     for (const observation of observations.slice(0, 30)) {
       const heading = observation.objective_code
-        ? 'Observed · ' + observation.objective_code + ' — ' + (observation.domain_name || 'Learning')
+        ? 'Observed · ' + observation.objective_code + ', ' + (observation.domain_name || 'Learning')
         : 'Observed · ' + (observation.domain_name || 'Outdoor play');
       const line = 'On ' + String(observation.observation_date).slice(0, 10) +
         (observation.context ? ', during ' + observation.context + '. ' : '. ') +
@@ -255,24 +255,24 @@ function portfolioPdf(organisation, learner, observations, periodLabel, monthArc
   } else {
     sections.push({
       heading: 'Quietly busy',
-      paragraphs: ['We did not manage to capture an observation this month — children were loved on regardless. Expect more next month; we will share what we see.']
+      paragraphs: ['We did not manage to capture an observation this month, children were loved on regardless. Expect more next month; we will share what we see.']
     });
   }
   sections.push({
     heading: 'Get in touch',
     paragraphs: [
-      'Questions about any of this? Reply to the email — or book a chat with us at the centre. We keep your questions back into the loop so the next report reflects them.'
+      'Questions about any of this? Reply to the email, or book a chat with us at the centre. We keep your questions back into the loop so the next report reflects them.'
     ]
   });
   return exportService.toDocumentPdf({
     title: learner.first_name + ' ' + String(learner.last_name || '').slice(0, 1) + '.',
-    subtitle: 'Progress digest — ' + periodLabel,
+    subtitle: 'Progress digest, ' + periodLabel,
     organisationName: organisation.name,
     intro: ['A gentle snapshot of what your child did and learned this month.'],
     sections,
     updatedAt: new Date().toISOString(),
     version: '1.0',
-    footer: 'Re-EL ECD — ' + organisation.name + ' · Progress digest'
+    footer: 'Re-EL ECD, ' + organisation.name + ' · Progress digest'
   });
 }
 

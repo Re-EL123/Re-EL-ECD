@@ -57,7 +57,7 @@ const focusChildren = morning.focusChildren || [];
       const unfinished = morning.unfinished || {};
       const pendingReleases = (morning.gateScans || []).length || 0;
       const urgent = (unfinished.tasksDueToday || 0) + (unfinished.draftObservations || 0) + (unfinished.reportsPendingSignoff || 0) + pendingReleases + focusChildren.length + (morning.unverifiedDropoffs || []).length + ((morning.unopened || []).length);
-      return R.pageHead('Good day, ' + ctx.session.user.displayName.split(' ')[0], urgent ? 'Here is what actually needs you today.' : 'Nothing needs you right now — go teach.') +
+      return R.pageHead('Good day, ' + ctx.session.user.displayName.split(' ')[0], urgent ? 'Here is what actually needs you today.' : 'Nothing needs you right now, go teach.') +
           (urgent ?
             '<div class="grid grid-4 section">' +
               (focusChildren.length ? R.statCard({ label: 'Watch', value: R.number(focusChildren.length), icon: 'eye', tone: 'sun', foot: 'children flagged by you' }) : '') +
@@ -73,7 +73,7 @@ const focusChildren = morning.focusChildren || [];
                   '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'observationFor\',\'' + R.attr(child.id) + '\')">' + R.icon('plus') + ' Observe</button></div>').join('') + '</div><div class="section"></div>'
               : '') +
             ((morning.gateScans || []).length
-              ? '<div class="muted small" style="margin-bottom:6px">Waiting at the gate — verified, needing your release:</div><div class="stack">' +
+              ? '<div class="muted small" style="margin-bottom:6px">Waiting at the gate, verified, needing your release:</div><div class="stack">' +
                   (morning.gateScans || []).map((s) => '<div class="row" style="gap:10px;justify-content:space-between;padding:8px 10px;background:var(--surface-2);border-radius:12px">' +
                     '<div style="min-width:0"><span class="strong" style="font-size:0.86rem">' + R.esc(s.collectorName) + '</span><div class="muted small">' + R.esc(s.childFirst) + (s.classroom ? ' · ' + R.esc(s.classroom) : '') + ' · signed in ' + R.time(s.confirmedAt) + (s.onHold ? ' · hold at reception' : '') + '</div></div>' +
                     '<span class="badge ' + (s.onHold ? 'badge-danger' : 'badge-sun') + '">' + (s.onHold ? 'Hold' : 'Release needed') + '</span></div>').join('') +
@@ -81,7 +81,7 @@ const focusChildren = morning.focusChildren || [];
               : '') +
             ((morning.unverifiedDropoffs || []).length
               ? '<div class="alert alert-sun" style="margin:0 0 14px;align-items:center">' + R.icon('user-plus') + '<div style="flex:1"><strong>Who brought these?</strong><div class="muted small">' +
-                  (morning.unverifiedDropoffs || []).map((d) => '<strong>' + R.esc(d.childFirst) + '</strong> — ' + R.esc(d.broughtByName)).join(' · ') + '</div></div><a class="btn btn-sm btn-secondary" href="#/app/learner-attendance">Fix on register</a></div>'
+                  (morning.unverifiedDropoffs || []).map((d) => '<strong>' + R.esc(d.childFirst) + '</strong>, ' + R.esc(d.broughtByName)).join(' · ') + '</div></div><a class="btn btn-sm btn-secondary" href="#/app/learner-attendance">Fix on register</a></div>'
               : '') +
             ((absentees.length)
               ? '<div class="muted small" style="margin-bottom:6px">Away today:</div><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px">' + absentees.map((a) => '<span class="badge badge-danger">' + R.esc(a.name) + (a.reason ? ' · ' + R.esc(R.truncate(a.reason, 40)) : '') + '</span>').join('') + '</div>'
@@ -165,10 +165,10 @@ const focusChildren = morning.focusChildren || [];
         R.api('GET', '/curriculum/domains').then((p) => p.data).catch(() => []).then((domains) => {
           ctx.openModal({
             title: 'Capture a moment',
-            description: 'One photo, one tag, one sentence — the family sees it in moments.',
+            description: 'One photo, one tag, one sentence, the family sees it in moments.',
             endpoint: '/assessments/quick-moments',
             submitLabel: 'Share with the family',
-            successMessage: 'Moment shared — the family will see it shortly.',
+            successMessage: 'Moment shared, the family will see it shortly.',
             fields: [
               { name: 'learnerId', label: 'Child', type: 'multiselect', oneOrMany: true, required: true, options },
               { name: 'domainId', label: 'What was it about? (optional)', type: 'select', options: (domains || []).map((d) => ({ value: d.id, label: d.name })), placeholder: 'Pick the domain it showed' },

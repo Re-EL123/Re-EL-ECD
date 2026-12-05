@@ -48,5 +48,5 @@ CREATE INDEX ix_guardian_reactions_resource ON guardian_reactions(resource_type,
 CREATE INDEX ix_guardian_reactions_learner ON guardian_reactions(learner_id, created_at);
 
 -- PATCH on daily reports has written updated_at since launch, but the column
--- never existed — every daily-report edit failed. Add it properly.
+-- never existed, every daily-report edit failed. Add it properly.
 ALTER TABLE daily_reports ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();

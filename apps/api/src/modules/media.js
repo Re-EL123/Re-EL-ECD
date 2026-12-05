@@ -45,7 +45,7 @@ function register(router) {
   }, { permission: 'media.read.daycare' });
 
   router.post('/media/uploads', async (ctx) => {
-    // Check the plan quota first — a tenant at its limit gets a useful upgrade
+    // Check the plan quota first, a tenant at its limit gets a useful upgrade
     // message even on an environment where storage credentials are missing.
     const quota = await entitlements.check(ctx.db, ctx.organisationId, 'storage', {
       storageBytes: Number(ctx.body && ctx.body.size) || 0
@@ -96,7 +96,7 @@ function register(router) {
       contentType: described.mime,
       shared: mayShare
     });
-    // Clients load media through the authenticated proxy — the bucket never
+    // Clients load media through the authenticated proxy, the bucket never
     // needs a public base URL and children's photos are not publicly reachable.
     const url = storage.proxyPath(key);
     const upload = storage.presignPut(key, { contentType: described.mime });
@@ -176,11 +176,11 @@ function register(router) {
       [ctx.params.id, ctx.organisationId]
     );
     if (!asset || asset.status === 'deleted') throw new AppError('NOT_FOUND');
-    // The browser reports "done" — the object may never have landed. Verify
+    // The browser reports "done", the object may never have landed. Verify
     // it exists before marking the asset usable.
     const exists = await storage.verifyObject(asset.storage_key);
     if (!exists) {
-      fail('VALIDATION', [{ field: 'upload', message: 'The upload did not reach storage — please try again.' }]);
+      fail('VALIDATION', [{ field: 'upload', message: 'The upload did not reach storage, please try again.' }]);
     }
     const updated = await ctx.db.one(
       `UPDATE media_assets SET status = 'ready', completed_at = now() WHERE id = $1 RETURNING *`,

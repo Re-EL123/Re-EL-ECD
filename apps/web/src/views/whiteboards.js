@@ -41,7 +41,7 @@
     return 'square';
   }
 
-  // Move any object type by a delta — shared by nudging, align and distribute.
+  // Move any object type by a delta, shared by nudging, align and distribute.
   function translateObject(o, dx, dy) {
     if (!o || (!dx && !dy)) return;
     if (o.type === 'path' || o.type === 'highlighter') (o.points || []).forEach((p) => { p.x += dx; p.y += dy; });
@@ -681,7 +681,7 @@
       state.objects.push(object);
       selectedIds = new Set([object.id]); selectedId = object.id;
       render(); notify();
-      if (opts.onNotice) opts.onNotice('Recognised ' + result.label + ' — undo to keep your drawing');
+      if (opts.onNotice) opts.onNotice('Recognised ' + result.label + ', undo to keep your drawing');
       return result;
     }
 
@@ -1294,7 +1294,7 @@
     };
   }
 
-  /* Ready-made board templates — each seeds a valid canvas state. */
+  /* Ready-made board templates, each seeds a valid canvas state. */
   const TEMPLATES = {
     math: {
       label: 'Maths canvas', hint: 'Counting, number lines and problem-solving frames.', icon: 'sigma', title: 'Maths canvas',
@@ -1308,7 +1308,7 @@
       ] }
     },
     story: {
-      label: 'Story retell', hint: 'Beginning, middle and end — the shape of every tale.', icon: 'book-open', title: 'Story retell',
+      label: 'Story retell', hint: 'Beginning, middle and end, the shape of every tale.', icon: 'book-open', title: 'Story retell',
       state: { viewport: { x: 0, y: 0, zoom: 1 }, objects: [
         { type: 'text', x: 60, y: 46, text: 'Story retell', size: 34, color: '#17281c', font: 'sans' },
         { type: 'sticky', x: 60, y: 150, w: 230, h: 176, text: 'Beginning\nWho is in the\nstory? Where?' },
@@ -1326,7 +1326,7 @@
       ] }
     },
     shape: {
-      label: 'Shape sorter', hint: 'Sort, match and name — geometry for little hands.', icon: 'shapes', title: 'Shape sorter',
+      label: 'Shape sorter', hint: 'Sort, match and name, geometry for little hands.', icon: 'shapes', title: 'Shape sorter',
       state: { viewport: { x: 0, y: 0, zoom: 1 }, objects: [
         { type: 'text', x: 60, y: 46, text: 'Shape sorter', size: 34, color: '#17281c', font: 'sans' },
         { type: 'sticky', x: 80, y: 150, w: 170, h: 120, text: 'Circles\nRound like\na ball?' },
@@ -1412,11 +1412,11 @@
             templateButton('math') + templateButton('story') + templateButton('rhyme') + templateButton('shape') +
             '<button type="button" class="wb-template wb-template-blank" @click="openNamedModal(\'whiteboard\')">' +
               '<span class="empty-icon">' + R.icon('pen-tool') + '</span><span class="wb-template-title">Blank canvas</span>' +
-              '<span class="muted small">An empty infinite canvas — draw, write and annotate.</span>' +
+              '<span class="muted small">An empty infinite canvas, draw, write and annotate.</span>' +
               '<span class="wb-template-cta">Start blank ' + R.icon('arrow-right') + '</span></button>' +
             (plans.length ? '<button type="button" class="wb-template" @click="openNamedModal(\'whiteboardFromPlan\')">' +
               '<span class="empty-icon">' + R.icon('graduation-cap') + '</span><span class="wb-template-title">From a lesson plan</span>' +
-              '<span class="muted small">Create the board for a plan — the guide links to it.</span>' +
+              '<span class="muted small">Create the board for a plan, the guide links to it.</span>' +
               '<span class="wb-template-cta">Choose a plan ' + R.icon('arrow-right') + '</span></button>' : '') +
           '</div>';
           return html;
@@ -1454,7 +1454,7 @@
       if (name === 'whiteboard') {
         ctx.openModal({
           title: 'New whiteboard', endpoint: '/whiteboards', submitLabel: 'Create whiteboard',
-          successMessage: 'Whiteboard created — opening canvas.',
+          successMessage: 'Whiteboard created, opening canvas.',
           fields: [
             { name: 'title', label: 'Title', required: true, placeholder: 'e.g. Maths problem-solving' },
             { name: 'description', label: 'Description (optional)', type: 'textarea', placeholder: 'What will you explore on this canvas?' }
@@ -1467,7 +1467,7 @@
         const template = TEMPLATES[id];
         ctx.openModal({
           title: 'Use template: ' + template.label, endpoint: '/whiteboards', submitLabel: 'Create board',
-          successMessage: 'Board created — opening canvas.',
+          successMessage: 'Board created, opening canvas.',
           fields: [
             { name: 'title', label: 'Title', required: true, value: template.title },
             { name: 'description', label: 'Description (optional)' }
@@ -1481,10 +1481,10 @@
         const plans = page.plans || [];
         ctx.openModal({
           title: 'Board from a lesson plan', endpoint: '/whiteboards', submitLabel: 'Create board',
-          description: 'The board is created with the lesson plan linked — the guide opens it directly from the plan’s whiteboard step.',
+          description: 'The board is created with the lesson plan linked, the guide opens it directly from the plan’s whiteboard step.',
           fields: [
             { name: 'lessonPlanId', label: 'Lesson plan', type: 'select', required: true, options: plans.map((p) => ({ value: p.id, label: p.title })) },
-            { name: 'title', label: 'Board title', required: true, placeholder: 'e.g. Nature Detectives — canvas' },
+            { name: 'title', label: 'Board title', required: true, placeholder: 'e.g. Nature Detectives, canvas' },
             { name: 'description', label: 'Description (optional)' }
           ],
           transform: (data) => Object.assign({}, data, { title: String(data.title || '').trim() || 'Lesson board' }),
@@ -1574,7 +1574,7 @@
       html += '<div class="wb-mathbar" id="wb-mathbar" hidden>' + MATH_SYMBOLS.map((s) =>
         '<button type="button" class="btn btn-sm btn-ghost wb-math" data-sym="' + attr(s) + '" aria-label="Insert ' + attr(s) + '">' + esc(s) + '</button>').join('') + '</div>';
 
-      // Style stays with the tools and is always visible — switching between
+      // Style stays with the tools and is always visible, switching between
       // the board and a selected object must never reset what you just chose.
       html += '<div class="wb-style-bar" id="wb-style-bar">' +
         '<div class="wb-style-group"><span class="wb-style-label">Colour</span><div class="wb-swatches">' +
@@ -1678,7 +1678,7 @@
       // Canvas sits beside the dock, never underneath it.
       html += '<div class="wb-canvas-wrap" id="wb-canvas-wrap">' +
         '<div class="wb-hint muted small">' + R.icon('info') + ' Space + drag to pan · handles resize, top handle rotates (Shift snaps) · Shift-click to multi-select</div>' +
-        '<div class="wb-readonly-banner" id="wb-readonly-banner" hidden>View only — you can look around but cannot edit this board.</div>' +
+        '<div class="wb-readonly-banner" id="wb-readonly-banner" hidden>View only, you can look around but cannot edit this board.</div>' +
         '<div class="wb-presence" id="wb-presence"></div>' +
         '<div class="wb-minimap-wrap"><span>Overview · click to jump</span><canvas class="wb-minimap" id="wb-minimap" width="180" height="110" aria-label="Board minimap"></canvas></div></div>';
       html += '<input type="hidden" id="wb-version" value="' + attr(String(b.version || 1)) + '">';
@@ -1853,7 +1853,7 @@
       if (changed) { syncingSelection = true; renderLayers(); syncingSelection = false; }
       const row = layersList.querySelector('.wb-layer-row.is-selected');
       if (row) {
-        // Scroll only the list — scrollIntoView would also scroll the dock body
+        // Scroll only the list, scrollIntoView would also scroll the dock body
         // and hide the Properties panel we just updated.
         const listRect = layersList.getBoundingClientRect(), rowRect = row.getBoundingClientRect();
         if (rowRect.top < listRect.top) layersList.scrollTop -= (listRect.top - rowRect.top) + 4;
@@ -1979,10 +1979,10 @@
         title: 'Whiteboard shortcuts', message: 'Work faster with the keyboard.',
         actions: Object.entries(TOOLS).filter(([k]) => k !== 'image').map(([k, t]) => ({ label: t.label, icon: t.icon, run: () => setActiveTool(k) }))
           .concat([
-            { label: 'Undo / Redo — Ctrl+Z / Ctrl+Y', icon: 'undo-2', run: () => {} },
-            { label: 'Duplicate — Ctrl+D', icon: 'copy', run: () => engine.duplicateSelected() },
-            { label: 'Nudge — arrow keys, Shift for 10px', icon: 'move', run: () => {} },
-            { label: 'Delete — Delete key', icon: 'trash-2', run: () => engine.deleteSelected() }
+            { label: 'Undo / Redo, Ctrl+Z / Ctrl+Y', icon: 'undo-2', run: () => {} },
+            { label: 'Duplicate, Ctrl+D', icon: 'copy', run: () => engine.duplicateSelected() },
+            { label: 'Nudge, arrow keys, Shift for 10px', icon: 'move', run: () => {} },
+            { label: 'Delete, Delete key', icon: 'trash-2', run: () => engine.deleteSelected() }
           ])
       });
     });
@@ -2170,7 +2170,7 @@
         actions.push({ label: 'Delete', icon: 'trash-2', tone: 'danger', run: () => engine.removeObject(id) });
         R.feedback.sheet({
           title: 'Object actions',
-          message: o.groupId ? 'This item belongs to a group — actions affect the whole group.' : 'These actions apply to this item only.',
+          message: o.groupId ? 'This item belongs to a group, actions affect the whole group.' : 'These actions apply to this item only.',
           actions
         });
       }));
@@ -2284,7 +2284,7 @@
         lastSaved = JSON.parse(JSON.stringify(engine.getState().objects));
         dirty = false; savedAt = Date.now(); badge('Saved', 'good');
       } catch (e) {
-        badge('Offline — changes queued', 'warn');
+        badge('Offline, changes queued', 'warn');
         if (!silent && R.feedback) R.feedback.cue('error');
       } finally { saving = false; }
     }
@@ -2315,7 +2315,7 @@
           badge('Synced with collaborator', 'good');
           renderLayers(); drawMinimap(); updateHistoryState();
         }
-      } catch (e) { badge('Offline — changes queued', 'warn'); }
+      } catch (e) { badge('Offline, changes queued', 'warn'); }
     }, 5000);
     const heartbeat = async () => {
       const c = engine.getCursor() || { x: 0, y: 0 };
@@ -2349,7 +2349,7 @@
       const overlay = document.createElement('div');
       overlay.className = 'wb-presentation';
       overlay.setAttribute('role', 'dialog');
-      overlay.setAttribute('aria-label', esc(board.title || 'Whiteboard') + ' — live presentation');
+      overlay.setAttribute('aria-label', esc(board.title || 'Whiteboard') + ', live presentation');
       overlay.innerHTML = '<div class="wb-present-bar"><strong>' + esc(board.title || 'Whiteboard') + '</strong>' +
         '<div class="wb-present-tools">' +
           '<button type="button" class="btn btn-sm btn-secondary" data-present="pen">' + R.icon('pencil') + ' Annotate</button>' +

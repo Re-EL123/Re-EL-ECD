@@ -90,7 +90,7 @@ async function ensureKeys(db) {
   if (row) {
     return { publicKey: row.public_key, privateKey: unseal(row.private_key), subject: row.subject, ephemeral: false };
   }
-  // Export JWK directly — no DER step, so Node's signer can consume the keys.
+  // Export JWK directly, no DER step, so Node's signer can consume the keys.
   const { publicKey: jwkPublic, privateKey: jwkPrivate } = crypto.generateKeyPairSync('ec', {
     namedCurve: 'prime256v1',
     publicKeyEncoding: { format: 'jwk' },
@@ -179,7 +179,7 @@ async function publicKey(db) {
 /**
  * Fan-out a notification to every push subscription of the given users.
  * Returns the number of subscriptions reached (0 when none exist or push
- * is unavailable — callers must not fail because of push).
+ * is unavailable, callers must not fail because of push).
  */
 async function notifyUsers(db, ctx, userIds, { type, title, body, url, data, notificationIds }) {
   if (!userIds.length) return 0;

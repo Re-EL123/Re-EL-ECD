@@ -446,7 +446,7 @@
   {
     "id": "bookdash-auntie-bois-gift",
     "title": "Auntie Boi’s Gift",
-    "description": "A present from Kenya — what a journey for Kopano and Rea!",
+    "description": "A present from Kenya, what a journey for Kopano and Rea!",
     "theme": "Diversity and inclusivity, Adventure",
     "author": "Baeletsi Tsatsi",
     "illustrator": "Ndumiso Nyoni",
@@ -566,7 +566,7 @@
   {
     "id": "bookdash-brave-bora",
     "title": "Brave Bora",
-    "description": "Going to the doctor can be scary — can Bora overcome his fears?",
+    "description": "Going to the doctor can be scary, can Bora overcome his fears?",
     "theme": "Emotions and life skills, Daily routines",
     "author": "Edna Gicovi",
     "illustrator": "Ellen Heydenrych",
@@ -711,7 +711,7 @@
   {
     "id": "bookdash-clever-pig",
     "title": "Clever Pig",
-    "description": "Pig loves to play. One day Pig is gone — will Pig come back?",
+    "description": "Pig loves to play. One day Pig is gone, will Pig come back?",
     "theme": "Animals, Family, friends and home, Let’s play!",
     "author": "Nathalie Koenig",
     "illustrator": "Josh Morgan",
@@ -871,7 +871,7 @@
   {
     "id": "bookdash-ga-mohana-the-hill-of-wonders",
     "title": "Ga-Mohana – The Hill of Wonders",
-    "description": "Luvo explores Ga-Mohana Hill and finds new creatures — and a surprise treasure.",
+    "description": "Luvo explores Ga-Mohana Hill and finds new creatures, and a surprise treasure.",
     "theme": "Animals, Nature and our planet",
     "author": "Pelonomi Itumeleng",
     "illustrator": "Oratiloe Lebethe",
