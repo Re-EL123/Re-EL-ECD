@@ -2658,7 +2658,7 @@ a.crumb:hover { color: var(--text-strong); background: var(--surface-2); text-de
 .avatar-more { background: var(--surface-2); color: var(--text-muted); font-size: 0.72rem; font-weight: 800; }
 
 /* ==========================================================================
-   TODAY v2 — “the day at a glance” design system
+   TODAY v2 , “the day at a glance” design system
    A rebuilt Today: a live hero scene, small KPI deck, glass chart cards that
    are clickable throughout, an orbit-deck teaching carousel and a completion meter.
    All colours come from the brand variable scales, so org theming (including
@@ -2670,7 +2670,7 @@ a.crumb:hover { color: var(--text-strong); background: var(--surface-2); text-de
 .today-hero .day-scene { height: 252px; }
 @media (max-width: 900px) { .today-hero .day-scene { height: 210px; } }
 
-/* Live pill next to the clock — only when a block is in progress. */
+/* Live pill next to the clock , only when a block is in progress. */
 .live-badge { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; padding: 3px 10px 3px 8px; border-radius: 999px;
   font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 800;
   color: #fff; background: rgba(221, 11, 20, 0.78); border: 1px solid rgba(255,255,255,0.45);
@@ -3032,7 +3032,7 @@ a:focus-visible, input:focus-visible, select:focus-visible {
   outline: 3px solid var(--reel-green-600); outline-offset: 2px;
 }
 
-/* Scroll-edge affordance — JS marks real scrollers with .scroll-edge and
+/* Scroll-edge affordance , JS marks real scrollers with .scroll-edge and
    toggles at-top/at-bottom, so short (non-scrolling) surfaces stay calm. */
 .scroll-edge {
   --edge-fade: 18px;
@@ -3137,7 +3137,7 @@ a:focus-visible, input:focus-visible, select:focus-visible {
 .rhyme-manage .is-danger { color: var(--reel-danger-700); }
 .rhyme-about h2 { font-size: 1.05rem; }
 
-/* Now-playing bar — one player, always visible while music is on. */
+/* Now-playing bar , one player, always visible while music is on. */
 .rhyme-now-playing {
   position: fixed; z-index: 185; left: 50%; bottom: 16px; transform: translateX(-50%);
   width: min(760px, calc(100vw - 24px)); display: flex; gap: 10px; align-items: center;
@@ -3205,7 +3205,7 @@ a:focus-visible, input:focus-visible, select:focus-visible {
 .queue-title { flex: 1 1 auto; font-size: .84rem; }
 .queue-foot { padding-top: 8px; }
 
-/* Lyrics reader — large, calm, and projectable. */
+/* Lyrics reader , large, calm, and projectable. */
 .rhyme-reader-backdrop {
   position: fixed; inset: 0; z-index: 380; display: grid; place-items: center;
   padding: 20px; background: rgba(12, 24, 16, .58); animation: fade-in .2s ease;
@@ -3858,7 +3858,7 @@ body.wb-teaching .content { padding-bottom: 0 !important; }
 }
 .wb-layer-empty svg { width: 16px; height: 16px; }
 
-/* Wide touch displays are often 1024–1366px — target pointer type, not width. */
+/* Wide touch displays are often 1024–1366px , target pointer type, not width. */
 @media (pointer: coarse) {
   .wb-tool-strip .wb-tool, .wb-more-grid .wb-tool, .wb-more-btn { min-height: 44px; min-width: 44px; }
   .wb-layer-row .btn.btn-icon { min-height: 36px; min-width: 32px; }
