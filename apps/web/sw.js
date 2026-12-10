@@ -2,7 +2,7 @@
    Strategy: same-origin static assets are cache-backed so the app shell
    loads offline. API GETs are network-only — children's data is never
    written to Cache Storage, which persists after logout on shared devices. */
-const CACHE = 'reel-shell-v211';
+const CACHE = 'reel-shell-v212';
 importScripts('/src/offline-store.js');
 
 async function dataSaver() {
