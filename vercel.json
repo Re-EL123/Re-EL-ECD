@@ -99,7 +99,7 @@
     },
     {
       "path": "/api/v1/cron/fraud-scan",
-      "schedule": "0 * * * *"
+      "schedule": "0 4 * * *"
     }
   ]
 }

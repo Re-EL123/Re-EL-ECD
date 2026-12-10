@@ -27,7 +27,7 @@ Alerts are deduplicated. Repeated scans update evidence and `last_seen_at` witho
 
 ## Scan schedule and tuning
 
-Vercel Cron calls `GET /api/v1/cron/fraud-scan` hourly. Other schedulers may call `POST /api/v1/cron/fraud-scan`. Both require `Authorization: Bearer $CRON_SECRET`, or `X-Cron-Secret`. Without `CRON_SECRET`, the endpoint rejects requests. Platform admins can run `POST /api/v1/platform/fraud-scan` or `POST /api/v1/automation/fraud-scan`. Manual platform runs require `platform.organisations.manage`. No tenant can start a scan or read platform alerts.
+Vercel Cron calls `GET /api/v1/cron/fraud-scan`. The schedule in `vercel.json` is daily at `04:00 UTC`, which fits Vercel Hobby restrictions; Hobby cannot run cron more than once per day. `FRAUD_SCAN_WINDOW_MINUTES`, `FRAUD_NEW_DEVICE_WINDOW_MINUTES`, and `FRAUD_BOT_SIGNUP_WINDOW_MINUTES` can be set to `1440` for a daily window. Other schedulers may call `GET` or `POST /api/v1/cron/fraud-scan`, including hourly scheduling on Vercel Pro or an external scheduler, provided `CRON_SECRET` is configured and matching scan windows are chosen. Both require `Authorization: Bearer $CRON_SECRET`, or `X-Cron-Secret`. Without `CRON_SECRET`, the endpoint rejects requests. Platform admins can run `POST /api/v1/platform/fraud-scan` or `POST /api/v1/automation/fraud-scan`. Manual platform runs require `platform.organisations.manage`. No tenant can start a scan or read platform alerts.
 
 Defaults:
 

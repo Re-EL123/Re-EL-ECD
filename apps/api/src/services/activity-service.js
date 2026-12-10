@@ -10,7 +10,13 @@ function routeName(ctx) {
 }
 
 function requestMeta(ctx) {
-  const req = ctx && ctx.req ? ctx.req : {};
+  // Synthetic system events (scans, backups, provisioning) have no incoming
+  // HTTP request. Leave their request fields empty rather than inventing a
+  // request method or an "unmatched" route.
+  if (!ctx || !ctx.req || typeof ctx.req !== 'object') {
+    return { userAgent: null, method: null, route: null };
+  }
+  const req = ctx.req;
   const headers = req.headers || {};
   return {
     userAgent: safeText(headers['user-agent'], 500),
