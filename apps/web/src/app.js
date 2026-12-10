@@ -420,6 +420,7 @@
         if (window.Reel && Reel.feedback) Reel.feedback.init();
         if (window.Reel && Reel.rhymePlayer) Reel.rhymePlayer.init();
         if (window.Reel && Reel.telemetry) Reel.telemetry.init();
+        if (window.Reel && Reel.protect) { Reel.protect.init(); this.syncContentProtection(); }
         this._pendingTick = [];
         this.nextTick = (fn) => {
           const tick = () => Promise.resolve().then(() => {
@@ -769,8 +770,22 @@
         } finally {
           // Alpine can coalesce the final loading change when navigations
           // overlap; make the spinner state match the data exactly.
-          if (seq === this._navSeq) this.syncLoading();
+          if (seq === this._navSeq) {
+            this.syncLoading();
+            this.syncContentProtection();
+          }
         }
+      },
+
+      syncContentProtection() {
+        if (!Reel.protect) return;
+        const mode = this.mode === 'public' ? 'public' : (this.session ? 'app' : 'other');
+        Reel.protect.setMode(mode);
+        if (mode !== 'app') { Reel.protect.setWatermark(''); return; }
+        const user = this.session && this.session.user;
+        const membership = this.session && this.session.activeMembership;
+        const org = membership && membership.organisation ? membership.organisation.name : '';
+        Reel.protect.setWatermark([user && user.email, org].filter(Boolean).join(' · '));
       },
 
       syncLoading() {

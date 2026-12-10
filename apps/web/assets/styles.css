@@ -4505,3 +4505,22 @@ body.book-reading { overflow: hidden; }
 }
 .ann-meta-btn:hover { transform: translateY(-1px); filter: brightness(.96); box-shadow: 0 4px 12px rgba(31,50,35,.12); }
 .ann-meta-btn svg { width: 13px; height: 13px; }
+
+/* Content protection deterrents. Not a security boundary: OS capture and
+   DevTools can still copy what the browser renders. */
+.protect-image { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
+html[data-content-mode="public"] .site-gallery-image,
+html[data-content-mode="public"] .site-hero-image,
+html[data-content-mode="public"] .site-split-image,
+html[data-content-mode="public"] .site-page-hero-image,
+html[data-content-mode="public"] .site-card-image { -webkit-user-drag: none; user-select: none; }
+
+html[data-watermark]::after {
+  content: attr(data-watermark);
+  position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+  display: grid; place-items: center; overflow: hidden;
+  font-size: 1.1rem; font-weight: 700; letter-spacing: .08em;
+  color: rgba(20, 40, 30, .07); text-align: center;
+  transform: rotate(-24deg); white-space: pre-wrap; padding: 20vh 10vw;
+}
+@media print { html[data-watermark]::after { display: none; } }

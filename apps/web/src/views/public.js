@@ -13,8 +13,8 @@
     const name = source.name || 'Re-EL ECD';
     const dimension = size || 38;
     if (source.logoUrl) {
-      return '<img class="public-brand-logo" src="' + R.attr(source.logoUrl) + '" alt="' + R.attr(name) +
-        '" width="' + dimension + '" height="' + dimension + '">';
+      return '<img class="public-brand-logo protect-image" src="' + R.attr(source.logoUrl) + '" alt="' + R.attr(name) +
+        '" width="' + dimension + '" height="' + dimension + '" draggable="false" oncontextmenu="return false">';
     }
     return '<span class="brand-logo brand-logo-fallback" style="width:' + dimension + 'px;height:' + dimension +
       'px;flex:0 0 ' + dimension + 'px">' + R.esc(String(name).trim().charAt(0).toUpperCase()) + '</span>';
@@ -152,8 +152,8 @@
   function imgTag(url, alt, className) {
     const source = safeImageUrl(url);
     if (!source) return '';
-    return '<img class="' + R.attr(className || 'site-image') + '" src="' + R.attr(source) + '" alt="' +
-      R.attr(alt || '') + '" loading="lazy" decoding="async">';
+    return '<img class="' + R.attr((className || 'site-image') + ' protect-image') + '" src="' + R.attr(source) +
+      '" alt="' + R.attr(alt || '') + '" loading="lazy" decoding="async" draggable="false" oncontextmenu="return false">';
   }
 
   function socialLinks(social) {
@@ -303,7 +303,8 @@
       const url = item.url;
       const kind = item.kind || R.kindForUrl(url, 'image');
       const media = kind === 'video'
-        ? '<video class="site-gallery-image" src="' + R.attr(url) + '" controls playsinline preload="metadata"></video>'
+        ? '<video class="site-gallery-image protect-image" src="' + R.attr(url) +
+          '" controls playsinline preload="metadata" draggable="false" oncontextmenu="return false"></video>'
         : imgTag(url, item.caption || 'Centre photo', 'site-gallery-image');
       return '<figure class="site-gallery-item">' + media +
         (item.caption ? '<figcaption>' + R.richText(item.caption) + '</figcaption>' : '') + '</figure>';
