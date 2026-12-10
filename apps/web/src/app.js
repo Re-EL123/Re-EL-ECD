@@ -783,8 +783,10 @@
         Reel.protect.setMode(mode);
         if (mode !== 'app') { Reel.protect.setWatermark(''); return; }
         const user = this.session && this.session.user;
-        const membership = this.session && this.session.activeMembership;
-        const org = membership && membership.organisation ? membership.organisation.name : '';
+        const memberships = (this.session && this.session.memberships) || [];
+        const membership = memberships.find((entry) => entry && entry.organisation &&
+          String(entry.organisation.id) === String(this.activeOrganisationId));
+        const org = membership ? membership.organisation.name : '';
         Reel.protect.setWatermark([user && user.email, org].filter(Boolean).join(' · '));
       },
 
