@@ -5,6 +5,7 @@ const db = require('../../../packages/database');
 const { AppError } = require('../../../packages/contracts/errors');
 const { send, readBody, parseCookies, requestId, clientIp } = require('./utils/http');
 const { loadSession } = require('./services/session-service');
+const { recordActivity } = require('./services/activity-service');
 const { resolveAccess } = require('./services/access-service');
 const { hasPermission } = require('../../../packages/auth/permissions');
 const { safeEqual } = require('../../../packages/auth/password');
@@ -57,7 +58,7 @@ function applyCors(req, res) {
     res.setHeader('Vary', 'Origin');
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token, X-Organisation-Id, X-Request-Id, Idempotency-Key');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token, X-Organisation-Id, X-Request-Id, X-Device-Id, Idempotency-Key');
   res.setHeader('Access-Control-Max-Age', '600');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -236,6 +237,7 @@ async function handle(req, res) {
     const result = await route.handler(ctx);
 
     if (ctx.rawResponse) {
+      await recordActivity(ctx.db, ctx, { status: res.statusCode || 200 });
       console.log(JSON.stringify({ level: 'info', requestId: ctx.requestId, method: req.method, path, status: res.statusCode, ms: Date.now() - startedAt }));
       return;
     }
@@ -244,13 +246,14 @@ async function handle(req, res) {
       meta: { requestId: ctx.requestId, ...ctx.meta }
     };
     send(res, ctx.status, payload);
+    await recordActivity(ctx.db, ctx, { status: ctx.status || 200 });
     console.log(JSON.stringify({ level: 'info', requestId: ctx.requestId, method: req.method, path, status: ctx.status, ms: Date.now() - startedAt }));
   } catch (error) {
-    handleError(ctx, error, res);
+    await handleError(ctx, error, res);
   }
 }
 
-function handleError(ctx, error, res) {
+async function handleError(ctx, error, res) {
   let status = 500;
   let code = 'INTERNAL_ERROR';
   let message = 'An unexpected error occurred.';
@@ -282,11 +285,15 @@ function handleError(ctx, error, res) {
       level: 'error',
       requestId: ctx.requestId,
       method: ctx.req.method,
-      path: ctx.req.url,
+      // Never log query strings or raw URLs: they can contain tokens, emails
+      // or record identifiers. The route pattern is enough for diagnosis.
+      route: ctx.route && ctx.route.pattern ? ctx.route.pattern : '(unmatched)',
       message: error.message,
       stack: process.env.NODE_ENV === 'production' ? undefined : error.stack
     }));
   }
+
+  await recordActivity(ctx.db, ctx, { status });
 
   const payload = { error: { code, message, requestId: ctx.requestId } };
   if (details) payload.error.details = details;

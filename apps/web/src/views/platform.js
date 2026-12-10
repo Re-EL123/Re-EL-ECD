@@ -1606,4 +1606,57 @@
     }
   };
 
+
+  V.platformFraud = {
+    async load() {
+      const result = await R.api('GET', '/platform/fraud-alerts?pageSize=100');
+      return { alerts: result.data || [], meta: result.meta || {} };
+    },
+    render(ctx, params, page) {
+      const alerts = (page && page.alerts) || [];
+      const openCount = alerts.filter((row) => !['resolved', 'false_positive'].includes(row.status)).length;
+      const highCount = alerts.filter((row) => ['high', 'critical'].includes(row.severity) && !['resolved', 'false_positive'].includes(row.status)).length;
+      const evidence = (row) => {
+        const value = row.evidence || {};
+        const parts = [];
+        if (value.currentCount !== undefined) parts.push(value.currentCount + ' requests');
+        if (value.count !== undefined) parts.push(value.count + ' events');
+        if (value.groupType) parts.push(String(value.groupType).replace(/_/g, ' '));
+        if (value.changedFields && value.changedFields.length) parts.push(value.changedFields.join(', '));
+        if (value.deviceLabel) parts.push(value.deviceLabel);
+        if (value.scope) parts.push(value.scope);
+        return parts.join(' · ') || 'Review the audit trail for details';
+      };
+      const statusBadge = (value) => R.badge(String(value || 'open').replace(/_/g, ' '));
+      const severity = (value) => '<span class="badge ' + (value === 'critical' || value === 'high' ? 'danger' : value === 'medium' ? 'warn' : 'neutral') + '">' + R.esc(value || 'medium') + '</span>';
+      return R.pageHead('Fraud monitoring', 'Continuous checks for sudden activity spikes, new devices, payment destination changes and bot-like signups.',
+        '<button class="btn btn-primary btn-sm" @click="act(\'POST\',\'/platform/fraud-scan\',{},{successMessage:\'Continuous checks scan complete.\'})">' + R.icon('refresh-cw') + ' Run scan now</button>' +
+        '<a class="btn btn-secondary btn-sm" href="#/platform/audit">' + R.icon('scroll-text') + ' Audit explorer</a>') +
+        '<div class="grid grid-4 section">' +
+          R.statCard({ label: 'Loaded alerts', value: R.number(alerts.length), icon: 'shield-alert' }) +
+          R.statCard({ label: 'Open', value: R.number(openCount), icon: 'circle-dot', tone: openCount ? 'sun' : 'green' }) +
+          R.statCard({ label: 'High severity', value: R.number(highCount), icon: 'triangle-alert', tone: highCount ? 'danger' : 'green' }) +
+          R.statCard({ label: 'Total matching', value: R.number((page && page.meta && page.meta.total) || alerts.length), icon: 'list-filter' }) +
+        '</div>' +
+        '<div class="section">' + R.card('Review queue', R.table({
+          rows: alerts,
+          columns: [
+            { label: 'Detected', render: (row) => '<span class="cell-strong">' + R.esc(R.relative(row.detected_at)) + '</span><span class="cell-sub">' + R.esc(row.category.replace(/_/g, ' ')) + '</span>' },
+            { label: 'Severity', render: (row) => severity(row.severity) },
+            { label: 'Centre', render: (row) => R.esc(row.organisation_name || 'Platform') + '<span class="cell-sub">' + R.esc(row.organisation_id || '') + '</span>' },
+            { label: 'Finding', render: (row) => '<strong>' + R.esc(row.title) + '</strong><span class="cell-sub">' + R.esc(row.description) + '</span>' },
+            { label: 'Evidence', render: (row) => '<span class="cell-sub">' + R.esc(evidence(row)) + '</span>' },
+            { label: 'Status', render: (row) => statusBadge(row.status) },
+            { label: 'Actions', render: (row) => '<div class="row-actions">' +
+              (row.status === 'open' ? '<button class="btn btn-sm btn-secondary" @click="act(\'PATCH\',\'/platform/fraud-alerts/' + R.attr(row.id) + '\',{status:\'investigating\'},{successMessage:\'Review started.\'})">Investigate</button>' : '') +
+              (row.status !== 'acknowledged' && !['resolved', 'false_positive'].includes(row.status) ? '<button class="btn btn-sm btn-secondary" @click="act(\'PATCH\',\'/platform/fraud-alerts/' + R.attr(row.id) + '\',{status:\'acknowledged\'},{successMessage:\'Alert acknowledged.\'})">Acknowledge</button>' : '') +
+              (['resolved', 'false_positive'].includes(row.status) ? '<button class="btn btn-sm btn-secondary" @click="act(\'PATCH\',\'/platform/fraud-alerts/' + R.attr(row.id) + '\',{status:\'open\'},{successMessage:\'Alert reopened.\'})">Reopen</button>' : '<button class="btn btn-sm btn-secondary" @click="act(\'PATCH\',\'/platform/fraud-alerts/' + R.attr(row.id) + '\',{status:\'resolved\',resolutionNotes:\'Reviewed in platform console.\'},{successMessage:\'Alert resolved.\'})">Resolve</button><button class="btn btn-sm btn-ghost" @click="act(\'PATCH\',\'/platform/fraud-alerts/' + R.attr(row.id) + '\',{status:\'false_positive\',resolutionNotes:\'Reviewed as not fraud.\'},{successMessage:\'Marked false positive.\'})">False positive</button>') +
+            '</div>' }
+          ],
+          emptyTitle: 'No fraud alerts',
+          emptyBody: 'Continuous checks have not raised anything for review.'
+        })) + '</div>';
+    }
+  };
+
 })();

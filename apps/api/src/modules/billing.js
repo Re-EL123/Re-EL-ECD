@@ -516,18 +516,49 @@ function register(router) {
       payoutAccountNumber: { type: 'string', min: 4, max: 40, optional: true },
       payoutAccountType: { type: 'string', enum: ['cheque', 'savings', 'transmission', 'bond'], optional: true }
     });
+    const existingAccount = await ctx.db.one(
+      'SELECT * FROM organisation_payment_accounts WHERE organisation_id = $1', [ctx.organisationId]
+    );
+    const before = maskedAccount(existingAccount);
     const { account, mode, clearedCredentials, payoutAccountSet } = await savePaymentAccount(
       ctx.db, ctx.organisationId, body, { allowFeePercent: false }
     );
+    const after = maskedAccount(account);
+    const beforePayout = before.payout || {};
+    const afterPayout = after.payout || {};
+    const changedFields = [];
+    function changed(name, current, previous) { if (current !== previous) changedFields.push(name); }
+    changed('mode', after.mode, before.mode);
+    changed('merchantId', after.merchantId, before.merchantId);
+    changed('payoutAccountHolder', afterPayout.accountHolder, beforePayout.accountHolder);
+    changed('payoutBankName', afterPayout.bankName, beforePayout.bankName);
+    changed('payoutBranchCode', afterPayout.branchCode, beforePayout.branchCode);
+    changed('payoutAccountType', afterPayout.accountType, beforePayout.accountType);
+    changed('payoutAccountNumberLast4', afterPayout.accountNumberLast4, beforePayout.accountNumberLast4);
+    if (body.payoutAccountNumber) changedFields.push('payoutAccountNumber');
+    if (body.merchantKey) changedFields.push('merchantKey');
+    if (body.passphrase) changedFields.push('passphrase');
+    if (body.clearCredentials === true) changedFields.push('clearCredentials');
+    const uniqueChangedFields = Array.from(new Set(changedFields));
+    const paymentDestinationFields = new Set([
+      'mode', 'merchantId', 'merchantKey', 'clearCredentials', 'payoutAccountHolder',
+      'payoutBankName', 'payoutBranchCode', 'payoutAccountNumber', 'payoutAccountType',
+      'payoutAccountNumberLast4', 'payoutAccountSet'
+    ]);
+    const paymentDestinationChanged = uniqueChangedFields.some((field) => paymentDestinationFields.has(field));
+    const credentialsChanged = uniqueChangedFields.some((field) => ['merchantKey', 'passphrase', 'clearCredentials'].includes(field));
     await recordAudit(ctx.db, ctx, {
       action: 'billing.payment_account_saved', resourceType: 'organisation_payment_account',
       resourceId: ctx.organisationId, organisationId: ctx.organisationId,
       metadata: {
-        mode, ownPayfast: mode === 'own_payfast', clearedCredentials,
-        payoutAccountSet
+        mode, ownPayfast: mode === 'own_payfast', clearedCredentials, payoutAccountSet,
+        changedFields: uniqueChangedFields, paymentDestinationChanged, credentialsChanged,
+        paymentDestination: {
+          mode: after.mode, merchantId: after.merchantId || null, payout: after.payout || null
+        }
       }
     });
-    return maskedAccount(account);
+    return after;
   }, { permission: MANAGE });
 
   // --- Optional reminder digest --------------------------------------------

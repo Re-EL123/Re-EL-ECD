@@ -130,6 +130,18 @@ function register(router) {
   }, { public: true });
 
   router.post('/public/signup', async (ctx) => {
+    const rawSignup = (ctx.body && typeof ctx.body === 'object' && !Array.isArray(ctx.body)) ? ctx.body : {};
+    const honeypot = String(rawSignup.website || rawSignup.honeypot || '').trim();
+    if (honeypot) {
+      const rawEmail = String(rawSignup.ownerEmail || '').toLowerCase();
+      await recordAudit(ctx.db, ctx, {
+        action: 'public.signup_rejected', resourceType: 'signup', metadata: {
+          reason: 'honeypot', source: 'self-signup',
+          emailDomain: rawEmail.includes('@') ? (rawEmail.split('@').pop() || null) : null
+        }
+      });
+      fail('VALIDATION', [{ field: 'website', message: 'We could not verify this submission.' }], 'We could not verify this submission.');
+    }
     const platformOrg = await ctx.db.one(
       "SELECT id FROM organisations WHERE slug = 're-el-platform' ORDER BY created_at LIMIT 1"
     );
@@ -151,7 +163,8 @@ function register(router) {
       acceptDpa: { type: 'boolean' },
       planKey: { type: 'string', max: 40, optional: true },
       timezone: { type: 'string', max: 64, optional: true },
-      includeSetup: { type: 'boolean', optional: true }
+      includeSetup: { type: 'boolean', optional: true },
+      website: { type: 'string', max: 255, optional: true }
     });
     const email = body.ownerEmail.toLowerCase();
     const existingUser = await ctx.db.one('SELECT id FROM users WHERE email_normalized = $1', [email]);
@@ -230,6 +243,14 @@ function register(router) {
       organisationId: result.organisation.id,
       metadata: { organisationId: result.organisation.id, ownerUserId: result.owner.id },
       data: { ownerName: body.ownerName, organisationName: result.organisation.name }
+    });
+    await recordAudit(ctx.db, ctx, {
+      action: 'public.signup', resourceType: 'organisation', resourceId: result.organisation.id,
+      organisationId: result.organisation.id,
+      metadata: {
+        source: 'self-signup', organisationName: result.organisation.name, ownerName: body.ownerName,
+        emailDomain: email.split('@').pop() || null, planKey, includeSetup
+      }
     });
     ctx.status = 201;
     return {

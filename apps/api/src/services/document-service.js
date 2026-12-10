@@ -39,11 +39,11 @@ const DEFAULT_DOCUMENTS = [
     'Processors: Cloudflare R2 (media), Resend (email), PayFast (payments) and hosting providers, bound by contract. Cross-border transfer only under s72 safeguards. Security: encryption, tenant isolation, audit logs, breach notification to the Regulator and data subjects without unreasonable delay.',
     'You may request access, correction or deletion; object or restrict processing; and complain to the Information Regulator (inforeg.org.za). Contact the Information Officer at privacy@re-el.co.za.'
   ], [
-    sec('What we process', ['Account, centre, learner (including health/medical), guardian, staff, financial and log data.'], ['Only capture what the task needs.', 'Never record full card numbers.']),
+    sec('What we process', ['Account, centre, learner (including health/medical), guardian, staff, financial and log data.', 'Security and fraud review records include session, IP address, user agent, request route and status, new-device checks, payment-destination change fields, signup patterns and independently verified review decisions. A random per-browser device token is used for new-device checks. No request bodies, passwords, verification codes, full payment account numbers or child information are added by this monitoring.'], ['Only capture what the task needs.', 'Never record full card numbers.']),
     sec('Children and health data', ['Processed only on guardian consent or another POPIA s35 basis.'], ['Record photo/medication consent in the product.', 'Restrict who can view medical records.'])
   ]),
   legal('cookies', 'Cookie Policy', 'Which cookies we use, why, and how to control them.', [
-    'Essential cookies (session, CSRF, short-lived impersonation) are strictly necessary. Functional storage remembers your workspace. Analytics is consent-based and anonymous; we do not use advertising trackers or sell browsing data.',
+    'Essential cookies (session, CSRF, short-lived impersonation) are strictly necessary. Functional storage remembers your workspace. A random per-browser device token supports new-device security checks; it is not a browser fingerprint. Security monitoring records request metadata, IP address, user agent and device token separately from consent-based analytics. Analytics is consent-based and anonymous; we do not use advertising trackers or sell browsing data.',
     'You can clear cookies in your browser at any time. Blocking essentials signs you out. Withdrawing analytics consent is immediate and does not affect sign-in. Contact privacy@re-el.co.za.'
   ], [
     sec('Categories', ['Essential, functional, consent-based analytics, and hosted media.'], ['Clear storage to withdraw consent instantly.'])

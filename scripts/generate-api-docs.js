@@ -28,7 +28,7 @@ function permissionLabel(route) {
   if (route.options.platformOnly) return 'Platform only · ' + (route.options.permission || 'authenticated');
   if (route.options.authenticated && !route.options.permission) return 'Authenticated';
   const permission = route.options.permission;
-  if (!permission) return '—';
+  if (!permission) return 'Not restricted';
   if (Array.isArray(permission)) {
     return permission.join(route.options.permissionMode === 'all' ? ' AND ' : ' OR ');
   }

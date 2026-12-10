@@ -154,7 +154,7 @@ function register(router) {
       )).rows[0];
       return { mfaRequired: true, challengeId: challenge.id };
     }
-    const created = await createSession(ctx.db, user.id, ctx.req, ctx.res, { ip: ctx.ip, userAgent: ctx.req.headers['user-agent'] });
+    const created = await createSession(ctx.db, user.id, ctx.req, ctx.res, { ip: ctx.ip, userAgent: ctx.req.headers['user-agent'], deviceId: ctx.req.headers['x-device-id'] });
     ctx.session = created.session;
     ctx.user = { id: user.id, email: user.email, displayName: user.display_name, status: user.status, avatarUrl: user.avatar_url, mfaEnabled: Boolean(user.mfa_enabled) };
     ctx.fromCookie = true;
@@ -352,7 +352,7 @@ function register(router) {
         [JSON.stringify(result.remainingRecovery), user.id]);
     }
     await ctx.db.query('UPDATE mfa_challenges SET used_at = now() WHERE id = $1', [challenge.id]);
-    const created = await createSession(ctx.db, user.id, ctx.req, ctx.res, { ip: ctx.ip, userAgent: ctx.req.headers['user-agent'] });
+    const created = await createSession(ctx.db, user.id, ctx.req, ctx.res, { ip: ctx.ip, userAgent: ctx.req.headers['user-agent'], deviceId: ctx.req.headers['x-device-id'] });
     ctx.session = created.session;
     ctx.user = { id: user.id, email: user.email, displayName: user.display_name, status: user.status, avatarUrl: user.avatar_url, mfaEnabled: true };
     ctx.fromCookie = true;

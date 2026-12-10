@@ -21,8 +21,8 @@ const TABLES = [
   'incidents', 'incident_actions', 'tasks', 'notifications', 'notification_deliveries',
   'invoices', 'invoice_items', 'payments', 'payment_allocations', 'payment_intents',
   'platform_subscriptions', 'subscription_plans', 'platform_subscription_invoices',
-  'platform_setup_fees', 'media_assets', 'audit_events', 'email_verifications', 'data_exports',
-  'attendance_reminders', 'telemetry_events'
+  'platform_setup_fees', 'media_assets', 'audit_events', 'activity_events', 'known_devices',
+  'fraud_alerts', 'email_verifications', 'data_exports', 'attendance_reminders', 'telemetry_events'
 ];
 
 const RPO_HOURS = 24;

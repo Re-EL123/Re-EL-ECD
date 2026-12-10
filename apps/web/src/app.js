@@ -50,6 +50,7 @@
     route('/platform/access', 'platform', 'platformAccess', 'platform.organisations.read', 'Platform access'),
     route('/platform/item-analysis', 'platform', 'platformItemAnalysis', 'platform.organisations.read', 'Item analysis'),
     route('/platform/audit', 'platform', 'platformAudit', 'platform.audit.read', 'Platform audit'),
+    route('/platform/fraud-alerts', 'platform', 'platformFraud', 'platform.audit.read', 'Fraud monitoring'),
     route('/platform/health', 'platform', 'platformHealth', 'platform.health.read', 'System health'),
     route('/platform/diagnostics', 'platform', 'platformDiagnostics', 'platform.health.read', 'Diagnostics'),
     route('/platform/settings', 'platform', 'platformSettings', 'platform.organisations.read', 'Platform settings'),
@@ -146,6 +147,7 @@
       ] },
       { label: 'Governance', items: [
         { path: '/platform/audit', label: 'Audit explorer', icon: 'scroll-text', permission: 'platform.audit.read' },
+        { path: '/platform/fraud-alerts', label: 'Fraud monitoring', icon: 'shield-alert', permission: 'platform.audit.read' },
         { path: '/platform/health', label: 'System health', icon: 'activity', permission: 'platform.health.read' },
         { path: '/platform/diagnostics', label: 'Diagnostics', icon: 'bug', permission: 'platform.health.read' },
         { path: '/platform/support', label: 'Support', icon: 'life-buoy', permission: 'platform.support.manage' },
@@ -5670,6 +5672,7 @@
         const planKey = String((this.signupForm && this.signupForm.planKey != null ? this.signupForm.planKey : (form && form.planKey ? form.planKey.value : '')) || '');
         const includeSetup = (this.signupForm && typeof this.signupForm.includeSetup === 'boolean') ? this.signupForm.includeSetup : (form && form.includeSetup ? form.includeSetup.checked === true : false);
         const agreed = (this.signupForm && typeof this.signupForm.agreed === 'boolean') ? this.signupForm.agreed : (form && form.agreed ? form.agreed.checked === true : false);
+        const website = String(get('website') || '').trim();
         this.signupError = null;
         if (centreName.length < 2 || centreName.length > 200) { this.signupError = 'Centre name must be between 2 and 200 characters.'; this.signupStep = 1; return; }
         if (ownerName.length < 2 || ownerName.length > 120) { this.signupError = 'Your name must be between 2 and 120 characters.'; this.signupStep = 2; return; }
@@ -5685,7 +5688,7 @@
         this.signupBusy = true;
         try {
           await Reel.api('POST', '/public/signup', { centreName, ownerName, ownerEmail, password,
-            planKey: planKey || undefined, includeSetup: includeSetup === true, acceptDpa: agreed === true });
+            planKey: planKey || undefined, includeSetup: includeSetup === true, acceptDpa: agreed === true, website });
           this.signupDone = true;
         } catch (error) {
           this.signupError = error.message || 'We could not create your account. Please check the details and try again.';
@@ -5786,7 +5789,7 @@
       signupPlans: [],
       signupEnabled: false,
       signupStep: 1,
-      signupForm: { centreName: '', ownerName: '', ownerEmail: '', password: '', confirm: '', planKey: '', agreed: false }
+      signupForm: { centreName: '', ownerName: '', ownerEmail: '', password: '', confirm: '', planKey: '', agreed: false, website: '' }
     };
   }
 

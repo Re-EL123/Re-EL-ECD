@@ -983,7 +983,7 @@
       ctx.signupError = null;
       ctx.signupDone = false;
       ctx.signupStep = 1;
-      ctx.signupForm = { centreName: '', ownerName: '', ownerEmail: '', password: '', confirm: '', planKey: '', includeSetup: false, agreed: false };
+      ctx.signupForm = { centreName: '', ownerName: '', ownerEmail: '', password: '', confirm: '', planKey: '', includeSetup: false, agreed: false, website: '' };
       try {
         const payload = await R.api('GET', '/public/platform');
         const data = (payload && payload.data) || {};
@@ -1093,6 +1093,7 @@
         stepper +
         '<div class="alert alert-danger" x-show="signupError" style="margin-top:14px"><i data-lucide="alert-circle"></i><span x-text="signupError"></span></div>' +
         '<form @submit.prevent="submitSignup($event)" x-show="!signupDone" class="signup-form" novalidate>' +
+          '<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Website</label><input class="input" name="website" tabindex="-1" autocomplete="off" x-model="signupForm.website"></div>' +
 
           '<section class="signup-panel" x-show="signupStep === 1">' +
             '<h3>Tell us about your centre</h3>' +

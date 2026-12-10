@@ -5,6 +5,7 @@ const modules = [
   require('./access'),
   require('./platform'),
   require('./organisation'),
+  require('./fraud'),
   require('./media'),
   require('./learners'),
   require('./admissions'),

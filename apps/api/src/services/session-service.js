@@ -8,6 +8,60 @@ const IMPERSONATION_COOKIE = 'reel_impersonation';
 const SESSION_HOURS = Number(process.env.SESSION_HOURS || 8);
 const IMPERSONATION_MINUTES = Number(process.env.IMPERSONATION_MINUTES || 30);
 
+
+function normaliseUserAgent(userAgent) {
+  return String(userAgent || 'unknown').replace(/\s+/g, ' ').trim().slice(0, 500) || 'unknown';
+}
+
+function deviceLabel(userAgent) {
+  const ua = normaliseUserAgent(userAgent);
+  if (ua === 'unknown') return 'Unknown device';
+  let browser = 'Browser';
+  if (/Edg\//.test(ua)) browser = 'Edge';
+  else if (/OPR\//.test(ua)) browser = 'Opera';
+  else if (/Chrome\//.test(ua)) browser = 'Chrome';
+  else if (/Firefox\//.test(ua)) browser = 'Firefox';
+  else if (/Safari\//.test(ua)) browser = 'Safari';
+  let os = '';
+  if (/Windows NT/.test(ua)) os = 'Windows';
+  else if (/iPhone|iPad/.test(ua)) os = 'iOS';
+  else if (/Android/.test(ua)) os = 'Android';
+  else if (/Mac OS X/.test(ua)) os = 'macOS';
+  else if (/Linux/.test(ua)) os = 'Linux';
+  return (browser + (os ? ' on ' + os : '')).slice(0, 160);
+}
+
+function deviceHashFor(userId, meta = {}) {
+  const supplied = String(meta.deviceId || '').trim().slice(0, 200);
+  if (supplied) return sha256(String(userId) + ':device:' + supplied);
+  return sha256(String(userId) + ':user-agent:' + normaliseUserAgent(meta.userAgent));
+}
+
+async function registerSessionDevice(db, userId, meta = {}, sessionId = null) {
+  const deviceHash = deviceHashFor(userId, meta);
+  const ipAddress = meta.ip || null;
+  const userAgent = meta.userAgent ? String(meta.userAgent).slice(0, 500) : null;
+  const label = deviceLabel(meta.userAgent);
+  const existing = (await db.query(
+    'SELECT id FROM known_devices WHERE user_id = $1 AND device_hash = $2', [userId, deviceHash]
+  )).rows[0];
+  if (existing) {
+    await db.query(
+      `UPDATE known_devices SET last_seen_at = now(), last_ip_address = $3,
+         last_user_agent = $4, device_label = $5 WHERE id = $1 AND user_id = $2`,
+      [existing.id, userId, ipAddress, userAgent, label]
+    );
+  } else {
+    await db.query(
+      `INSERT INTO known_devices (
+        user_id, device_hash, device_label, first_ip_address, last_ip_address, last_user_agent
+      ) VALUES ($1,$2,$3,$4,$4,$5)`,
+      [userId, deviceHash, label, ipAddress, userAgent]
+    );
+  }
+  return { deviceHash, deviceLabel: label, isNewDevice: !existing, sessionId };
+}
+
 async function createSession(db, userId, req, res, meta = {}) {
   const token = randomToken(32);
   const csrf = randomToken(24);
@@ -17,6 +71,12 @@ async function createSession(db, userId, req, res, meta = {}) {
      VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
     [userId, sha256(token), csrf, meta.ip || null, meta.userAgent || null, expires]
   )).rows[0];
+  try {
+    await registerSessionDevice(db, userId, meta, row.id);
+  } catch (error) {
+    // Device telemetry must not lock anyone out of an otherwise valid session.
+    if (process.env.NODE_ENV !== 'test') console.error('[fraud] known-device update failed', error.message);
+  }
   await db.query('UPDATE users SET last_login_at = now(), failed_login_count = 0 WHERE id = $1', [userId]);
   if (res) {
     const crossSite = process.env.CROSS_SITE_COOKIES === 'true';
@@ -121,4 +181,4 @@ async function revokeAllSessions(db, userId, exceptId = null) {
   }
 }
 
-module.exports = { createSession, createImpersonationSession, loadSession, revokeSession, revokeAllSessions, impersonationCookie, SESSION_COOKIE, CSRF_COOKIE, IMPERSONATION_COOKIE };
+module.exports = { registerSessionDevice, deviceHashFor, deviceLabel, createSession, createImpersonationSession, loadSession, revokeSession, revokeAllSessions, impersonationCookie, SESSION_COOKIE, CSRF_COOKIE, IMPERSONATION_COOKIE };

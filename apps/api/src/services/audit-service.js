@@ -1,11 +1,18 @@
 'use strict';
 
+const { requestMeta } = require('./activity-service');
+
 async function recordAudit(db, ctx, { action, resourceType, resourceId = null, organisationId = null, branchId = null, metadata = {} }) {
+  const baseMeta = ctx ? requestMeta(ctx) : {};
+  const supplied = metadata || {};
   // An impersonated action is attributed to both: the actor who did the
   // thing and the user whose identity and permissions were used.
-  const merged = (ctx && ctx.impersonatedBy)
-    ? { ...metadata, impersonatedBy: ctx.impersonatedBy }
-    : metadata;
+  let merged = {
+    ...baseMeta,
+    ...supplied
+  };
+  if (ctx && ctx.session && ctx.session.id && !merged.sessionId) merged.sessionId = ctx.session.id;
+  if (ctx && ctx.impersonatedBy) merged = { ...merged, impersonatedBy: ctx.impersonatedBy };
   try {
     await db.query(
       `INSERT INTO audit_events (actor_user_id, organisation_id, branch_id, action, resource_type, resource_id,

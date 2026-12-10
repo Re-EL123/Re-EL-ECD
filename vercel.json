@@ -96,6 +96,10 @@
     {
       "path": "/api/v1/cron/platform-backup",
       "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/v1/cron/fraud-scan",
+      "schedule": "0 * * * *"
     }
   ]
 }

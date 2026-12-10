@@ -56,6 +56,21 @@
     try { return localStorage.getItem('reel.activeOrganisation') || null; } catch { return null; }
   }
 
+  // A random, per-browser token lets fraud checks distinguish devices without
+  // fingerprinting the browser. Clearing site data starts a fresh device.
+  function deviceId() {
+    try {
+      let value = localStorage.getItem('reel.deviceId');
+      if (!value) {
+        value = window.crypto && window.crypto.randomUUID
+          ? window.crypto.randomUUID()
+          : String(Date.now()) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        localStorage.setItem('reel.deviceId', value);
+      }
+      return value;
+    } catch { return ''; }
+  }
+
   async function api(method, path, body, options) {
     const opts = options || {};
     const headers = Object.assign({ Accept: 'application/json' }, opts.headers || {});
@@ -66,6 +81,8 @@
     }
     const org = opts.organisationId !== undefined ? opts.organisationId : activeOrg();
     if (org) headers['X-Organisation-Id'] = org;
+    const currentDeviceId = deviceId();
+    if (currentDeviceId) headers['X-Device-Id'] = currentDeviceId;
     // Public website endpoints are answered with `Access-Control-Allow-Origin: *`
     // so any tenant domain can read them. A browser refuses to combine that
     // wildcard with credentials, so those calls must not send the session

@@ -13,7 +13,7 @@ Every protected request is scoped by the `X-Organisation-Id` header (or the
 `organisationId` query parameter). Membership and permissions are resolved
 server-side; a client cannot widen its scope by changing headers.
 
-Generated from the router: **518 routes** across 32 modules.
+Generated from the router: **524 routes** across 33 modules.
 
 ## Access
 
@@ -125,6 +125,7 @@ Generated from the router: **518 routes** across 32 modules.
 | --- | --- | --- |
 | POST | `/automation/attendance-reminders` | organisation.settings.manage |
 | POST | `/automation/data-exports` | Platform only · platform.organisations.manage |
+| POST | `/automation/fraud-scan` | Platform only · platform.organisations.manage |
 | POST | `/automation/parent-onboarding` | organisation.settings.manage |
 | POST | `/automation/pickup-brief` | organisation.settings.manage |
 | POST | `/automation/platform-backup` | Platform only · platform.organisations.manage |
@@ -227,6 +228,8 @@ Generated from the router: **518 routes** across 32 modules.
 | --- | --- | --- |
 | POST | `/cron/attendance-reminders` | Public |
 | POST | `/cron/data-exports` | Public |
+| GET | `/cron/fraud-scan` | Public |
+| POST | `/cron/fraud-scan` | Public |
 | POST | `/cron/parent-onboarding` | Public |
 | POST | `/cron/pickup-brief` | Public |
 | POST | `/cron/platform-backup` | Public |
@@ -619,6 +622,9 @@ Generated from the router: **518 routes** across 32 modules.
 | PATCH | `/platform/documents/:slug` | Platform only · platform.settings.manage |
 | GET | `/platform/features` | Platform only · platform.organisations.read |
 | PATCH | `/platform/features/:key` | Platform only · platform.features.manage |
+| GET | `/platform/fraud-alerts` | Platform only · platform.audit.read |
+| PATCH | `/platform/fraud-alerts/:id` | Platform only · platform.organisations.manage |
+| POST | `/platform/fraud-scan` | Platform only · platform.organisations.manage |
 | GET | `/platform/health` | Platform only · platform.health.read |
 | GET | `/platform/item-analysis` | Platform only · platform.organisations.read |
 | GET | `/platform/organisations` | Platform only · platform.organisations.read |
