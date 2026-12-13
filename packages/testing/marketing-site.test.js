@@ -29,7 +29,7 @@ test('public marketing pages are generated as static, crawlable HTML', () => {
   assert.match(home, /Early Childhood, Elevated\./);
   assert.match(home, /SafeGate \| Child collection verification/);
   assert.match(home, /Every pickup verified\. Every child accounted for\./);
-  assert.match(home, /<section class="mk-section mk-alt" id="faq">/);
+  assert.match(home, /<section class="[^"]*" id="faq">/);
   assert.match(home, /<details/);
   assert.ok(!home.includes('id="public-root"'));
 
@@ -115,8 +115,8 @@ test('SPA shell is duplicated for /app while shared assets keep one version', ()
   const marketing = read('apps/web/index.html');
   assert.equal(appRoot.split('\n').length, appDir.split('\n').length);
   assert.match(appRoot, /<main class="main" id="main-content">/);
-  assert.match(appDir, /src\/app\.js\?v=202611323/);
-  assert.match(marketing, /\/assets\/marketing\.css\?v=202611323/);
+  assert.match(appDir, /src\/app\.js\?v=202611324/);
+  assert.match(marketing, /\/assets\/marketing\.css\?v=202611324/);
   assert.ok(!marketing.includes('v=202611319'));
   const precache = JSON.parse(read('apps/web/precache.json'));
   assert.ok(precache.includes('/app/'));
@@ -152,6 +152,16 @@ test('hero uses refined product mockups with motion and live demo animation', ()
   assert.match(styles, /brand-layered-waves\.svg/);
   assert.match(styles, /brand-blob-scene\.svg/);
   assert.match(styles, /@keyframes mkBgDrift/);
+  for (const cls of ['mk-bg-wave', 'mk-bg-layered', 'mk-bg-blob-scatter', 'mk-bg-blob-scene']) {
+    assert.match(styles, new RegExp('\\.' + cls + '::before'));
+  }
+  assert.match(home, /mk-bg-wave/);
+  assert.match(home, /mk-bg-layered/);
+  assert.match(home, /mk-bg-blob-scatter/);
+  assert.match(home, /mk-bg-blob-scene/);
+  assert.match(read('apps/web/features/safegate/index.html'), /mk-bg-wave/);
+  assert.match(read('apps/web/pricing/index.html'), /mk-bg-layered/);
+  assert.match(read('apps/web/resources/index.html'), /mk-bg-layered/);
   const precache = JSON.parse(read('apps/web/precache.json'));
   assert.ok(precache.includes('/assets/backgrounds/brand-blob-scatter.svg'));
   assert.ok(exists('apps/web/assets/branding/safegate-card.png'));

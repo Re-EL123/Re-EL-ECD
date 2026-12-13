@@ -242,3 +242,24 @@ html.mk-motion .mk-reveal.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .mk-hero::before, .mk-safegate::before { animation: none; }
 }
+
+/* Reusable decorative background layers for every marketing section. */
+.mk-bg-wave, .mk-bg-layered, .mk-bg-blob-scatter, .mk-bg-blob-scene { position: relative; overflow: hidden; }
+.mk-bg-wave::before, .mk-bg-layered::before, .mk-bg-blob-scatter::before, .mk-bg-blob-scene::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+}
+.mk-bg-wave::before { background-image: url('/assets/backgrounds/brand-wave.svg'); opacity: .055; }
+.mk-bg-layered::before { background-image: url('/assets/backgrounds/brand-layered-waves.svg'); opacity: .065; }
+.mk-bg-blob-scatter::before { background-image: url('/assets/backgrounds/brand-blob-scatter.svg'); opacity: .06; }
+.mk-bg-blob-scene::before { background-image: url('/assets/backgrounds/brand-blob-scene.svg'); opacity: .07; }
+.mk-bg-wave > *, .mk-bg-layered > *, .mk-bg-blob-scatter > *, .mk-bg-blob-scene > * { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk-bg-wave::before, .mk-bg-layered::before, .mk-bg-blob-scatter::before, .mk-bg-blob-scene::before { animation: mkBgDrift 38s ease-in-out infinite alternate; }
+  .mk-bg-layered::before { animation-duration: 46s; animation-direction: alternate-reverse; }
+  .mk-bg-blob-scatter::before { animation-duration: 42s; }
+  .mk-bg-blob-scene::before { animation-duration: 50s; animation-direction: alternate-reverse; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-bg-wave::before, .mk-bg-layered::before, .mk-bg-blob-scatter::before, .mk-bg-blob-scene::before { animation: none; }
+}

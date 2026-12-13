@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const WEB = path.join(process.cwd(), 'apps', 'web');
 const SITE = 'https://ecd.re-el.co.za';
-const VERSION = '202611323';
+const VERSION = '202611324';
 const OLD_VERSION = '202611319';
 const LAST_MODIFIED = '2026-12-13';
 
@@ -259,18 +259,18 @@ function homeBody() {
     '<div class="mk-visual"><img src="' + asset('safegate-screen.png') + '" alt="SafeGate name and PIN collection verification screen" loading="lazy"><p>Collector signs in with a name and PIN before seeing linked children.</p></div>' +
     '</div></section>' +
 
-    '<section class="mk-section" id="why"><div class="mk-container">' + sectionHead('Why Re-EL ECD', 'Three pillars for a calmer, safer centre', 'Sell outcomes first. The software supports the work your team already does.') +
+    '<section class="mk-section mk-bg-layered" id="why"><div class="mk-container">' + sectionHead('Why Re-EL ECD', 'Three pillars for a calmer, safer centre', 'Sell outcomes first. The software supports the work your team already does.') +
     '<div class="mk-grid-3">' +
     '<article class="mk-pillar"><span>01</span><h3>Safety</h3><p>Protect every handover with SafeGate records, authorised collector controls and staff-release steps.</p><a href="/features/safegate/">Explore SafeGate →</a></article>' +
     '<article class="mk-pillar"><span>02</span><h3>Management</h3><p>Bring your centre together with learner, staff, attendance, finance and reporting tools.</p><a href="/features/learner-management/">Explore centre management →</a></article>' +
     '<article class="mk-pillar"><span>03</span><h3>Development</h3><p>Make every learning moment count with curriculum planning, observations and family evidence.</p><a href="/features/curriculum/">Explore learning tools →</a></article>' +
     '</div></div></section>' +
 
-    '<section class="mk-section mk-alt" id="features"><div class="mk-container">' +
+    '<section class="mk-section mk-alt mk-bg-wave" id="features"><div class="mk-container">' +
     sectionHead('Everything your centre needs', 'One platform, built around the real day', 'From the gate to the classroom to the family.') +
     '<div class="mk-card-grid">' + cards + '</div></div></section>' +
 
-    '<section class="mk-section" id="demo"><div class="mk-container">' + sectionHead('See the flow', 'A 20 second SafeGate storyboard', 'A short demonstration script you can use in a video, a poster or a walkthrough.') +
+    '<section class="mk-section mk-bg-blob-scatter" id="demo"><div class="mk-container">' + sectionHead('See the flow', 'A 20 second SafeGate storyboard', 'A short demonstration script you can use in a video, a poster or a walkthrough.') +
     '<ol class="mk-steps">' +
     '<li><strong>A parent arrives.</strong> The centre QR is visible at the gate.</li>' +
     '<li><strong>The authorised process begins.</strong> The collector enters their name and PIN.</li>' +
@@ -279,12 +279,12 @@ function homeBody() {
     '<li><strong>The centre views the activity.</strong> A staff member releases and the family is notified.</li>' +
     '</ol></div></section>' +
 
-    '<section class="mk-section mk-alt" id="how"><div class="mk-container">' + sectionHead('How it works', 'From first visit to a calmer daily routine', 'Start with your centre details, then bring in your people and information.') +
+    '<section class="mk-section mk-alt mk-bg-layered" id="how"><div class="mk-container">' + sectionHead('How it works', 'From first visit to a calmer daily routine', 'Start with your centre details, then bring in your people and information.') +
     '<div class="mk-grid-3"><article class="mk-card"><h3>1. Start your trial</h3><p>Create your centre account, choose a plan and try Re-EL ECD for 30 days.</p></article>' +
     '<article class="mk-card"><h3>2. Set up your centre</h3><p>Add classrooms, learners, staff, guardians and authorised collectors. Print your centre QR.</p></article>' +
     '<article class="mk-card"><h3>3. Run the day</h3><p>Use the Today workspace for attendance, gate releases, learning, reports and family updates.</p></article></div></div></section>' +
 
-    '<section class="mk-section" id="pricing"><div class="mk-container">' +
+    '<section class="mk-section mk-bg-wave" id="pricing"><div class="mk-container">' +
     sectionHead('Pricing', 'Simple ZAR plans, with a real 30-day trial', 'Start free. No invoice during the trial. Paid plans begin after it ends.') +
     '<div class="mk-price-grid">' +
     priceCard('Seedling', 'R200', '50 learners, 5 staff', 'A smaller centre starting with attendance, learning notes and the parent portal.') +
@@ -294,14 +294,14 @@ function homeBody() {
     '</div><p class="mk-note">Optional R700 launch setup includes training, platform setup, website setup and templates. The signup page shows current prices, inclusions and the exact PayFast total before payment. Plans can be changed by the platform, so always confirm the live signup totals.</p>' +
     actionButtons('start a 30-day free trial') + '</div></section>' +
 
-    '<section class="mk-section mk-alt" id="trust"><div class="mk-container">' + sectionHead('Built for the realities of South African ECD centres', 'Trust is part of the product', 'Only claims backed by the implementation appear here.') +
+    '<section class="mk-section mk-alt mk-bg-blob-scatter" id="trust"><div class="mk-container">' + sectionHead('Built for the realities of South African ECD centres', 'Trust is part of the product', 'Only claims backed by the implementation appear here.') +
     '<div class="mk-grid-2">' + checkList(['Designed around ECD centre operations', 'Accessible through the web and mobile friendly', 'Centralised centre records and daily workflows', 'Role-based permissions and tenant isolation', 'Audited sensitive changes and reasoned corrections', 'Nightly backups, exports and scheduled export options', 'Published legal, security and safeguarding documents']) +
     '<div class="mk-card"><h3>Honest boundaries</h3><p>Re-EL ECD does not register or certify centres, replace supervision, verify identity documents or guarantee that a scan proves a correct handover. The Operator / Data Processing Agreement and Breach Response Procedure are drafts pending attorney and Information Officer review.</p><a href="/app/#/legal/security">Read the security and anti-scam page →</a></div></div></div></section>' +
 
-    '<section class="mk-section" id="testimonials"><div class="mk-container">' + sectionHead('Trusted by centres growing with Re-EL ECD', 'Real stories, only with permission') +
+    '<section class="mk-section mk-bg-blob-scene" id="testimonials"><div class="mk-container">' + sectionHead('Trusted by centres growing with Re-EL ECD', 'Real stories, only with permission') +
     '<p class="mk-lede">We do not publish invented testimonials, logos or ratings. If your centre uses Re-EL ECD and would like to share an honest experience, contact us and we will ask for written permission before publishing it.</p>' + actionButtons('share a centre story or book a demonstration') + '</div></section>' +
 
-    '<section class="mk-section mk-alt" id="faq"><div class="mk-container">' + sectionHead('Frequently asked questions', 'Common questions from centre owners', 'These answers also appear as structured data for search engines.') + faqBlock(HOME_FAQ) + '</div></section>' +
+    '<section class="mk-section mk-alt mk-bg-wave" id="faq"><div class="mk-container">' + sectionHead('Frequently asked questions', 'Common questions from centre owners', 'These answers also appear as structured data for search engines.') + faqBlock(HOME_FAQ) + '</div></section>' +
 
     '<section class="mk-final"><div class="mk-container"><h2>Ready to bring your centre together?</h2><p>Start your 30-day trial, book a free demonstration or ask us a question on WhatsApp.</p>' + actionButtons('get started with Re-EL ECD') + '</div></section>';
 }
@@ -450,15 +450,15 @@ function featureBody(key, feature) {
     '<span class="mk-eyebrow">' + esc(feature.eyebrow) + '</span><h1>' + esc(feature.h1) + '</h1>' +
     '<p class="mk-lede">' + esc(feature.lede) + '</p>' + actionButtons('see ' + shortLabel) +
     '</div></section>' +
-    '<section class="mk-section"><div class="mk-container mk-split">' +
+    '<section class="mk-section mk-bg-wave"><div class="mk-container mk-split">' +
     '<div>' + feature.paragraphs.map((p) => '<p>' + esc(p) + '</p>').join('') +
     '<h2>What you can do</h2>' + checkList(feature.benefits) + '</div>' +
     '<div class="mk-visual">' + (feature.image ? '<img src="' + feature.image + '" alt="' + esc(feature.eyebrow) + ' product preview" loading="lazy">' :
       '<div class="mk-browser mk-browser-large"><span></span><span></span><span></span><strong>' + esc(feature.eyebrow) + '</strong></div>') +
     '<p>Product preview from the Re-EL ECD workspace.</p></div></div></section>' +
-    '<section class="mk-section mk-alt"><div class="mk-container">' + sectionHead('How it works', 'A practical flow', 'Each step is part of the centre workflow, not a separate app.') +
+    '<section class="mk-section mk-alt mk-bg-layered"><div class="mk-container">' + sectionHead('How it works', 'A practical flow', 'Each step is part of the centre workflow, not a separate app.') +
     '<ol class="mk-steps">' + feature.workflow.map((step) => '<li>' + esc(step) + '</li>').join('') + '</ol></div></section>' +
-    '<section class="mk-section"><div class="mk-container">' + sectionHead('Questions', 'Common questions about ' + shortLabel, '') + faqBlock(feature.faq) +
+    '<section class="mk-section mk-bg-blob-scatter"><div class="mk-container">' + sectionHead('Questions', 'Common questions about ' + shortLabel, '') + faqBlock(feature.faq) +
     '<div class="mk-related"><h2>Explore more</h2>' + related + '</div></div></section>' +
     '<section class="mk-final"><div class="mk-container"><h2>See it in your centre</h2><p>Try Re-EL ECD free for 30 days or ask us for a short demonstration.</p>' + actionButtons('try ' + shortLabel) + '</div></section>';
 }
@@ -482,23 +482,23 @@ function pricingBody() {
     '<h1>Simple ZAR plans with a real 30-day trial</h1>' +
     '<p class="mk-lede">Start free, explore the workspace, then choose the plan that fits your centre. No invoice is issued during the trial.</p>' +
     actionButtons('start a free Re-EL ECD trial') + '</div></section>' +
-    '<section class="mk-section"><div class="mk-container"><div class="mk-price-grid">' +
+    '<section class="mk-section mk-bg-wave"><div class="mk-container"><div class="mk-price-grid">' +
     priceCard('Seedling', 'R200', '50 learners, 5 staff', 'For smaller centres starting with attendance, learning notes and the parent portal.') +
     priceCard('Sprouting', 'R350', '90 learners, 10 staff', 'For growing centres that need more room for learners and staff.') +
     priceCard('Sapling', 'R499', '120 learners, 15 staff', 'For established centres with more capacity and finance workflows.') +
     priceCard('Evergreen', 'R1499', '300 learners, 40 staff', 'For larger and multi-branch operations that need more headroom.') +
     '</div><p class="mk-note">Prices shown are current public plan prices at implementation time. The live signup page is the source of truth for price, inclusions and the exact PayFast total. Plans may be changed by the platform.</p></div></section>' +
-    '<section class="mk-section mk-alt"><div class="mk-container">' + sectionHead('Launch support', 'Optional R700 setup package', 'A practical start for centres that want help getting configured.') +
+    '<section class="mk-section mk-alt mk-bg-layered"><div class="mk-container">' + sectionHead('Launch support', 'Optional R700 setup package', 'A practical start for centres that want help getting configured.') +
     checkList(['Three days of staff training', 'Platform setup', 'Public website setup', 'Curriculum, module and activity templates', 'Launch marketing guidance']) +
     '<p class="mk-note">The setup package is optional and separate from the monthly subscription.</p></div></section>' +
-    '<section class="mk-section"><div class="mk-container">' + sectionHead('Questions', 'Pricing questions', '') + faqBlock(PRICING_FAQ) + '</div></section>';
+    '<section class="mk-section mk-bg-blob-scatter"><div class="mk-container">' + sectionHead('Questions', 'Pricing questions', '') + faqBlock(PRICING_FAQ) + '</div></section>';
 }
 
 function aboutBody() {
   return '<section class="mk-page-hero"><div class="mk-container"><span class="mk-eyebrow">About Re-EL ECD</span>' +
     '<h1>Early childhood, elevated.</h1><p class="mk-lede">Re-EL ECD builds practical software for South African early childhood development centres. We focus on the daily work of centres, families and educators.</p>' +
     actionButtons('speak to us about Re-EL ECD') + '</div></section>' +
-    '<section class="mk-section"><div class="mk-container mk-split"><div>' + sectionHead('Our focus', 'Built for centre reality', '') +
+    '<section class="mk-section mk-bg-wave"><div class="mk-container mk-split"><div>' + sectionHead('Our focus', 'Built for centre reality', '') +
     '<p>A centre day moves quickly. Children arrive, collectors come and go, teachers plan and adapt, and families need clear updates. Re-EL ECD brings those workflows into one workspace so the team can spend less time on admin.</p>' +
     '<p>We market outcomes, not paperwork. Safety, management and development guide everything we build.</p>' +
     '<h2>What we will not claim</h2>' + checkList(['We do not register or certify ECD centres', 'We do not replace supervision or centre policies', 'We do not verify identity documents at the gate', 'We do not claim attorney approval for draft legal documents', 'We do not publish invented testimonials or ratings']) +
@@ -509,12 +509,12 @@ function aboutBody() {
 function contactBody() {
   return '<section class="mk-page-hero"><div class="mk-container"><span class="mk-eyebrow">Contact</span>' +
     '<h1>Let’s talk about your centre</h1><p class="mk-lede">Ask a question, book a free demonstration or start a 30-day trial. For support, use the in-app support case in your workspace.</p></div></section>' +
-    '<section class="mk-section"><div class="mk-container mk-grid-3">' +
+    '<section class="mk-section mk-bg-layered"><div class="mk-container mk-grid-3">' +
     '<article class="mk-card"><h2>Book a demonstration</h2><p>Email us with your centre name and a time that suits you.</p><a class="mk-text-link" href="' + mailto('Book a free Re-EL ECD demonstration') + '">Email support →</a></article>' +
     '<article class="mk-card"><h2>WhatsApp enquiry</h2><p>If a WhatsApp number is configured, this button opens a prefilled message. Otherwise it opens an email.</p><a class="mk-text-link" data-whatsapp-message="Hi Re-EL ECD, I would like a short demonstration for my centre." href="' + mailto('WhatsApp enquiry about Re-EL ECD') + '">Send a WhatsApp enquiry →</a></article>' +
     '<article class="mk-card"><h2>Start immediately</h2><p>Create your centre account and explore Re-EL ECD free for 30 days.</p><a class="mk-text-link" href="/app/#/signup">Start the trial →</a></article>' +
     '</div></section>' +
-    '<section class="mk-section mk-alt"><div class="mk-container">' + sectionHead('Important', 'Security and anti-scam', 'Re-EL ECD staff will never ask for your password, authenticator code, collection PIN or payment by phone, WhatsApp, SMS or email. Verify support through your own workspace.') +
+    '<section class="mk-section mk-alt mk-bg-blob-scatter"><div class="mk-container">' + sectionHead('Important', 'Security and anti-scam', 'Re-EL ECD staff will never ask for your password, authenticator code, collection PIN or payment by phone, WhatsApp, SMS or email. Verify support through your own workspace.') +
     '<p><a href="/app/#/legal/security">Read the full Security and Anti-Scam page →</a></p></div></section>';
 }
 
@@ -644,7 +644,7 @@ const ARTICLES = [
 function resourcesBody() {
   return '<section class="mk-page-hero"><div class="mk-container"><span class="mk-eyebrow">Resources</span>' +
     '<h1>The ECD knowledge centre</h1><p class="mk-lede">Practical guides for centre owners, principals and educators. Each article connects a real operational problem to a useful workflow.</p></div></section>' +
-    '<section class="mk-section"><div class="mk-container"><div class="mk-card-grid">' +
+    '<section class="mk-section mk-bg-layered"><div class="mk-container"><div class="mk-card-grid">' +
     ARTICLES.map((article) => '<article class="mk-card"><a class="mk-card-link" href="/resources/' + article.slug + '/"><span class="mk-eyebrow">Guide</span><h3>' + esc(article.title) + '</h3><p>' + esc(article.description) + '</p><span class="mk-text-link">Read the guide →</span></a></article>').join('') +
     '</div></div></section>';
 }
@@ -652,11 +652,11 @@ function resourcesBody() {
 function articleBody(article) {
   return '<section class="mk-page-hero"><div class="mk-container"><nav class="mk-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><a href="/resources/">Resources</a><span>Guide</span></nav>' +
     '<span class="mk-eyebrow">ECD guide</span><h1>' + esc(article.title) + '</h1><p class="mk-lede">' + esc(article.intro) + '</p></div></section>' +
-    '<section class="mk-section"><div class="mk-article">' + article.sections.map((section) =>
+    '<section class="mk-section mk-bg-wave"><div class="mk-article">' + article.sections.map((section) =>
       '<h2>' + esc(section.h) + '</h2>' + section.p.map((p) => '<p>' + esc(p) + '</p>').join('') +
       (section.bullets ? checkList(section.bullets) : '')).join('') +
     '<div class="mk-callout"><h2>Next step</h2><p>' + esc(article.cta) + '</p>' + actionButtons('try Re-EL ECD after reading this guide') + '</div></div></section>' +
-    '<section class="mk-section mk-alt"><div class="mk-container"><a class="mk-text-link" href="/resources/">← Back to all resources</a></div></section>';
+    '<section class="mk-section mk-alt mk-bg-blob-scatter"><div class="mk-container"><a class="mk-text-link" href="/resources/">← Back to all resources</a></div></section>';
 }
 
 function sitemap(urls) {
