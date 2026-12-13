@@ -454,8 +454,8 @@
   const PLATFORM_BRAND = {
     name: 'Re-EL ECD',
     tagline: 'Early childhood, elevated',
-    logo: 'assets/branding/logo-re-el-ecd.png',
-    mark: 'assets/branding/logo-re-el-ecd-mark.png',
+    logo: '/assets/branding/logo-re-el-ecd.png',
+    mark: '/assets/branding/logo-re-el-ecd-mark.png',
     theme: {
       primary: '#0B534A',
       secondary: '#2B9A58',

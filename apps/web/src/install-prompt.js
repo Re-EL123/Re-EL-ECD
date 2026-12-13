@@ -164,7 +164,7 @@
   function iconUrl() {
     var link = document.querySelector('link[rel="apple-touch-icon"], link[rel="icon"]');
     if (link && link.href) return link.href;
-    return 'assets/branding/logo-re-el-ecd-192.png';
+    return '/assets/branding/logo-re-el-ecd-192.png';
   }
 
   function render(mode) {
