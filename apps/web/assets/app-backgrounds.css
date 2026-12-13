@@ -1,0 +1,51 @@
+/* Brand background layers for the authenticated app. Very low contrast on
+   purpose so cards, form fields and text remain the focus. */
+.content {
+  background-image: linear-gradient(rgba(250, 249, 245, .965), rgba(250, 249, 245, .965)), url('/assets/backgrounds/brand-wave.svg');
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+[data-theme="dark"] .content {
+  background-image: linear-gradient(rgba(21, 31, 23, .96), rgba(21, 31, 23, .96)), url('/assets/backgrounds/brand-wave.svg');
+}
+
+.auth-panel {
+  background-image: linear-gradient(rgba(250, 249, 245, .94), rgba(250, 249, 245, .94)), url('/assets/backgrounds/brand-blob-scatter.svg');
+  background-position: center;
+  background-size: cover;
+}
+[data-theme="dark"] .auth-panel {
+  background-image: linear-gradient(rgba(21, 31, 23, .94), rgba(21, 31, 23, .94)), url('/assets/backgrounds/brand-blob-scatter.svg');
+}
+
+.signup-page-bg { position: relative; }
+.signup-page-bg::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url('/assets/backgrounds/brand-layered-waves.svg') center/cover no-repeat;
+  opacity: .12;
+}
+
+.legal-layout {
+  background-image: linear-gradient(rgba(255, 255, 255, .95), rgba(255, 255, 255, .95)), url('/assets/backgrounds/brand-blob-scene.svg');
+  background-position: center;
+  background-size: cover;
+  border-radius: 18px;
+  padding: 18px;
+}
+[data-theme="dark"] .legal-layout {
+  background-image: linear-gradient(rgba(21, 31, 23, .94), rgba(21, 31, 23, .94)), url('/assets/backgrounds/brand-blob-scene.svg');
+}
+
+.gate-screen {
+  background-image: linear-gradient(rgba(253, 251, 247, .94), rgba(253, 251, 247, .94)), url('/assets/backgrounds/brand-wave.svg');
+  background-position: center;
+  background-size: cover;
+  border-radius: 20px;
+  padding: 32px 20px;
+}
+
+@media (max-width: 640px) {
+  .content { background-attachment: scroll; }
+  .legal-layout { padding: 14px; }
+}
