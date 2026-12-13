@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..', '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 test('the sidebar has a permission-gated upgrade shortcut', () => {
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   const app = read('apps/web/src/app.js');
   const css = read('apps/web/assets/styles.css');
   const settings = read('apps/web/src/views/settings.js');
@@ -33,7 +33,7 @@ test('the sidebar has a permission-gated upgrade shortcut', () => {
 });
 
 test('the upgrade modal compares plans with their inclusions', () => {
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   const app = read('apps/web/src/app.js');
   const billing = read('apps/api/src/modules/billing.js');
   const css = read('apps/web/assets/styles.css');
@@ -56,7 +56,7 @@ test('the upgrade modal compares plans with their inclusions', () => {
 });
 
 test('upgrade prices are the fee-inclusive amounts PayFast will charge', () => {
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   const app = read('apps/web/src/app.js');
   const billing = read('apps/api/src/modules/billing.js');
   const settings = read('apps/web/src/views/settings.js');

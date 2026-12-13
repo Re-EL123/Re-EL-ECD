@@ -2,7 +2,7 @@
 
 /**
  * One-off command to (re)seed the Official NCF pack against DATABASE_URL.
- * Idempotent — safe to re-run to publish new content versions.
+ * Idempotent, safe to re-run to publish new content versions.
  */
 
 const db = require('../packages/database');

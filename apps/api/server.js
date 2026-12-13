@@ -51,6 +51,10 @@ function serveStatic(req, res, pathname) {
     res.end('Bad request');
     return;
   }
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+    const indexFile = path.join(filePath, 'index.html');
+    if (fs.existsSync(indexFile)) filePath = indexFile;
+  }
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     // Single-page application fallback.
     if (path.extname(pathname)) {

@@ -28,7 +28,7 @@ const Reel = loadView();
 const source = read('src/views/whiteboards.js');
 const app = read('src/app.js');
 const css = read('assets/styles.css');
-const index = read('index.html');
+const index = read('app/index.html');
 const migration = fs.readFileSync(path.join(__dirname, '..', '..', 'packages', 'database', 'migrations', '048_whiteboard_history.sql'), 'utf8');
 
 test('the shared renderer fits any object set into a thumbnail', () => {

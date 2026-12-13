@@ -11,7 +11,7 @@ const view = read('apps/web/src/views/whiteboards.js');
 const css = read('apps/web/assets/styles.css');
 const api = read('apps/api/src/modules/whiteboards.js');
 const storage = read('apps/api/src/services/storage-service.js');
-const index = read('apps/web/index.html');
+const index = read('apps/web/app/index.html');
 
 // Load the browser recognition module with a minimal window stub.
 global.window = { Reel: {} };

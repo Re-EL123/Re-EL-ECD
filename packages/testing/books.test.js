@@ -11,7 +11,7 @@ const api = read('apps/api/src/modules/books.js');
 const view = read('apps/web/src/views/books.js');
 const app = read('apps/web/src/app.js');
 const utils = read('apps/web/src/utils.js');
-const index = read('apps/web/index.html');
+const index = read('apps/web/app/index.html');
 const importer = read('scripts/import-bookdash.mjs');
 const css = read('apps/web/assets/styles.css');
 

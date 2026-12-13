@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Re-EL ECD is an early childhood development platform for South African daycare centres, attendance, teaching, family communication, admissions and daily operations in one calm workspace.">
+  <meta name="keywords" content="early childhood development, ECD, daycare management, preschool software, South Africa, learner attendance, parent communication">
+  <meta name="author" content="Re-EL ECD">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0B534A">
+  <title>Re-EL ECD | Run your ECD centre with calm, clarity and care</title>
+  <link rel="canonical" href="https://ecd.re-el.co.za/" id="reel-shell-canonical">
+  <meta name="google-site-verification" content="" id="reel-search-verification">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=202611319">
+  <link rel="icon" href="assets/branding/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/branding/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/branding/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Re-EL ECD">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta property="og:title" content="Re-EL ECD | Run your ECD centre with calm, clarity and care">
+  <meta property="og:description" content="Early childhood, elevated, one calm workspace for enrolment, learning, families and finance.">
+  <meta property="og:image" content="https://ecd.re-el.co.za/assets/branding/logo-re-el-ecd.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ecd.re-el.co.za/">
+  <meta property="og:site_name" content="Re-EL ECD">
+  <meta property="og:locale" content="en_ZA">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Re-EL ECD | Run your ECD centre with calm, clarity and care">
+  <meta name="twitter:description" content="Early childhood, elevated, one calm workspace for enrolment, learning, families and finance.">
+  <meta name="twitter:image" content="https://ecd.re-el.co.za/assets/branding/logo-re-el-ecd.png">
+  <!-- Security headers for hosts that cannot set them (GitHub Pages).
+       script-src needs 'unsafe-inline' for inline handlers the views emit and
+       'unsafe-eval' for Alpine's expression evaluator, tightening further
+       requires migrating the views off inline handlers. The other directives
+       (object-src, base-uri, form-action, upgrade-insecure-requests) still
+       block whole classes of injection. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https: http:; frame-src 'self' https: blob:; child-src 'self' https: blob:; object-src 'self' https: blob:; base-uri 'self'; form-action 'self' https:; upgrade-insecure-requests">
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
+  <!-- Icons are cosmetic: load them async so a slow request never delays boot. -->
+  <script src="vendor/lucide.min.js?v=202611319" defer></script>
+  <script src="vendor/gsap.min.js?v=202611319" defer></script>
+  <script src="vendor/chart.umd.min.js?v=202611319" defer></script>
+  <!-- qr-code-styling 1.9.2 (MIT) - QR codes are generated locally in the browser -->
+  <script src="vendor/qr-code-styling.min.js?v=202611319" defer></script>
+  <script src="config.js?v=202611319"></script>
+  <script src="src/analytics.js?v=202611319" defer></script>
+  <script src="src/telemetry.js?v=202611319" defer></script>
+  <script src="src/utils.js?v=202611319" defer></script>
+  <script src="src/calendar-markers.js?v=202611319" defer></script>
+  <script src="src/offline-store.js?v=202611319" defer></script>
+  <script src="src/offline.js?v=202611319" defer></script>
+  <script src="src/content-protection.js?v=202611319" defer></script>
+  <script src="src/anim.js?v=202611319" defer></script>
+  <script src="src/views/public.js?v=202611319" defer></script>
+  <script src="src/views/platform.js?v=202611319" defer></script>
+  <script src="src/views/overview.js?v=202611319" defer></script>
+  <script src="src/views/pkid-drivers.js?v=202611319" defer></script>
+  <script src="src/views/gate.js?v=202611319" defer></script>
+  <script src="src/views/learners.js?v=202611319" defer></script>
+  <script src="src/views/admissions.js?v=202611319" defer></script>
+  <script src="src/views/curriculum.js?v=202611319" defer></script>
+  <script src="src/wb-recognition.js?v=202611319" defer></script>
+  <script src="src/views/whiteboards.js?v=202611319" defer></script>
+  <script src="src/views/modules.js?v=202611319" defer></script>
+  <script src="src/views/assessments.js?v=202611319" defer></script>
+  <script src="src/views/attendance.js?v=202611319" defer></script>
+  <script src="src/views/staff.js?v=202611319" defer></script>
+  <script src="src/views/activity.js?v=202611319" defer></script>
+  <script src="src/views/forms.js?v=202611319" defer></script>
+  <script src="src/views/communications.js?v=202611319" defer></script>
+  <script src="src/views/finance.js?v=202611319" defer></script>
+  <script src="src/views/safety.js?v=202611319" defer></script>
+  <script src="src/views/operations.js?v=202611319" defer></script>
+  <script src="src/views/settings.js?v=202611319" defer></script>
+  <script src="src/views/corrections.js?v=202611319" defer></script>
+  <script src="src/views/parent.js?v=202611319" defer></script>
+  <script src="src/views/manuals.js?v=202611319" defer></script>
+  <script src="src/views/today.js?v=202611319" defer></script>
+  <script src="src/nursery-rhymes-data.js?v=202611319" defer></script>
+  <script src="src/nursery-rhymes-meta.js?v=202611319" defer></script>
+  <script src="src/views/nursery-rhymes.js?v=202611319" defer></script>
+  <script src="src/books-data.js?v=202611319" defer></script>
+  <script src="src/views/books.js?v=202611319" defer></script>
+  <script src="src/rhyme-player.js?v=202611319" defer></script>
+  <script src="src/feedback.js?v=202611319" defer></script>
+  <script src="src/app.js?v=202611319" defer></script>
+  <script src="vendor/alpine.min.js?v=202611319" defer></script>
+</head>
+<body x-data="reelApp()" x-init="boot()" @keydown.window.escape="closeOverlays()" @keydown.window.k="if (($event.metaKey || $event.ctrlKey) && !$event.shiftKey) { $event.preventDefault(); openCommand(); }">
+
+  <a href="#view-root" class="sr-only">Skip to main content</a>
+
+  <!-- Boot / session restore -->
+  <div x-show="mode === 'loading'" class="loading-block" style="min-height:100vh">
+    <span class="spinner spinner-lg"></span>
+    <span>Loading Re-EL ECD…</span>
+  </div>
+
+  <!-- Public daycare website and public forms -->
+  <div x-show="mode === 'public'" x-cloak>
+    <div id="public-root"></div>
+  </div>
+
+  <!-- Authentication -->
+  <div x-show="mode === 'login'" x-cloak>
+    <div id="auth-root"></div>
+  </div>
+
+  <!-- Authenticated application shell -->
+  <div x-show="mode === 'app'" x-cloak class="shell" @resize.window="navFlyout = null">
+    <div x-show="platformBanner && !bannerDismissed" x-cloak class="banner banner-info banner-platform" :class="'banner-' + (platformBanner ? platformBanner.tone : 'info')">
+      <span x-text="platformBanner ? platformBanner.message : ''"></span>
+      <button type="button" class="btn btn-ghost btn-sm" @click="bannerDismissed = true" aria-label="Dismiss banner"><i data-lucide="x"></i></button>
+    </div>
+    <div x-show="impersonated" x-cloak class="impersonation-bar">
+      <span class="impersonation-icon"><i data-lucide="eye"></i></span>
+      <span x-text="impersonationLabel" class="impersonation-copy"></span>
+      <span class="impersonation-countdown" x-text="impersonationTimeLabel"></span>
+      <button type="button" class="btn btn-sm btn-secondary" @click="stopImpersonation()"><i data-lucide="undo-2"></i> Return to platform</button>
+    </div>
+    <div class="sidebar-scrim" x-show="sidebarOpen" @click="closeSidebar()"></div>
+    <aside class="sidebar" :class="{ open: sidebarOpen, collapsed: sidebarCollapsed }" x-show="!billingLocked" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <span class="brand-logo" :class="{ 'brand-logo-fallback': !brandLogo }">
+          <img x-show="brandLogo" :src="brandLogo" alt="" width="40" height="40">
+          <span x-show="!brandLogo" x-text="brandInitial"></span>
+        </span>
+        <div class="sidebar-brand-text" style="min-width:0">
+          <div class="brand-name" x-text="brandName"></div>
+          <div class="brand-sub" x-text="brandTagline"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm sidebar-close row-end" @click="closeSidebar()" aria-label="Close navigation">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="sidebar-scroll">
+        <template x-for="group in navGroups" :key="group.label">
+          <div class="nav-group" @mouseenter="showNavFlyout($event, group)" @mouseleave="scheduleHideFlyout()">
+            <div class="nav-label" x-text="group.label"></div>
+            <template x-for="item in group.items" :key="item.path">
+              <a class="nav-item" :class="{ active: isActive(item.path) }" :href="'#' + item.path" :title="item.label" @click="closeSidebar()">
+                <i :data-lucide="item.icon"></i>
+                <span class="nav-text" x-text="item.label"></span>
+                <span class="nav-badge" x-show="item.badge && item.badge() > 0" x-text="item.badge ? item.badge() : ''"></span>
+              </a>
+            </template>
+          </div>
+        </template>
+        <div class="nav-group nav-group-org" x-show="canSwitchOrganisation">
+          <div class="nav-label">Organisation</div>
+          <select class="select" :value="activeOrganisationId" @change="switchOrganisation($event.target.value)" aria-label="Active organisation">
+            <template x-for="membership in (session ? session.memberships : [])" :key="membership.organisation.id">
+              <option :value="membership.organisation.id" x-text="membership.organisation.name"></option>
+            </template>
+          </select>
+        </div>
+      </div>
+      <div class="sidebar-upgrade" x-show="canUpgrade" x-cloak>
+        <button type="button" class="sidebar-upgrade-btn" @click="openNamedModal('upgradePlan')"
+          title="Upgrade plan" data-tip="Upgrade plan" aria-label="Upgrade plan">
+          <i data-lucide="arrow-up-circle"></i>
+          <span class="nav-text">Upgrade plan</span>
+        </button>
+      </div>
+      <div class="sidebar-footer">
+        <div class="row" style="gap:8px">
+          <div x-html="session ? Reel.avatar(session.user, session.user.displayName, { tip: session.user.displayName + (roleLabel() ? ' · ' + roleLabel() : '') }) : ''"></div>
+          <div class="sidebar-user" style="min-width:0">
+            <div class="strong" style="font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" x-text="session ? session.user.displayName : ''"></div>
+            <div class="muted" style="font-size:0.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" x-text="roleLabel()"></div>
+          </div>
+          <button class="btn btn-ghost btn-icon btn-sm row-end sidebar-signout" @click="signOut()" title="Sign out" data-tip="Sign out" aria-label="Sign out"><i data-lucide="log-out"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Collapsed sidebar flyout: the group's items in a clickable popover. -->
+    <div class="nav-flyout" x-show="navFlyout && !billingLocked" x-cloak
+      :style="navFlyout ? 'top:' + navFlyout.top + 'px;left:' + navFlyout.left + 'px' : ''"
+      @mouseenter="cancelHideFlyout()" @mouseleave="scheduleHideFlyout()">
+      <div class="nav-flyout-head" x-text="navFlyout ? navFlyout.label : ''"></div>
+      <template x-for="item in (navFlyout ? navFlyout.items : [])" :key="item.path">
+        <a class="nav-flyout-item" :class="{ active: isActive(item.path) }" :href="'#' + item.path" @click="closeSidebar()">
+          <i :data-lucide="item.icon"></i>
+          <span x-text="item.label"></span>
+          <span class="nav-badge" x-show="item.badge && item.badge() > 0" x-text="item.badge ? item.badge() : ''"></span>
+        </a>
+      </template>
+    </div>
+
+    <main class="main" id="main-content">
+      <header class="topbar">
+        <button class="btn btn-ghost btn-icon sidebar-toggle tip-below" @click="toggleSidebar()" :title="navToggleLabel()" :data-tip="navToggleLabel()" :aria-label="navToggleLabel()" :aria-expanded="navExpanded()">
+          <span x-html="navToggleIconMarkup()"></span>
+        </button>
+        <div class="topbar-title" x-text="pageTitle" x-show="!crumbs.length"></div>
+        <nav class="crumbs" x-show="crumbs.length && !billingLocked" aria-label="Breadcrumb" @resize.window="updateCrumbHighlight()">
+          <span class="crumb-glide" aria-hidden="true"></span>
+          <template x-for="(crumb, index) in crumbs" :key="(crumb.path || crumb.label) + '-' + index">
+            <span class="crumb-wrap">
+              <a x-show="crumb.path" class="crumb" :href="'#' + crumb.path" x-text="crumb.label" @click="closeSidebar()"></a>
+              <span x-show="!crumb.path" class="crumb current" :aria-current="index === crumbs.length - 1 ? 'page' : null" x-text="crumb.label"></span>
+              <span x-show="index < crumbs.length - 1" class="crumb-sep" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </span>
+            </span>
+          </template>
+        </nav>
+        <div class="topbar-spacer"></div>
+        <button class="btn btn-secondary btn-sm topbar-search" x-show="!billingLocked" @click="openCommand()" title="Search (Ctrl/Cmd + K)">
+          <i data-lucide="search"></i>
+          <span class="topbar-action-label">Search</span>
+          <span class="muted mono topbar-shortcut" style="font-size:0.68rem">⌘K</span>
+        </button>
+        <button class="btn btn-primary btn-sm topbar-quick" x-show="!billingLocked" @click="quickOpen = !quickOpen" aria-haspopup="true" :aria-expanded="quickOpen">
+          <i data-lucide="plus"></i>
+          <span class="topbar-action-label">Quick add</span>
+        </button>
+        <button class="btn btn-ghost btn-icon tip-below" @click="toggleDensity()" :title="density === 'compact' ? 'Comfortable spacing' : 'Compact spacing'" :data-tip="density === 'compact' ? 'Comfortable spacing' : 'Compact spacing'" aria-label="Toggle density">
+          <i data-lucide="rows-3"></i>
+        </button>
+        <button class="btn btn-ghost btn-icon tip-below" @click="toggleTheme()" :title="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'" :data-tip="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'" aria-label="Toggle theme">
+          <span x-html="themeIconMarkup()"></span>
+        </button>
+        <div class="notif-wrap" @click.outside="notifOpen = false">
+          <button class="btn btn-ghost btn-icon tip-below" @click="toggleNotifications()" :aria-expanded="notifOpen" aria-haspopup="true" title="Notifications" data-tip="Notifications" aria-label="Notifications" style="position:relative">
+            <i data-lucide="bell"></i>
+            <span class="badge badge-danger notif-badge" x-show="unread > 0" x-text="unread"></span>
+          </button>
+          <div class="notif-panel" x-show="notifOpen" x-cloak role="dialog" aria-label="Notifications">
+            <div class="notif-head">
+              <div>
+                <div class="strong">Notifications</div>
+                <div class="muted small" x-text="unread ? unread + (unread === 1 ? ' unread' : ' unread') : 'You are all caught up'"></div>
+              </div>
+              <button class="btn btn-ghost btn-sm" @click="markAllNotificationsRead()" x-show="unread > 0">Mark all read</button>
+            </div>
+            <div class="notif-list">
+              <template x-for="item in notifications" :key="item.id">
+                <button type="button" class="notif-item" :class="{ 'is-unread': !item.read_at }" @click="markNotificationRead(item)">
+                  <span class="notif-dot" :class="{ 'is-unread': !item.read_at }"></span>
+                  <span class="notif-copy">
+                    <span class="notif-title" x-text="item.title"></span>
+                    <span class="notif-body" x-text="item.body"></span>
+                    <span class="notif-when" x-text="item.when"></span>
+                  </span>
+                </button>
+              </template>
+              <div class="notif-empty" x-show="notifLoading">Loading notifications…</div>
+              <div class="notif-empty" x-show="!notifLoading && !notifications.length">
+                <i data-lucide="bell-off"></i>
+                <span>Nothing new right now.</span>
+              </div>
+            </div>
+            <div class="notif-foot">
+              <a href="#/app/communications" @click="notifOpen = false">Open communications</a>
+              <a href="#/app/settings" @click="notifOpen = false">Notification settings</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="alert alert-danger" x-show="error && !loading" style="margin-bottom:16px">
+          <i data-lucide="alert-triangle"></i>
+          <div style="flex:1">
+            <strong x-text="errorTitle || 'Something went wrong'"></strong>
+            <div x-text="error"></div>
+          </div>
+          <button class="btn btn-sm btn-secondary" @click="reload()">Try again</button>
+        </div>
+
+        <div x-show="loading" class="loading-block">
+          <span class="liquid-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span>Loading…</span>
+        </div>
+
+        <div x-show="!loading && denied" class="empty-state">
+          <div class="empty-icon"><i :data-lucide="billingLocked ? 'lock' : 'lock'"></i></div>
+          <template x-if="billingLocked">
+            <div>
+              <h3>Workspace locked, subscription payment overdue</h3>
+              <p>Your subscription payment is overdue, so this workspace is temporarily locked. Pay the outstanding subscription invoice to resume access automatically.</p>
+              <div class="btn-group" style="justify-content:center;margin-top:14px;flex-wrap:wrap">
+                <button class="btn btn-primary" @click="paySubscription()"><i data-lucide="credit-card"></i> Pay and resume workspace</button>
+                <button class="btn btn-secondary" @click="navigate(true)">Refresh status</button>
+                <button class="btn btn-ghost" @click="signOut()">Sign out</button>
+              </div>
+              <p class="muted small" style="margin-top:10px">After payment you’ll return here, use Refresh status if access hasn’t resumed yet.</p>
+            </div>
+          </template>
+          <template x-if="!billingLocked && suspendedWorkspace">
+            <div>
+              <h3>Your workspace is suspended</h3>
+              <p>Access to this workspace is currently unavailable. If this is due to an unpaid subscription, pay the outstanding invoice to restore access. Otherwise, contact platform support for help.</p>
+              <div class="btn-group" style="justify-content:center;margin-top:14px;flex-wrap:wrap">
+                <button class="btn btn-primary" @click="paySubscription()">Pay subscription</button>
+                <button class="btn btn-secondary" @click="navigate(true)">Refresh</button>
+              </div>
+            </div>
+          </template>
+          <template x-if="!billingLocked && !suspendedWorkspace">
+            <div>
+              <h3>You do not have access to this page</h3>
+              <p>Your role does not include the permission required for this area. Ask an administrator if you believe this is a mistake.</p>
+              <a class="btn btn-primary" href="#/app/today">Back to Today</a>
+            </div>
+          </template>
+        </div>
+
+        <div id="view-root" x-show="!loading && !denied"></div>
+      </div>
+    </main>
+
+    <!-- Quick add menu -->
+    <div x-show="quickOpen" x-cloak class="modal-backdrop" @click.self="quickOpen = false" style="align-items:flex-start;padding-top:12vh">
+      <div class="modal modal-narrow">
+        <div class="modal-head"><h3>Quick add</h3><button class="btn btn-ghost btn-icon btn-sm row-end" @click="quickOpen = false" aria-label="Close"><i data-lucide="x"></i></button></div>
+        <div class="modal-body">
+          <div class="stack">
+            <template x-for="action in quickActions" :key="action.label">
+              <button class="btn btn-secondary" style="justify-content:flex-start" @click="quickOpen = false; runQuickAction(action)">
+                <i :data-lucide="action.icon"></i><span x-text="action.label"></span>
+              </button>
+            </template>
+            <div class="muted small" x-show="!quickActions.length">No quick actions are available for your role.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic modal -->
+  <div class="modal-backdrop" x-show="modal" x-cloak @click.self="closeModal()">
+    <div class="modal" :class="modal && modal.size === 'wide' ? 'modal-wide' : (modal && modal.size === 'narrow' ? 'modal-narrow' : '')" role="dialog" aria-modal="true" :aria-label="modal ? modal.title : ''">
+      <div class="modal-head">
+        <h3 x-text="modal ? modal.title : ''"></h3>
+        <button class="btn btn-ghost btn-icon btn-sm row-end" @click="closeModal()" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger" x-show="modal && modal.error" style="margin-bottom:12px"><i data-lucide="alert-circle"></i><span x-text="modal ? modal.error : ''"></span></div>
+        <div x-show="modal && modal.description" class="muted" style="margin-bottom:14px" x-text="modal ? modal.description : ''"></div>
+        <div x-show="modal && modal.descriptionHtml" class="muted form-description" style="margin-bottom:14px" x-html="modal ? modal.descriptionHtml : ''"></div>
+        <div x-show="modal && modal.type === 'detail'" x-html="modal ? modal.html : ''"></div>
+        <div x-show="modal && modal.type === 'confirm'">
+          <div class="alert" :class="modal && modal.danger ? 'alert-warn' : 'alert-info'" style="margin-bottom:10px">
+            <i data-lucide="alert-triangle"></i>
+            <span x-text="modal ? modal.message : ''"></span>
+          </div>
+        </div>
+        <form x-show="modal && modal.type === 'form'" @submit.prevent="submitModal()">
+          <div class="form-grid">
+            <template x-for="field in (modal ? modal.fields : [])" :key="field.name">
+              <div class="field" :class="field.span === 2 ? 'span-2' : ''" x-show="fieldVisible(field)">
+                <label :for="'modal-' + field.name" x-text="field.label"></label>
+                <template x-if="field.type === 'preset'">
+                  <div class="preset-grid">
+                    <template x-for="preset in (field.presets || [])" :key="preset.key">
+                      <button type="button" class="preset-card" :class="modal.data[field.name] === preset.key ? 'active' : ''" @click="applyFormPreset(preset.key)">
+                        <span class="preset-title" x-text="preset.label"></span>
+                        <span class="preset-sub" x-text="preset.description"></span>
+                      </button>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="field.type === 'textarea'">
+                  <textarea class="textarea" :id="'modal-' + field.name" :name="field.name" :required="field.required === true" :placeholder="field.placeholder || ''" x-model="modal.data[field.name]"></textarea>
+                </template>
+                <template x-if="field.type === 'select'">
+                  <select class="select" :id="'modal-' + field.name" :name="field.name" :required="field.required === true" x-model="modal.data[field.name]" x-init="$nextTick(() => { const want = modal.data[field.name]; $el.value = want === undefined || want === null ? '' : String(want); })" x-on:change="field.onChange ? field.onChange($event, modal.data, field) : null">
+                    <option value="">Select…</option>
+                    <template x-for="option in (field.options || [])" :key="option.value !== undefined ? option.value : option">
+                      <option :value="option.value !== undefined ? option.value : option" x-text="option.label !== undefined ? option.label : option"></option>
+                    </template>
+                  </select>
+                </template>
+                <template x-if="field.type === 'radio'">
+                  <div class="radio-group">
+                    <template x-for="option in (field.options || [])" :key="option.value !== undefined ? option.value : option">
+                      <label class="check">
+                        <input type="radio" :name="field.name" :value="option.value !== undefined ? option.value : option" :required="field.required === true" x-model="modal.data[field.name]">
+                        <span x-text="option.label !== undefined ? option.label : option"></span>
+                      </label>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="field.type === 'checkbox'">
+                  <label class="check"><input type="checkbox" :id="'modal-' + field.name" :required="field.required === true" x-model="modal.data[field.name]"><span x-text="field.help || 'Enabled'"></span></label>
+                </template>
+                <template x-if="field.type === 'checkboxes'">
+                  <div class="radio-group">
+                    <template x-for="option in (field.options || [])" :key="option.value !== undefined ? option.value : option">
+                      <label class="check">
+                        <input type="checkbox" :value="option.value !== undefined ? option.value : option" :checked="(modal.data[field.name] || []).includes(option.value !== undefined ? option.value : option)" @change="toggleModalChoice(field, option.value !== undefined ? option.value : option, $event.target.checked)">
+                        <span x-text="option.label !== undefined ? option.label : option"></span>
+                      </label>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="field.type === 'formfile'">
+                  <div class="media-field">
+                    <input class="input" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv" @change="uploadModalFormFile(field, $event)">
+                    <div class="hint" x-show="modal.mediaBusy && modal.mediaBusy[field.name]">Uploading…</div>
+                    <div class="hint" x-show="modal.data[field.name]"><a :href="modal.data[field.name]" target="_blank" rel="noopener">View uploaded file</a> · <button type="button" class="btn btn-sm btn-ghost" @click="clearModalMedia(field)">Remove</button></div>
+                  </div>
+                </template>
+                <template x-if="field.type === 'media'">
+                  <div class="media-field">
+                    <input class="input" type="file" :multiple="field.multiple === true" :accept="field.accept || 'image/*,video/*,audio/*,application/pdf'" :capture="field.capture || undefined" @change="uploadModalMedia(field, $event)">
+                    <template x-if="!field.multiple">
+                      <input class="input" :id="'modal-' + field.name" :name="field.name" type="url" :required="field.required === true" :placeholder="field.placeholder || 'Upload a file or paste a link'" x-model="modal.data[field.name]">
+                    </template>
+                    <template x-if="field.multiple">
+                      <div class="row" style="gap:8px;align-items:center">
+                        <input class="input" type="url" placeholder="Paste a link and press Add" x-model="modal.mediaDraft[field.name]">
+                        <button type="button" class="btn btn-sm btn-secondary" @click="addModalMediaUrl(field)"><i data-lucide="plus"></i> Add</button>
+                      </div>
+                    </template>
+                    <template x-if="!field.multiple && modal.data[field.name]">
+                      <div class="media-preview">
+                        <div x-html="mediaPreview(field, modal.data[field.name])"></div>
+                        <button type="button" class="btn btn-sm btn-ghost" @click="clearModalMedia(field)"><i data-lucide="x"></i> Remove</button>
+                      </div>
+                    </template>
+                    <template x-if="field.multiple">
+                      <div class="media-list">
+                        <template x-for="(url, index) in (modal.data[field.name] || [])" :key="url + index">
+                          <div class="media-preview">
+                            <div x-html="mediaPreview(field, url)"></div>
+                            <button type="button" class="btn btn-sm btn-ghost" @click="removeModalMedia(field, index)"><i data-lucide="x"></i> Remove</button>
+                          </div>
+                        </template>
+                      </div>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="field.type === 'colour'">
+                  <div class="colour-field">
+                    <input class="colour-swatch-input" type="color" :value="modal.data[field.name] || '#3A7D44'" @input="modal.data[field.name] = $event.target.value.toUpperCase()" aria-label="Colour picker">
+                    <input class="input mono" :id="'modal-' + field.name" :name="field.name" type="text" maxlength="7" pattern="^#[0-9A-Fa-f]{6}$" title="Six-digit hex colour, for example #3A7D44" :required="field.required === true" :placeholder="field.placeholder || '#3A7D44'" x-model="modal.data[field.name]">
+                  </div>
+                </template>
+                <template x-if="field.type === 'multiselect'">
+                  <div class="ms-field">
+                    <div class="ms-chips">
+                      <template x-for="value in (modal.data[field.name] || [])" :key="value">
+                        <span class="ms-chip">
+                          <template x-if="msOption(field, value) && msOption(field, value).avatarUrl">
+                            <img class="avatar avatar-xs" :src="msOption(field, value).avatarUrl" alt="">
+                          </template>
+                          <span x-text="msOption(field, value) ? msOption(field, value).label : value"></span>
+                          <button type="button" class="ms-chip-x" @click="toggleMs(field, value)" :aria-label="'Remove ' + value">&times;</button>
+                        </span>
+                      </template>
+                      <span class="muted small" x-show="!(modal.data[field.name] || []).length">None selected</span>
+                    </div>
+                    <div class="ms-controls">
+                      <input class="input" type="search" :placeholder="field.placeholder || 'Search…'" x-model="modal.msQuery[field.name]" @keydown.enter.prevent>
+                      <button type="button" class="btn btn-sm btn-secondary" @click="msSelectAll(field)">Select all</button>
+                      <button type="button" class="btn btn-sm btn-ghost" @click="msClear(field)">Clear</button>
+                    </div>
+                    <div class="ms-options">
+                      <template x-for="option in msOptions(field)" :key="option.value">
+                        <label class="ms-option">
+                          <input type="checkbox" :checked="isMsSelected(field, option.value)" @change="toggleMs(field, option.value)">
+                          <template x-if="option.avatarUrl">
+                            <img class="avatar avatar-xs" :src="option.avatarUrl" alt="">
+                          </template>
+                          <span class="ms-option-text">
+                            <span x-text="option.label"></span>
+                            <span class="cell-sub" x-show="option.subtitle" x-text="option.subtitle"></span>
+                          </span>
+                        </label>
+                      </template>
+                      <div class="muted small" x-show="!msOptions(field).length">No matches</div>
+                    </div>
+                  </div>
+                </template>
+                <template x-if="field.type === 'searchselect'">
+                  <div class="ss-field" @click.away="modal && (modal.ssOpen = modal.ssOpen || {}) && (modal.ssOpen[field.name] = false)">
+                    <input class="input ss-toggle" type="text" readonly autocomplete="off" :required="field.required === true" :placeholder="field.placeholder || 'Choose…'" :value="ssToggleValue(field)" @click="modal.ssOpen = modal.ssOpen || {}; modal.ssOpen[field.name] = !modal.ssOpen[field.name]" @keydown.enter.prevent="modal.ssOpen = modal.ssOpen || {}; modal.ssOpen[field.name] = true" aria-haspopup="listbox" :aria-expanded="Boolean(modal.ssOpen && modal.ssOpen[field.name])">
+                    <i class="ss-toggle-chev" data-lucide="chevron-down" aria-hidden="true"></i>
+                    <div class="ss-panel" x-show="modal.ssOpen && modal.ssOpen[field.name]" x-cloak role="listbox" aria-label="Options">
+                      <input class="input" type="search" :placeholder="field.placeholder ? field.placeholder : 'Search…'" x-model="modal.msQuery[field.name]" @keydown.enter.prevent="msOptions(field).length && selectSearchOption(field, msOptions(field)[0]); modal.ssOpen[field.name] = false" autofocus>
+                      <div class="ss-options">
+                        <template x-for="option in msOptions(field)" :key="option.value">
+                          <button type="button" class="ss-option" role="option" :aria-selected="String(modal.data[field.name]) === String(option.value)" @click="selectSearchOption(field, option); modal.ssOpen[field.name] = false">
+                            <span class="ms-option-text">
+                              <span x-text="option.label"></span>
+                              <span class="cell-sub" x-show="option.subtitle" x-text="option.subtitle"></span>
+                            </span>
+                            <i class="ss-option-check" data-lucide="check" aria-hidden="true" x-show="String(modal.data[field.name]) === String(option.value)"></i>
+                          </button>
+                        </template>
+                        <div class="muted small" x-show="!msOptions(field).length">No matches</div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+                <template x-if="field.type === 'repeater'">
+                  <div class="rep-field">
+                    <template x-for="(row, index) in (modal.data[field.name] || [])" :key="index">
+                      <div class="rep-row">
+                        <div class="rep-row-head">
+                          <span class="rep-index" x-text="(field.itemLabel || 'Item') + ' ' + (index + 1)"></span>
+                          <span class="spacer"></span>
+                          <button type="button" class="btn btn-sm btn-ghost btn-icon" @click="moveRepeaterRow(field, index, -1)" :disabled="Boolean(index === 0)" aria-label="Move up"><i data-lucide="arrow-up"></i></button>
+                          <button type="button" class="btn btn-sm btn-ghost btn-icon" @click="moveRepeaterRow(field, index, 1)" :disabled="Boolean(index === (modal.data[field.name] || []).length - 1)" aria-label="Move down"><i data-lucide="arrow-down"></i></button>
+                          <button type="button" class="btn btn-sm btn-ghost btn-icon" @click="removeRepeaterRow(field, index)" aria-label="Remove"><i data-lucide="trash-2"></i></button>
+                        </div>
+                        <div class="rep-grid">
+                          <template x-for="column in (field.columns || [])" :key="column.key">
+                            <label class="rep-cell" :class="column.span === 2 ? 'span-2' : ''">
+                              <span class="rep-label" x-text="column.label"></span>
+                              <template x-if="column.type === 'select'">
+                                <select class="select" x-model="row[column.key]" x-init="$nextTick(() => { const want = row[column.key]; $el.value = want === undefined || want === null ? '' : String(want); })">
+                                  <template x-for="opt in repOptions(column)" :key="opt.value">
+                                    <option :value="opt.value" x-text="opt.label"></option>
+                                  </template>
+                                </select>
+                              </template>
+                              <template x-if="column.type === 'checkbox'">
+                                <input type="checkbox" x-model="row[column.key]">
+                              </template>
+                              <template x-if="column.type === 'textarea'">
+                                <textarea class="textarea" rows="2" x-model="row[column.key]" :placeholder="column.placeholder || ''"></textarea>
+                              </template>
+                              <template x-if="!column.type || !['select','checkbox','textarea'].includes(column.type)">
+                                <input class="input" :type="column.type || 'text'" x-model="row[column.key]" :placeholder="column.placeholder || ''">
+                              </template>
+                            </label>
+                          </template>
+                        </div>
+                      </div>
+                    </template>
+                    <div class="muted small" x-show="!(modal.data[field.name] || []).length">No items yet.</div>
+                    <button type="button" class="btn btn-sm btn-secondary" @click="addRepeaterRow(field)"><i data-lucide="plus"></i> <span x-text="field.addLabel || 'Add item'"></span></button>
+                  </div>
+                </template>
+                <template x-if="field.type === 'signature'">
+                  <div class="signature-pad" style="border:1px dashed var(--border-strong,#9a9484);border-radius:12px;background:#ffffff;padding:6px">
+                    <canvas width="800" height="240" style="width:100%;height:150px;display:block;touch-action:none;cursor:crosshair;border-radius:8px"
+                      x-init="initSignaturePad(field, $el)"></canvas>
+                    <div class="row" style="gap:8px;align-items:center;margin-top:6px;padding:0 2px">
+                      <button type="button" class="btn btn-sm btn-ghost" @click="clearSignaturePad(field)"><i data-lucide="eraser"></i> Clear</button>
+                      <span class="hint" style="margin:0" x-show="!modal.data[field.name]" x-text="'Draw the signature with a finger or mouse above.'"></span>
+                      <span class="badge badge-green" style="margin-left:auto" x-show="Boolean(modal.data[field.name])"><i data-lucide="check"></i> Signature captured</span>
+                    </div>
+                  </div>
+                </template>
+                <template x-if="!field.type || !['textarea','select','checkbox','checkboxes','formfile','media','colour','multiselect','searchselect','repeater','preset','radio','signature'].includes(field.type)">
+                  <div>
+                    <input class="input" :id="'modal-' + field.name" :name="field.name" :type="field.type || 'text'" :required="field.required === true" :placeholder="field.placeholder || ''" :min="field.min" :max="field.max" :step="field.step" :maxlength="field.maxlength || undefined" :inputmode="field.inputmode || undefined" :list="field.datalist ? 'modal-list-' + field.name : undefined" x-model="modal.data[field.name]">
+                    <template x-if="field.datalist">
+                      <datalist :id="'modal-list-' + field.name">
+                        <template x-for="suggestion in field.datalist" :key="suggestion"><option :value="suggestion"></option></template>
+                      </datalist>
+                    </template>
+                  </div>
+                </template>
+                <div class="hint" x-show="field.help && field.type !== 'checkbox'" x-text="field.type === 'media' && modal.mediaBusy && modal.mediaBusy[field.name] ? 'Uploading…' : (field.help || '')"></div>
+              </div>
+            </template>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" @click="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" :disabled="Boolean(modal && modal.saving)">
+              <span class="spinner" x-show="modal && modal.saving" style="width:14px;height:14px"></span>
+              <span x-text="modal ? (modal.submitLabel || 'Save') : 'Save'"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot" x-show="modal && modal.type === 'detail'">
+        <button class="btn btn-secondary" @click="closeModal()">Close</button>
+      </div>
+      <div class="modal-foot" x-show="modal && modal.type === 'confirm'">
+        <button class="btn btn-secondary" @click="closeModal()">Cancel</button>
+        <button class="btn" :class="modal && modal.danger ? 'btn-danger' : 'btn-primary'" @click="confirmModal()" :disabled="Boolean(modal && modal.saving)">
+          <span class="spinner" x-show="modal && modal.saving" style="width:14px;height:14px"></span>
+          <span x-text="modal ? modal.submitLabel : 'Confirm'"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan upgrade: a real comparison of what each higher plan includes. -->
+  <div class="modal-backdrop" x-show="upgradeModal.open" x-cloak @click.self="closeUpgradeModal()">
+    <div class="modal modal-upgrade" role="dialog" aria-modal="true" aria-label="Upgrade your plan">
+      <div class="modal-head upgrade-head">
+        <div>
+          <div class="upgrade-eyebrow"><i data-lucide="sparkles"></i> More room to grow</div>
+          <h3>Upgrade your plan</h3>
+          <p class="upgrade-current">You're currently on <strong x-text="upgradeModal.currentName"></strong>. Pick the plan that fits your centre.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon btn-sm row-end" @click="closeUpgradeModal()" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body upgrade-body">
+        <div class="upgrade-period" role="group" aria-label="Billing period">
+          <button type="button" :class="{ active: upgradeModal.period === 'monthly' }" @click="setUpgradePeriod('monthly')">Monthly</button>
+          <button type="button" :class="{ active: upgradeModal.period === 'annual' }" @click="setUpgradePeriod('annual')">
+            Annual <span class="upgrade-save">12 months upfront</span>
+          </button>
+        </div>
+        <div class="upgrade-plans">
+          <template x-for="plan in upgradeModal.plans" :key="plan.plan_key">
+            <button type="button" class="upgrade-plan" :class="{ selected: upgradeModal.selectedKey === plan.plan_key }"
+              @click="selectUpgradePlan(plan.plan_key)" :aria-pressed="upgradeModal.selectedKey === plan.plan_key">
+              <div class="upgrade-plan-top">
+                <div class="upgrade-plan-identity">
+                  <div class="upgrade-plan-name">
+                    <span x-text="plan.name"></span>
+                    <span class="upgrade-check" x-show="upgradeModal.selectedKey === plan.plan_key"><i data-lucide="check"></i></span>
+                  </div>
+                  <p class="upgrade-plan-desc" x-text="plan.description || 'More capacity for your growing centre.'"></p>
+                </div>
+                <div class="upgrade-plan-price">
+                  <div><strong x-text="upgradePlanPrice(plan)"></strong> <span x-text="upgradeModal.period === 'annual' ? '/ year' : '/ month'"></span></div>
+                  <div class="upgrade-price-detail" x-show="upgradePlanFee(plan)" x-text="upgradePlanFee(plan) + ' · base ' + upgradePlanBase(plan)"></div>
+                </div>
+              </div>
+              <div class="upgrade-features">
+                <span class="upgrade-feature"><i data-lucide="users"></i>
+                  <span x-text="plan.max_learners ? Reel.number(plan.max_learners) + ' learners' : 'Unlimited learners'"></span></span>
+                <span class="upgrade-feature"><i data-lucide="user-round"></i>
+                  <span x-text="plan.max_staff ? Reel.number(plan.max_staff) + ' staff members' : 'Unlimited staff'"></span></span>
+                <span class="upgrade-feature"><i data-lucide="hard-drive"></i>
+                  <span x-text="upgradePlanStorage(plan)"></span></span>
+                <template x-for="feature in (plan.features || [])" :key="feature">
+                  <span class="upgrade-feature"><i data-lucide="check"></i><span x-text="upgradeFeatureLabel(feature)"></span></span>
+                </template>
+              </div>
+              <div class="upgrade-plan-foot">
+                <span x-text="upgradeModal.selectedKey === plan.plan_key ? 'Selected plan' : 'Choose ' + plan.name"></span>
+                <i data-lucide="arrow-right"></i>
+              </div>
+            </button>
+          </template>
+        </div>
+        <div class="alert alert-danger" x-show="upgradeModal.error" x-text="upgradeModal.error"></div>
+        <p class="upgrade-note"><i data-lucide="shield-check"></i> The amount shown is exactly what PayFast will charge, including the online processing fee (base price shown underneath). Annual is 12 months upfront. Your new limits apply as soon as payment is confirmed, nothing is charged on this screen.</p>
+      </div>
+      <div class="modal-foot upgrade-foot">
+        <button class="btn btn-secondary" @click="closeUpgradeModal()">Cancel</button>
+        <button class="btn btn-primary" @click="confirmUpgrade()" :disabled="Boolean(!upgradeModal.selectedKey || upgradeModal.busy)">
+          <span class="spinner" x-show="upgradeModal.busy" style="width:14px;height:14px"></span>
+          <span>Continue to payment</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lesson guide player (step-by-step, works offline once downloaded) -->
+  <div class="modal-backdrop guide-backdrop" x-show="guide" x-cloak @click.self="closeGuide()">
+    <div class="modal modal-wide guide-modal" role="dialog" aria-modal="true" aria-label="Lesson guide">
+      <div class="modal-head">
+        <div>
+          <h3 x-text="guide ? guide.title : 'Lesson guide'"></h3>
+          <div class="muted small" x-text="(guide && guide.theme) ? guide.theme : ''"></div>
+        </div>
+        <div class="row" style="gap:8px;align-items:center">
+          <div class="guide-others" x-show="guide && guide.others && guide.others.length" aria-label="Also viewing this guide">
+            <template x-for="(o, oi) in (guide ? guide.others : [])" :key="o.userId || oi">
+              <span class="guide-other-avatar" :data-tip="(o.displayName || 'Teacher') + ' · step ' + ((o.stepIndex || 0) + 1)" x-text="Reel.initials(o.displayName || '?')"></span>
+            </template>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm tip-below" :class="{ 'guide-autoplay-on': guide && guide.autoplay }" @click="toggleGuideAutoplay()" :data-tip="guide && guide.autoplay ? 'Narration autoplay on' : 'Narration autoplay off'" :aria-pressed="guide && guide.autoplay ? 'true' : 'false'" aria-label="Toggle narration autoplay">
+            <i data-lucide="audio-lines"></i>
+          </button>
+          <button type="button" class="btn btn-sm" :class="guide && guide.toolkitOpen ? 'btn-primary' : 'btn-secondary'" x-show="guide && guide.toolkit" @click="guide = Object.assign({}, guide, { toolkitOpen: !guide.toolkitOpen })" :aria-pressed="guide && guide.toolkitOpen ? 'true' : 'false'" aria-label="Toggle lesson workspace toolkit">
+            <i data-lucide="panel-right"></i> <span class="lesson-toolkit-label">Lesson workspace</span>
+          </button>
+        </div>
+        <button class="btn btn-ghost btn-icon btn-sm row-end" @click="closeGuide()" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-progress" aria-hidden="true" x-show="guide && guide.steps.length"><span :style="{ width: guideProgress() + '%' }"></span></div>
+
+        <!-- Full lesson workspace: everything the teacher needs beside the steps -->
+        <section class="lesson-toolkit" x-show="guide && guide.toolkit && guide.toolkitOpen" x-cloak aria-label="Lesson workspace toolkit">
+          <div class="lesson-toolkit-head">
+            <div><strong x-text="guide && guide.block ? guide.block.title : 'Lesson workspace'"></strong>
+              <div class="muted small" x-show="guide && guide.block && guide.block.classroom" x-text="guide && guide.block ? guide.block.classroom : ''"></div></div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-sm btn-primary" @click="shareLessonWithFamilies()"><i data-lucide="send"></i> Share with families</button>
+              <button type="button" class="btn btn-sm btn-secondary" @click="lessonParticipation()"><i data-lucide="clipboard-check"></i> Participation</button>
+              <button type="button" class="btn btn-sm btn-secondary" @click="lessonWhiteboard()"><i data-lucide="presentation"></i> Whiteboard</button>
+              <button type="button" class="btn btn-sm btn-ghost" @click="lessonTeacherGuide()"><i data-lucide="file-down"></i> Teacher guide</button>
+            </div>
+          </div>
+          <div class="lesson-toolkit-grid">
+            <div class="lesson-toolkit-card">
+              <h5><i data-lucide="target"></i> Learning objectives</h5>
+              <template x-for="(o, oi) in lessonObjectives()" :key="o.id || oi">
+                <div class="lesson-objective"><span class="badge badge-muted" x-text="o.code || ('Objective ' + (oi + 1))"></span><span x-text="o.description || ''"></span></div>
+              </template>
+              <p class="muted small" x-show="!lessonObjectives().length">No objectives linked, capture a moment to build evidence.</p>
+            </div>
+            <div class="lesson-toolkit-card">
+              <h5><i data-lucide="package"></i> Materials & setup <span class="muted small" x-text="lessonMaterials().filter(m => lessonMaterialDone(m)).length + '/' + lessonMaterials().length"></span></h5>
+              <template x-for="(m, mi) in lessonMaterials()" :key="m + mi">
+                <label class="lesson-material"><input type="checkbox" :checked="lessonMaterialDone(m)" @change="lessonToggleMaterial(m)"><span :class="{ 'is-done': lessonMaterialDone(m) }" x-text="m"></span></label>
+              </template>
+              <p class="muted small" x-show="!lessonMaterials().length">No materials listed for this activity.</p>
+            </div>
+            <div class="lesson-toolkit-card">
+              <h5><i data-lucide="shield-alert"></i> Safety & notes</h5>
+              <p class="small" x-show="guide && guide.block && guide.block.activity && guide.block.activity.safetyNotes" x-text="guide && guide.block && guide.block.activity ? guide.block.activity.safetyNotes : ''"></p>
+              <p class="muted small" x-show="!guide || !guide.block || !guide.block.activity || !guide.block.activity.safetyNotes">No specific safety notes. Supervise as usual.</p>
+              <template x-for="(p, pi) in (guide && guide.block && guide.block.plan && guide.block.plan.preparationNotes ? [guide.block.plan.preparationNotes] : [])" :key="'prep' + pi">
+                <p class="muted small"><strong>Prep:</strong> <span x-text="p"></span></p>
+              </template>
+            </div>
+            <div class="lesson-toolkit-card">
+              <h5><i data-lucide="sparkles"></i> Capture a moment</h5>
+              <p class="muted small">Record evidence while the lesson is fresh, select one or more children below.</p>
+              <div class="row" style="gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-sm btn-primary" @click="lessonCapture()"><i data-lucide="camera"></i> Capture for selected children</button>
+                <template x-for="(c, ci) in (guide && guide.block ? (guide.block.participation || []).slice(0, 6) : [])" :key="c.learnerId || ci">
+                  <button type="button" class="btn btn-sm btn-secondary" @click="lessonCapture(c.learnerId)" x-text="(c.name || 'Learner').split(' ')[0]"></button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step scrubber: tap any pill to jump straight to that step -->
+        <div class="guide-pills" x-show="guide && guide.steps.length > 1" role="tablist" aria-label="Lesson steps">
+          <template x-for="(step, index) in (guide ? guide.steps : [])" :key="'pill' + (step.id || index)">
+            <button type="button" class="guide-pill" :class="{ active: guide && index === guide.index }" @click="guideGoTo(index)" :data-tip="step.title || guideStepLabel(step.step_type)" :aria-label="'Go to step ' + (index + 1)">
+              <span class="guide-pill-num" x-text="index + 1"></span>
+              <span class="guide-pill-title" x-text="(step.title || guideStepLabel(step.step_type))"></span>
+            </button>
+          </template>
+        </div>
+
+        <div x-show="guide && !guide.steps.length" class="guide-step" style="text-align:center;padding:24px 8px">
+          <div class="muted" style="margin-bottom:12px"><i data-lucide="book-open" style="width:28px;height:28px"></i></div>
+          <h4 class="guide-step-title" style="margin-bottom:6px" x-text="guide && guide.loading ? 'Opening your lesson…' : 'No guide steps yet'"></h4>
+          <p class="muted" x-show="guide && guide.loading">The lesson steps are loading. The workspace is ready to use.</p>
+          <p class="muted" x-show="guide && !guide.loading">This lesson plan doesn’t have guide steps yet. You can still use it as a presentation and add interactive slides.</p>
+          <div class="row" style="justify-content:center;gap:8px;margin-top:14px" x-show="guide && guide.canEdit">
+            <button type="button" class="btn btn-primary" @click="guideAddInteractive()"><i data-lucide="square-plus"></i> Add interactive slide</button>
+          </div>
+        </div>
+
+        <template x-for="(step, index) in (guide ? guide.steps : [])" :key="step.id || index">
+          <div x-show="guide && index === guide.index" class="guide-step" :data-step-index="index" role="region" aria-live="polite">
+            <div class="row" style="gap:10px;margin-bottom:8px">
+              <span class="badge" :class="guideStepTone(step.step_type)" x-text="guideStepLabel(step.step_type)"></span>
+              <span class="muted small" x-show="step.duration_minutes" x-text="step.duration_minutes + ' min'"></span>
+              <span class="muted small" x-text="'Step ' + (index + 1) + ' of ' + (guide ? guide.steps.length : 0)"></span>
+            </div>
+            <h4 class="guide-step-title" x-text="step.title || (guideInteractive(step).question || 'Interactive activity')"></h4>
+            <p class="guide-body" x-show="step.body" x-text="step.body"></p>
+
+            <!-- Dynamic slide add-ons: live questions, polls, drag-and-drop, whiteboard -->
+            <div class="guide-interactive" x-show="guideIsInteractive(step)">
+              <div class="interactive-head row" style="justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+                <div>
+                  <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+                    <span class="badge" :class="step.step_type === 'mcq' ? 'badge-sky' : (step.step_type === 'poll' ? 'badge-sun' : (step.step_type === 'dragdrop' ? 'badge-green' : 'badge-plum'))" x-text="step.step_type === 'poll' ? 'Live poll' : (step.step_type === 'mcq' ? 'Multiple choice' : (step.step_type === 'dragdrop' ? 'Match activity' : 'Whiteboard'))"></span>
+                    <span class="badge badge-green" x-show="guide.session && guide.session.status !== 'closed' && step.step_type !== 'whiteboard'"><i data-lucide="radio" style="width:12px;height:12px"></i> Live</span>
+                    <span class="badge badge-sky" x-show="guide.session && guide.session.participant_mode === 'class_roster'" title="Named session, every answer is a POPIA record of a child in this classroom">Named · roster</span>
+                    <span class="badge badge-muted" x-show="guide.session && guide.session.participant_mode === 'anonymous'" title="Counts only, no child is ever identifiable">Anonymous</span>
+                    <span class="badge badge-muted" x-show="guide.session && guide.session.status === 'closed' && step.step_type !== 'whiteboard'">Session closed</span>
+                  </div>
+                  <h5 style="margin:6px 0 0" x-text="step.step_type === 'whiteboard' ? (step.title || 'Interactive whiteboard') : (guideInteractive(step).question || step.title || 'Live activity')"></h5>
+                </div>
+                <div class="btn-group" x-show="step.step_type !== 'whiteboard'">
+                  <button type="button" class="btn btn-sm btn-ghost" x-show="guide.session || guide.lastSessionId" @click="downloadExport('/presentations/sessions/' + (guide.session ? guide.session.id : guide.lastSessionId) + '/export.csv')" title="Download this session as CSV (aggregate-safe for anonymous sessions)"><i data-lucide="file-text"></i> CSV</button>
+                  <button type="button" class="btn btn-sm btn-primary" x-show="!guide.session" @click="guideStartSession()"><i data-lucide="radio"></i> Start live session</button>
+                  <button type="button" class="btn btn-sm btn-secondary" x-show="guide.session && guide.session.status !== 'closed'" @click="guideLoadResults()"><i data-lucide="refresh-cw"></i> Refresh</button>
+                  <button type="button" class="btn btn-sm btn-secondary" x-show="guide.session && guide.session.status !== 'closed'" @click="guideCloseSession()">Close session</button>
+                </div>
+              </div>
+              <div class="alert alert-info" style="margin:10px 0" x-show="step.step_type !== 'whiteboard' && !guide.session"><i data-lucide="sparkles"></i><span><strong>Make it live:</strong> start a session to collect answers and see results update in real time on this screen.</span></div>
+
+              <!-- Poll / Multiple choice -->
+              <template x-if="step.step_type === 'poll' || step.step_type === 'mcq'">
+                <div class="interactive-block">
+                  <p class="muted small" style="margin:0 0 8px" x-show="step.step_type === 'mcq'">Tap an answer, then submit. <span x-show="(guideInteractive(step).correct || []).length">Results will highlight the correct choice.</span></p>
+                  <p class="muted small" style="margin:0 0 8px" x-show="step.step_type === 'poll'">Tap your choice to vote.</p>
+                  <div class="interactive-options interactive-options-cards">
+                    <template x-for="(opt, oi) in (guideInteractive(step).options || [])" :key="oi">
+                      <button type="button" class="interactive-option interactive-option-card" :class="{ selected: guidePicked(step.id) == oi }" @click="guidePick(step.id, oi)">
+                        <span class="interactive-option-letter" x-text="String.fromCharCode(65 + (oi % 26))"></span>
+                        <span class="interactive-option-text" x-text="typeof opt === 'string' ? opt : (opt.label || opt)"></span>
+                        <i data-lucide="check-circle" x-show="guidePicked(step.id) == oi"></i>
+                      </button>
+                    </template>
+                  </div>
+                  <div class="interactive-submit-row" x-show="guide.session && guide.session.status !== 'closed'">
+                    <select class="select" style="max-width:240px;min-height:34px;font-size:0.85rem" aria-label="Who is answering?" x-show="guide.session && guide.session.participant_mode === 'class_roster'" @change="guide.answerLearner = Object.assign({}, guide.answerLearner, { [step.id]: $event.target.value })">
+                      <option value="">Who is answering?…</option>
+                      <template x-for="kid in (guide.roster || [])" :key="kid.id">
+                        <option :value="kid.id" x-text="kid.name"></option>
+                      </template>
+                    </select>
+                    <input class="input" style="max-width:240px" placeholder="Your name (optional)" x-model="guide.participantName" x-show="!(guide.session && guide.session.participant_mode === 'class_roster')">
+                    <button type="button" class="btn btn-primary" @click="guideSubmitResponse(step)" :disabled="Boolean(guidePicked(step.id) === undefined || guidePicked(step.id) === null || guidePicked(step.id) === '')"><i data-lucide="send"></i> Submit answer</button>
+                  </div>
+                  <div class="muted small" style="margin-top:8px" x-show="!guide.session">Pick an answer now, start a live session when you’re ready to collect and show responses.</div>
+                  <div class="interactive-results" x-show="guideResultFor(step)">
+                    <div class="row" style="justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px">
+                      <div class="strong small">Live results</div>
+                      <span class="badge badge-muted" x-text="(((guideResultFor(step) || {}).aggregate || {}).total || 0) + ' response' + ((((guideResultFor(step) || {}).aggregate || {}).total || 0) === 1 ? '' : 's')"></span>
+                    </div>
+                    <template x-for="(opt, oi) in ((guideResultFor(step) || {}).aggregate || {}).options || []" :key="'r'+oi">
+                      <div class="result-row result-row-rich" :class="{ 'is-correct': step.step_type === 'mcq' && (guideInteractive(step).correct || []).indexOf(oi) !== -1 }">
+                        <span class="result-label"><span x-text="opt"></span> <span class="badge badge-green" style="margin-left:6px" x-show="step.step_type === 'mcq' && (guideInteractive(step).correct || []).indexOf(oi) !== -1">Correct</span></span>
+                        <div class="result-bar"><span :style="{ width: ((((guideResultFor(step) || {}).aggregate || {}).counts || [])[oi] || 0) / Math.max(1, ((guideResultFor(step) || {}).aggregate || {}).total || 1) * 100) + '%' }"></span></div>
+                        <span class="muted small result-count" x-text="(((guideResultFor(step) || {}).aggregate || {}).counts || [])[oi] || 0) + ' (' + Math.round(((((guideResultFor(step) || {}).aggregate || {}).counts || [])[oi] || 0) / Math.max(1, ((guideResultFor(step) || {}).aggregate || {}).total || 1)) * 100) + '%)' "></span>
+                      </div>
+                    </template>
+                    <div class="stack" x-cloak x-show="guide.session && guide.session.participant_mode === 'class_roster'" style="gap:4px;margin-top:10px">
+                      <div class="muted small" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:0.68rem">Who answered</div>
+                      <template x-for="kid in ((guideResultFor(step) || {}).responses || [])" :key="kid.learnerId || kid.participantName">
+                        <div class="kpi-row" style="padding:2px 0"><span class="kpi-label" x-text="kid.participantName"></span><span :class="kid.correct === true ? 'badge badge-green' : (kid.correct === false ? 'badge badge-danger' : 'badge badge-muted')" x-text="kid.correct === true ? 'Correct' : (kid.correct === false ? 'Missed' : ', ')"></span></div>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <!-- Drag-and-drop / match activity -->
+              <template x-if="step.step_type === 'dragdrop'">
+                <div class="interactive-block">
+                  <p class="muted small" style="margin:0 0 10px">Match each item on the left to the right target, then submit your answers.</p>
+                  <div class="dragdrop-grid dragdrop-grid-rich">
+                    <div class="dragdrop-col">
+                      <div class="strong small" style="margin-bottom:8px"><i data-lucide="grip-vertical" style="width:14px;height:14px"></i> Items to match</div>
+                      <template x-for="(item, ii) in (guideInteractive(step).items || [])" :key="'i'+ii">
+                        <div class="drag-item drag-item-rich">
+                          <div class="drag-item-label"><span class="interactive-option-letter" x-text="ii + 1"></span><span x-text="typeof item === 'string' ? item : (item.label || item)"></span></div>
+                          <select class="select" @change="guideSetPlacement(step.id, ii, $event.target.value)">
+                            <option value="">Choose a target…</option>
+                            <template x-for="(tgt, ti) in (guideInteractive(step).targets || [])" :key="'t'+ti">
+                              <option :value="ti" :selected="guidePlacement(step.id, ii) == ti" x-text="typeof tgt === 'string' ? tgt : (tgt.label || tgt)"></option>
+                            </template>
+                          </select>
+                          <div class="muted small" style="margin-top:4px" x-show="guidePlacement(step.id, ii) !== undefined && guidePlacement(step.id, ii) !== ''"><i data-lucide="check" style="width:12px;height:12px"></i> Matched</div>
+                        </div>
+                      </template>
+                    </div>
+                    <div class="dragdrop-col">
+                      <div class="strong small" style="margin-bottom:8px"><i data-lucide="target" style="width:14px;height:14px"></i> Targets</div>
+                      <template x-for="(tgt, ti) in (guideInteractive(step).targets || [])" :key="'tg'+ti">
+                        <div class="drop-target drop-target-rich"><span class="interactive-option-letter" x-text="String.fromCharCode(65 + (ti % 26))"></span><span x-text="typeof tgt === 'string' ? tgt : (tgt.label || tgt)"></span></div>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="interactive-submit-row" x-show="guide.session && guide.session.status !== 'closed'">
+                    <select class="select" style="max-width:240px;min-height:34px;font-size:0.85rem" aria-label="Who is matching?" x-show="guide.session && guide.session.participant_mode === 'class_roster'" @change="guide.answerLearner = Object.assign({}, guide.answerLearner, { [step.id]: $event.target.value })">
+                      <option value="">Who is matching?…</option>
+                      <template x-for="kid in (guide.roster || [])" :key="kid.id">
+                        <option :value="kid.id" x-text="kid.name"></option>
+                      </template>
+                    </select>
+                    <input class="input" style="max-width:240px" placeholder="Your name (optional)" x-model="guide.participantName" x-show="!(guide.session && guide.session.participant_mode === 'class_roster')">
+                    <button type="button" class="btn btn-primary" @click="guideSubmitResponse(step)"><i data-lucide="send"></i> Submit matches</button>
+                  </div>
+                  <div class="muted small" style="margin-top:8px" x-show="!guide.session">Make your matches, start a live session when you’re ready to collect and see results.</div>
+                  <div class="interactive-results" x-show="guideResultFor(step)">
+                    <div class="row" style="justify-content:space-between;gap:8px;align-items:center">
+                      <div class="strong small">Live results</div>
+                      <div class="row" style="gap:8px">
+                        <span class="badge badge-muted" x-text="(((guideResultFor(step) || {}).aggregate || {}).total || 0) + ' response' + ((((guideResultFor(step) || {}).aggregate || {}).total || 0) === 1 ? '' : 's')"></span>
+                        <span class="badge badge-green" x-text="(((guideResultFor(step) || {}).aggregate || {}).correctCount || 0) + ' fully correct'"></span>
+                      </div>
+                    </div>
+                    <div class="stack" x-cloak x-show="guide.session && guide.session.participant_mode === 'class_roster'" style="gap:4px;margin-top:8px">
+                      <div class="muted small" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:0.68rem">Who matched</div>
+                      <template x-for="kid in ((guideResultFor(step) || {}).responses || [])" :key="kid.learnerId || kid.participantName">
+                        <div class="kpi-row" style="padding:2px 0"><span class="kpi-label" x-text="kid.participantName"></span><span :class="kid.correct === true ? 'badge badge-green' : (kid.correct === false ? 'badge badge-danger' : 'badge badge-muted')" x-text="kid.correct === true ? 'Correct' : (kid.correct === false ? 'Missed' : ', ')"></span></div>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <!-- Whiteboard step -->
+              <template x-if="step.step_type === 'whiteboard'">
+                <div class="interactive-block">
+                  <div class="whiteboard-slide-card">
+                    <div class="whiteboard-slide-icon"><i data-lucide="pen-tool"></i></div>
+                    <div>
+                      <div class="strong">Collaborative whiteboard canvas</div>
+                      <p class="muted small" style="margin:6px 0 0" x-text="guideInteractive(step).note || step.body || 'Draw, annotate, sketch maths or science ideas, and solve problems together on an infinite canvas.'"></p>
+                      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+                        <span class="badge badge-muted"><i data-lucide="pencil" style="width:12px;height:12px"></i> Draw & annotate</span>
+                        <span class="badge badge-muted"><i data-lucide="users" style="width:12px;height:12px"></i> Collaborate</span>
+                        <span class="badge badge-muted"><i data-lucide="infinity" style="width:12px;height:12px"></i> Infinite canvas</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="margin-top:12px">
+                    <button type="button" class="btn btn-primary" @click="openWhiteboardForStep(step)"><i data-lucide="presentation"></i> Open whiteboard canvas</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <div class="row" style="gap:8px;margin-top:10px;align-items:center">
+              <button type="button" class="btn btn-sm btn-secondary" x-show="step.narration_url" @click="guide.audioStep === step.id ? guideStopNarration() : guidePlayNarration(step)">
+                <i data-lucide="play" x-show="guide.audioStep !== step.id"></i>
+                <i data-lucide="square" x-show="guide.audioStep === step.id"></i>
+                <span x-text="guide.audioStep === step.id ? 'Stop narration' : 'Play narration'"></span>
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" @click="speakCurrentStep()">
+                <i data-lucide="volume-2"></i> <span x-text="speechSupported() ? 'Read aloud' : 'Read aloud (not supported here)'"></span>
+              </button>
+              <select class="select" x-model="voiceUri" x-on:change="selectVoice($event.target.value)" x-show="englishVoices().length" style="max-width:280px;min-height:34px;font-size:0.85rem" aria-label="Voice">
+                <option value="" x-show="!voiceUri" disabled>Choose a voice…</option>
+                <template x-for="voice in englishVoices()" :key="voice.voiceURI">
+                  <option :value="voice.voiceURI" x-text="voice.name"></option>
+                </template>
+              </select>
+              <a class="btn btn-sm btn-ghost" x-show="step.media_url" :href="step.media_url" target="_blank" rel="noopener">
+                <i data-lucide="play"></i> <span x-text="step.media_url ? 'Open media' : ''"></span>
+              </a>
+            </div>
+          </div>
+        </template>
+
+        <div class="guide-pills" role="tablist" aria-label="Guide steps" x-show="guide && guide.steps.length">
+          <template x-for="(step, index) in (guide ? guide.steps : [])" :key="'pill-' + index">
+            <button type="button" class="guide-pill" :class="{ active: guide && index === guide.index }" @click="guideGoTo(index)" x-text="index + 1" :aria-label="'Step ' + (index + 1)"></button>
+          </template>
+        </div>
+
+        <div class="row guide-nav" style="justify-content:space-between;margin-top:14px">
+          <button type="button" class="btn btn-secondary" @click="guideBack()" :disabled="Boolean(!guide || guide.index === 0)"><i data-lucide="arrow-left"></i> Back</button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary" x-show="guide && guide.canEdit" @click="guideAddInteractive()"><i data-lucide="square-plus"></i> Add interactive slide</button>
+          </div>
+          <button type="button" class="btn btn-primary" x-show="guide && guide.index < guide.steps.length - 1" @click="guideNext()">Next <i data-lucide="arrow-right"></i></button>
+          <button type="button" class="btn btn-primary" x-show="guide && guide.index >= guide.steps.length - 1" @click="closeGuide()">Finish <i data-lucide="check"></i></button>
+        </div>
+
+        <div class="guide-offline">
+          <span class="muted small" x-text="guideOfflineStatus()"></span>
+          <button type="button" class="btn btn-sm btn-ghost" @click="downloadGuideOffline()">
+            <i :data-lucide="guideOfflineDownloaded() ? 'check-circle' : 'download'"></i>
+            <span x-text="guideOfflineDownloaded() ? 'Saved for offline' : 'Download for offline'"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command palette -->
+  <div class="command-backdrop" x-show="commandOpen" x-cloak @click.self="commandOpen = false" x-effect="if (commandOpen && window.Reel && window.Reel.anim) window.Reel.anim.windowIn(document.querySelector('.command'))">
+    <div class="command" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="command-input">
+        <i data-lucide="search"></i>
+        <input type="text" x-ref="commandInput" x-model="commandQuery" @input.debounce.180ms="runCommandSearch()" @keydown.arrow-down.prevent="commandIndex = Math.min(commandIndex + 1, commandResults.length - 1)" @keydown.arrow-up.prevent="commandIndex = Math.max(commandIndex - 1, 0)" @keydown.enter.prevent="selectCommand(commandResults[commandIndex])" placeholder="Search learners, staff, pages or actions…" aria-label="Search">
+        <span class="muted small">Esc</span>
+      </div>
+      <div class="command-results">
+        <template x-for="(result, index) in commandResults" :key="result.key || result.route || result.label">
+          <div class="command-item" :class="{ active: index === commandIndex }" @click="selectCommand(result)" @mouseenter="commandIndex = index">
+            <i :data-lucide="result.icon || 'arrow-right'"></i>
+            <span x-text="result.label"></span>
+            <span class="cmd-kind" x-text="result.kind"></span>
+          </div>
+        </template>
+        <div class="command-empty" x-show="!commandResults.length">No results. Try a learner name, staff member or page.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-root" aria-live="polite">
+    <template x-for="toast in toasts" :key="toast.id">
+      <div class="toast" :class="toast.type" :data-toast-id="toast.id">
+        <i :data-lucide="toast.type === 'error' ? 'alert-circle' : (toast.type === 'warn' ? 'alert-triangle' : 'check-circle')"></i>
+        <div style="flex:1"><div x-text="toast.message"></div></div>
+        <button class="btn btn-ghost btn-sm" x-show="toast.action" @click="runToastAction(toast.id)" x-text="(toast.action || {}).label || 'Undo'"></button>
+        <button class="btn btn-ghost btn-icon btn-sm" @click="dismissToast(toast.id)" aria-label="Dismiss"><i data-lucide="x"></i></button>
+      </div>
+    </template>
+  </div>
+
+  <noscript>
+    <div style="padding:32px;font-family:sans-serif">Re-EL ECD requires JavaScript to run. Please enable JavaScript in your browser.</div>
+  </noscript>
+  <script src="src/install-prompt.js?v=202611319" defer></script>
+  <script src="src/boot.js?v=202611319" defer></script>
+</body>
+</html>

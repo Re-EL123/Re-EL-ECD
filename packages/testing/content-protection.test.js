@@ -22,7 +22,7 @@ test('public tenant images carry download deterrents', () => {
 test('the app uses a watermark and keyboard/contextmenu deterrents', () => {
   const protection = read('apps/web/src/content-protection.js');
   const app = read('apps/web/src/app.js');
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   const css = read('apps/web/assets/styles.css');
 
   assert.match(html, /src="src\/content-protection\.js/);

@@ -143,7 +143,7 @@ test('today activities launch the full lesson workspace', () => {
   assert.ok(app.includes('toolkitOpen: Boolean(block)'), 'toolkit opens with the lesson');
   assert.ok(app.includes('lessonObjectives()') && app.includes('lessonMaterials()'));
   assert.ok(app.includes('lessonCapture(') && app.includes('lessonParticipation()') && app.includes('lessonWhiteboard()'));
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   assert.ok(html.includes('lesson-toolkit'), 'toolkit markup exists');
   assert.match(css, /\.lesson-toolkit-grid \{ display: grid; grid-template-columns: repeat\(2/, 'toolkit grid');
 });
@@ -169,6 +169,6 @@ test('the lesson workspace paints instantly and hydrates steps in the background
   assert.ok(appSource.includes('hydrateLessonGuide(planId, block)'), 'hydration is deferred');
   assert.ok(appSource.includes("localStorage.getItem('reel.guide.' + planId)"), 'cache-first hydration');
   assert.ok(appSource.includes('duration: 180'), 'fast entry animation');
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   assert.ok(html.includes("'Opening your lesson…'"), 'loading message in the workspace');
 });

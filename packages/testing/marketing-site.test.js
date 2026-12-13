@@ -1,0 +1,137 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const root = path.join(__dirname, '..', '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const exists = (p) => fs.existsSync(path.join(root, p));
+
+const FEATURE_PAGES = [
+  'safegate', 'learner-management', 'attendance', 'curriculum', 'assessments',
+  'parent-communication', 'financial-management', 'staff-management',
+  'website-builder', 'reporting'
+];
+
+const ARTICLE_PAGES = [
+  'manage-an-ecd-centre-in-south-africa', 'improve-child-safety-during-collection',
+  'digital-attendance-records', 'manage-preschool-learner-records',
+  'create-daily-report-for-ecd-parents', 'understanding-ecd-centre-administration',
+  'manage-ecd-staff-attendance', 'track-child-development-ecd',
+  'digitise-your-ecd-centre', 'professional-website-for-ecd-centre'
+];
+
+test('public marketing pages are generated as static, crawlable HTML', () => {
+  const home = read('apps/web/index.html');
+  assert.match(home, /<h1>ECD Management Software Built for South African ECD Centres<\/h1>/);
+  assert.match(home, /Early Childhood, Elevated\./);
+  assert.match(home, /SafeGate \| Child collection verification/);
+  assert.match(home, /Every pickup verified\. Every child accounted for\./);
+  assert.match(home, /<section class="mk-section mk-alt" id="faq">/);
+  assert.match(home, /<details/);
+  assert.ok(!home.includes('id="public-root"'));
+
+  for (const slug of FEATURE_PAGES) {
+    const file = 'apps/web/features/' + slug + '/index.html';
+    assert.ok(exists(file), file);
+    const html = read(file);
+    assert.match(html, /<title>.+<\/title>/);
+    assert.match(html, /<meta name="description" content=".+">/);
+    assert.match(html, /<h1>.+<\/h1>/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/ecd\.re-el\.co\.za\/features\//);
+  }
+  for (const page of ['pricing', 'about', 'contact', 'resources']) {
+    assert.ok(exists('apps/web/' + page + '/index.html'), page);
+  }
+  for (const slug of ARTICLE_PAGES) {
+    assert.ok(exists('apps/web/resources/' + slug + '/index.html'), slug);
+  }
+});
+
+test('SafeGate page markets only implemented collection controls', () => {
+  const html = read('apps/web/features/safegate/index.html');
+  assert.match(html, /QR-based collection verification/);
+  assert.match(html, /Authorised collector management/);
+  assert.match(html, /Digital pickup records and collection history/);
+  assert.match(html, /Gate activity monitoring for staff/);
+  assert.match(html, /Only children linked to the authenticated collector are shown/);
+  assert.match(html, /stays pending until a staff member releases the child/);
+  assert.match(html, /Holds block both the scan and the release/);
+  assert.match(html, /does not scan or verify identity documents/);
+  assert.match(html, /does not replace supervision/);
+  assert.match(html, /not proof that the correct child was handed to the correct adult/i);
+});
+
+test('homepage and feature pages use honest conversion paths', () => {
+  const home = read('apps/web/index.html');
+  const contact = read('apps/web/contact/index.html');
+  assert.match(home, /href="\/app\/#\/signup"/);
+  assert.match(home, /Book a free demonstration/);
+  assert.match(home, /data-whatsapp-message=/);
+  assert.match(home, /mailto:support@re-el\.co\.za/);
+  assert.match(home, /We do not publish invented testimonials, logos or ratings/);
+  assert.match(contact, /If a WhatsApp number is configured/);
+  assert.ok(!home.includes('AggregateRating'));
+  assert.ok(!home.includes('5 stars'));
+});
+
+test('pricing follows current public plan prices and does not invent terms', () => {
+  const pricing = read('apps/web/pricing/index.html');
+  for (const price of ['R200', 'R350', 'R499', 'R1499']) assert.ok(pricing.includes(price), price);
+  assert.match(pricing, /30-day trial/);
+  assert.match(pricing, /No automatic recurring card charge/);
+  assert.match(pricing, /exact PayFast total/);
+  assert.match(pricing, /Optional R700/);
+  assert.match(pricing, /Plans may be changed by the platform/);
+});
+
+test('SEO sitemap and deployment routes expose every static marketing page', () => {
+  const sitemap = read('apps/web/sitemap.xml');
+  const vercel = JSON.parse(read('vercel.json'));
+  for (const slug of FEATURE_PAGES) {
+    assert.ok(sitemap.includes('/features/' + slug + '/'), slug);
+    assert.ok(vercel.routes.some((r) => r.src === '/features/' + slug + '/'), slug);
+  }
+  for (const slug of ARTICLE_PAGES) {
+    assert.ok(sitemap.includes('/resources/' + slug + '/'), slug);
+    assert.ok(vercel.routes.some((r) => r.src === '/resources/' + slug + '/'), slug);
+  }
+  for (const page of ['/pricing/', '/about/', '/contact/', '/resources/']) {
+    assert.ok(sitemap.includes(page), page);
+    assert.ok(vercel.routes.some((r) => r.src === page), page);
+  }
+  assert.ok(vercel.routes.some((r) => r.src === '/app'));
+  const apiIndex = vercel.routes.findIndex((r) => r.src === '/api/(.*)');
+  const catchAll = vercel.routes.findIndex((r) => r.src === '/(.*)');
+  assert.ok(apiIndex < catchAll);
+});
+
+test('SPA shell is duplicated for /app while shared assets keep one version', () => {
+  const shell = read('apps/web/app-shell.html');
+  const appRoot = read('apps/web/app.html');
+  const appDir = read('apps/web/app/index.html');
+  const marketing = read('apps/web/index.html');
+  assert.equal(appRoot.split('\n').length, appDir.split('\n').length);
+  assert.match(appRoot, /<main class="main" id="main-content">/);
+  assert.match(appDir, /src\/app\.js\?v=202611320/);
+  assert.match(marketing, /\/assets\/marketing\.css\?v=202611320/);
+  assert.ok(!marketing.includes('v=202611319'));
+  const precache = JSON.parse(read('apps/web/precache.json'));
+  assert.ok(precache.includes('/app/'));
+  assert.ok(precache.includes('/features/safegate/'));
+  assert.ok(precache.some((url) => url.startsWith('/src/app.js?v=')));
+});
+
+test('marketing generator and asset pipeline are wired into scripts and deployment', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.scripts['marketing:build'], 'node scripts/generate-marketing-pages.mjs');
+  assert.equal(pkg.scripts['pwa:precache'], 'node scripts/generate-precache.mjs');
+  assert.match(read('.github/workflows/pages.yml'), /REEL_WHATSAPP_NUMBER/);
+  assert.ok(exists('apps/web/assets/marketing.css'));
+  assert.ok(exists('apps/web/assets/marketing.js'));
+  assert.ok(exists('apps/web/assets/branding/og-re-el-ecd.png'));
+  assert.ok(exists('apps/web/assets/branding/dashboard-screen.png'));
+  assert.ok(exists('apps/web/assets/branding/safegate-screen.png'));
+});

@@ -20,7 +20,7 @@ test('correction permissions are catalogued and granted to the right roles', () 
 test('the corrections workspace is wired into the web app', () => {
   const app = read('apps/web/src/app.js');
   const view = read('apps/web/src/views/corrections.js');
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   assert.match(app, /route\('\/app\/corrections', 'app', 'corrections', 'records\.correct\.daycare'/);
   assert.match(app, /path: '\/app\/corrections', label: 'Record corrections'/);
   assert.match(app, /async loadCorrectionFields\(\)/);

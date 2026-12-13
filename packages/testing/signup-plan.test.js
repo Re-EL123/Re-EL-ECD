@@ -35,7 +35,7 @@ test('signup always assigns a real plan and reports it honestly', () => {
 
 test('signup plan cards show inclusions and charges are described honestly', () => {
   const signup = read('apps/web/src/views/public.js');
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   const platform = read('apps/web/src/views/platform.js');
   const settings = read('apps/web/src/views/settings.js');
   const billingService = read('apps/api/src/services/subscription-billing-service.js');

@@ -11,7 +11,7 @@ const { seedDevelopment } = require('../packages/database/seeds/development');
 
 async function main() {
   const force = process.argv.includes('--force');
-  // Demo accounts use a published password — never seed them into production.
+  // Demo accounts use a published password, never seed them into production.
   // The only override is an explicit, loudly-named acknowledgement.
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PRODUCTION_SEED !== 'true') {
     console.error('Refusing to seed demo data. Demo accounts use a published password. Set ALLOW_PRODUCTION_SEED=true only if you truly mean it.');

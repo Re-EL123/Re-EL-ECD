@@ -7,7 +7,8 @@ const assert = require('node:assert/strict');
 
 const root = path.join(__dirname, '..', '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-const html = read('apps/web/index.html');
+const html = read('apps/web/app/index.html');
+const marketing = read('apps/web/index.html');
 const config = read('apps/web/config.js');
 const analytics = read('apps/web/src/analytics.js');
 const utils = read('apps/web/src/utils.js');
@@ -15,15 +16,22 @@ const app = read('apps/web/src/app.js');
 const publicView = read('apps/web/src/views/public.js');
 const workflow = read('.github/workflows/pages.yml');
 
-test('the shell has indexable platform metadata', () => {
-  assert.match(html, /<title>Re-EL ECD \| Run your ECD centre with calm, clarity and care<\/title>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/ecd\.re-el\.co\.za\/"/);
-  assert.match(html, /<meta property="og:url" content="https:\/\/ecd\.re-el\.co\.za\/">/);
-  assert.match(html, /<meta property="og:site_name" content="Re-EL ECD">/);
-  assert.match(html, /<meta property="og:locale" content="en_ZA">/);
-  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/ecd\.re-el\.co\.za\/assets\/branding\/logo-re-el-ecd\.png">/);
-  assert.match(html, /<meta name="google-site-verification" content="" id="reel-search-verification">/);
+test('the static public homepage has indexable marketing metadata and real content', () => {
+  assert.match(marketing, /<title>ECD Management Software South Africa \| Re-EL ECD<\/title>/);
+  assert.match(marketing, /<h1>ECD Management Software Built for South African ECD Centres<\/h1>/);
+  assert.match(marketing, /Early Childhood, Elevated\./);
+  assert.match(marketing, /Every pickup verified\. Every child accounted for\./);
+  assert.match(marketing, /<link rel="canonical" href="https:\/\/ecd\.re-el\.co\.za\/"/);
+  assert.match(marketing, /<meta property="og:url" content="https:\/\/ecd\.re-el\.co\.za\/">/);
+  assert.match(marketing, /<meta property="og:site_name" content="Re-EL ECD">/);
+  assert.match(marketing, /<meta property="og:locale" content="en_ZA">/);
+  assert.match(marketing, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(marketing, /<meta property="og:image" content="https:\/\/ecd\.re-el\.co\.za\/assets\/branding\/og-re-el-ecd\.png">/);
+  assert.match(marketing, /<meta name="google-site-verification" content="" id="reel-search-verification">/);
+  assert.match(marketing, /<script type="application\/ld\+json">/);
+  assert.match(marketing, /FAQPage/);
+  assert.match(marketing, /<details/);
+  assert.ok(!/id="public-root"/.test(marketing));
 });
 
 test('CSP permits Google Analytics but only as an explicit addition', () => {
@@ -35,7 +43,9 @@ test('CSP permits Google Analytics but only as an explicit addition', () => {
 test('deployment config holds all public SEO/analytics identifiers', () => {
   ['REEL_API_BASE', 'REEL_SITE_BASE', 'REEL_PLATFORM_URL', 'REEL_GA4_MEASUREMENT_ID', 'REEL_SEARCH_CONSOLE_VERIFICATION']
     .forEach((key) => assert.ok(config.includes('window.' + key), key));
-  ['REEL_SITE_BASE', 'REEL_PLATFORM_URL', 'REEL_GA4_MEASUREMENT_ID', 'REEL_SEARCH_CONSOLE_VERIFICATION']
+  ['REEL_SITE_BASE', 'REEL_PLATFORM_URL', 'REEL_GA4_MEASUREMENT_ID', 'REEL_SEARCH_CONSOLE_VERIFICATION', 'REEL_WHATSAPP_NUMBER']
+    .forEach((key) => assert.ok(config.includes('window.' + key), key));
+  ['REEL_SITE_BASE', 'REEL_PLATFORM_URL', 'REEL_GA4_MEASUREMENT_ID', 'REEL_SEARCH_CONSOLE_VERIFICATION', 'REEL_WHATSAPP_NUMBER']
     .forEach((key) => assert.ok(workflow.includes(key), key));
 });
 

@@ -41,6 +41,7 @@ jobs:
           PLATFORM_URL: ${{ vars.REEL_PLATFORM_URL }}
           GA4_ID: ${{ vars.REEL_GA4_MEASUREMENT_ID }}
           SEARCH_VERIFICATION: ${{ vars.REEL_SEARCH_CONSOLE_VERIFICATION }}
+          WHATSAPP_NUMBER: ${{ vars.REEL_WHATSAPP_NUMBER }}
         run: |
           node -e "
           const fs = require('fs');
@@ -51,7 +52,8 @@ jobs:
             'window.REEL_SITE_BASE = ' + q(process.env.SITE_BASE) + ';',
             'window.REEL_PLATFORM_URL = ' + q(process.env.PLATFORM_URL) + ';',
             'window.REEL_GA4_MEASUREMENT_ID = ' + q(process.env.GA4_ID) + ';',
-            'window.REEL_SEARCH_CONSOLE_VERIFICATION = ' + q(process.env.SEARCH_VERIFICATION) + ';'
+            'window.REEL_SEARCH_CONSOLE_VERIFICATION = ' + q(process.env.SEARCH_VERIFICATION) + ';',
+            'window.REEL_WHATSAPP_NUMBER = ' + q(process.env.WHATSAPP_NUMBER) + ';'
           ];
           fs.writeFileSync('apps/web/config.js', lines.join('\n') + '\n');
           "

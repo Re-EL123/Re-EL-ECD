@@ -20,9 +20,9 @@ function walk(dir, out = []) {
 
 test('no em dashes remain in shipped source or documentation', () => {
   const files = [
-    ...walk('apps/web/src'), ...walk('apps/api/src'), ...walk('apps/api/tests'),
+    ...walk('apps/web'), ...walk('apps/api/src'), ...walk('apps/api/tests'),
     ...walk('packages/testing'), ...walk('packages/database/migrations'), ...walk('docs'),
-    'apps/web/index.html'
+    ...walk('scripts')
   ];
   const offenders = files.filter((file) => read(file).includes('\u2014'));
   assert.deepEqual(offenders, []);

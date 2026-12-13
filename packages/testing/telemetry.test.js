@@ -12,7 +12,7 @@ test('telemetry is consent-gated and never sends form values or identifiers', ()
   const collector = read('apps/web/src/telemetry.js');
   const api = read('apps/api/src/modules/telemetry.js');
   const analytics = read('apps/web/src/analytics.js');
-  const indexHtml = read('apps/web/index.html');
+  const indexHtml = read('apps/web/app/index.html');
   const app = read('apps/web/src/app.js');
 
   assert.match(collector, /function consented\(\)/);

@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const webRoot = path.join(__dirname, '..', '..', 'apps', 'web');
-const indexHtml = fs.readFileSync(path.join(webRoot, 'index.html'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(webRoot, 'app/index.html'), 'utf8');
 
 test('local assets carry the same cache-busting version', () => {
   const versions = new Set();

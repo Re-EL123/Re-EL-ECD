@@ -1,8 +1,8 @@
 /* Re-EL ECD service worker: offline shell.
    Strategy: same-origin static assets are cache-backed so the app shell
-   loads offline. API GETs are network-only — children's data is never
+   loads offline. API GETs are network-only, children's data is never
    written to Cache Storage, which persists after logout on shared devices. */
-const CACHE = 'reel-shell-v212';
+const CACHE = 'reel-shell-v213';
 importScripts('/src/offline-store.js');
 
 async function dataSaver() {
@@ -53,7 +53,7 @@ self.addEventListener('activate', (event) => {
    pinned to yesterday's JavaScript. */
 async function cacheFirst(request) {
   const cached = await caches.match(request);
-  // Data saver: never revalidate in the background — zero data after first load.
+  // Data saver: never revalidate in the background, zero data after first load.
   if (await dataSaver()) {
     return cached || fetch(request).then((response) => {
       if (response && response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));

@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 test('an accessible installation banner uses native prompts with per-device fallbacks', () => {
   const source = read('apps/web/src/install-prompt.js');
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
 
   assert.match(html, /src="src\/install-prompt\.js\?v=/);
   assert.match(source, /addEventListener\('beforeinstallprompt'/);
@@ -62,7 +62,7 @@ test('desktop Chrome and Edge receive native and manual installation instruction
 });
 
 test('PWA installation metadata includes Android and iOS requirements plus 192 and 512 icons', () => {
-  const html = read('apps/web/index.html');
+  const html = read('apps/web/app/index.html');
   const manifest = JSON.parse(read('apps/web/manifest.webmanifest'));
   assert.match(html, /rel="apple-touch-icon" sizes="180x180"/);
   assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);

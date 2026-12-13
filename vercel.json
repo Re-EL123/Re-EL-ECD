@@ -21,6 +21,206 @@
       "dest": "/api/[...path].js"
     },
     {
+      "src": "/app",
+      "dest": "/apps/web/app/index.html"
+    },
+    {
+      "src": "/app/(.*)",
+      "dest": "/apps/web/app/index.html"
+    },
+    {
+      "src": "/features/safegate",
+      "dest": "/apps/web/features/safegate/index.html"
+    },
+    {
+      "src": "/features/safegate/",
+      "dest": "/apps/web/features/safegate/index.html"
+    },
+    {
+      "src": "/features/learner-management",
+      "dest": "/apps/web/features/learner-management/index.html"
+    },
+    {
+      "src": "/features/learner-management/",
+      "dest": "/apps/web/features/learner-management/index.html"
+    },
+    {
+      "src": "/features/attendance",
+      "dest": "/apps/web/features/attendance/index.html"
+    },
+    {
+      "src": "/features/attendance/",
+      "dest": "/apps/web/features/attendance/index.html"
+    },
+    {
+      "src": "/features/curriculum",
+      "dest": "/apps/web/features/curriculum/index.html"
+    },
+    {
+      "src": "/features/curriculum/",
+      "dest": "/apps/web/features/curriculum/index.html"
+    },
+    {
+      "src": "/features/assessments",
+      "dest": "/apps/web/features/assessments/index.html"
+    },
+    {
+      "src": "/features/assessments/",
+      "dest": "/apps/web/features/assessments/index.html"
+    },
+    {
+      "src": "/features/parent-communication",
+      "dest": "/apps/web/features/parent-communication/index.html"
+    },
+    {
+      "src": "/features/parent-communication/",
+      "dest": "/apps/web/features/parent-communication/index.html"
+    },
+    {
+      "src": "/features/financial-management",
+      "dest": "/apps/web/features/financial-management/index.html"
+    },
+    {
+      "src": "/features/financial-management/",
+      "dest": "/apps/web/features/financial-management/index.html"
+    },
+    {
+      "src": "/features/staff-management",
+      "dest": "/apps/web/features/staff-management/index.html"
+    },
+    {
+      "src": "/features/staff-management/",
+      "dest": "/apps/web/features/staff-management/index.html"
+    },
+    {
+      "src": "/features/website-builder",
+      "dest": "/apps/web/features/website-builder/index.html"
+    },
+    {
+      "src": "/features/website-builder/",
+      "dest": "/apps/web/features/website-builder/index.html"
+    },
+    {
+      "src": "/features/reporting",
+      "dest": "/apps/web/features/reporting/index.html"
+    },
+    {
+      "src": "/features/reporting/",
+      "dest": "/apps/web/features/reporting/index.html"
+    },
+    {
+      "src": "/pricing",
+      "dest": "/apps/web/pricing/index.html"
+    },
+    {
+      "src": "/pricing/",
+      "dest": "/apps/web/pricing/index.html"
+    },
+    {
+      "src": "/about",
+      "dest": "/apps/web/about/index.html"
+    },
+    {
+      "src": "/about/",
+      "dest": "/apps/web/about/index.html"
+    },
+    {
+      "src": "/contact",
+      "dest": "/apps/web/contact/index.html"
+    },
+    {
+      "src": "/contact/",
+      "dest": "/apps/web/contact/index.html"
+    },
+    {
+      "src": "/resources",
+      "dest": "/apps/web/resources/index.html"
+    },
+    {
+      "src": "/resources/",
+      "dest": "/apps/web/resources/index.html"
+    },
+    {
+      "src": "/resources/manage-an-ecd-centre-in-south-africa",
+      "dest": "/apps/web/resources/manage-an-ecd-centre-in-south-africa/index.html"
+    },
+    {
+      "src": "/resources/manage-an-ecd-centre-in-south-africa/",
+      "dest": "/apps/web/resources/manage-an-ecd-centre-in-south-africa/index.html"
+    },
+    {
+      "src": "/resources/improve-child-safety-during-collection",
+      "dest": "/apps/web/resources/improve-child-safety-during-collection/index.html"
+    },
+    {
+      "src": "/resources/improve-child-safety-during-collection/",
+      "dest": "/apps/web/resources/improve-child-safety-during-collection/index.html"
+    },
+    {
+      "src": "/resources/digital-attendance-records",
+      "dest": "/apps/web/resources/digital-attendance-records/index.html"
+    },
+    {
+      "src": "/resources/digital-attendance-records/",
+      "dest": "/apps/web/resources/digital-attendance-records/index.html"
+    },
+    {
+      "src": "/resources/manage-preschool-learner-records",
+      "dest": "/apps/web/resources/manage-preschool-learner-records/index.html"
+    },
+    {
+      "src": "/resources/manage-preschool-learner-records/",
+      "dest": "/apps/web/resources/manage-preschool-learner-records/index.html"
+    },
+    {
+      "src": "/resources/create-daily-report-for-ecd-parents",
+      "dest": "/apps/web/resources/create-daily-report-for-ecd-parents/index.html"
+    },
+    {
+      "src": "/resources/create-daily-report-for-ecd-parents/",
+      "dest": "/apps/web/resources/create-daily-report-for-ecd-parents/index.html"
+    },
+    {
+      "src": "/resources/understanding-ecd-centre-administration",
+      "dest": "/apps/web/resources/understanding-ecd-centre-administration/index.html"
+    },
+    {
+      "src": "/resources/understanding-ecd-centre-administration/",
+      "dest": "/apps/web/resources/understanding-ecd-centre-administration/index.html"
+    },
+    {
+      "src": "/resources/manage-ecd-staff-attendance",
+      "dest": "/apps/web/resources/manage-ecd-staff-attendance/index.html"
+    },
+    {
+      "src": "/resources/manage-ecd-staff-attendance/",
+      "dest": "/apps/web/resources/manage-ecd-staff-attendance/index.html"
+    },
+    {
+      "src": "/resources/track-child-development-ecd",
+      "dest": "/apps/web/resources/track-child-development-ecd/index.html"
+    },
+    {
+      "src": "/resources/track-child-development-ecd/",
+      "dest": "/apps/web/resources/track-child-development-ecd/index.html"
+    },
+    {
+      "src": "/resources/digitise-your-ecd-centre",
+      "dest": "/apps/web/resources/digitise-your-ecd-centre/index.html"
+    },
+    {
+      "src": "/resources/digitise-your-ecd-centre/",
+      "dest": "/apps/web/resources/digitise-your-ecd-centre/index.html"
+    },
+    {
+      "src": "/resources/professional-website-for-ecd-centre",
+      "dest": "/apps/web/resources/professional-website-for-ecd-centre/index.html"
+    },
+    {
+      "src": "/resources/professional-website-for-ecd-centre/",
+      "dest": "/apps/web/resources/professional-website-for-ecd-centre/index.html"
+    },
+    {
       "src": "/(.*\\.[a-zA-Z0-9]+)",
       "dest": "/apps/web/$1"
     },

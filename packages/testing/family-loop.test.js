@@ -16,7 +16,7 @@ test('lesson completion bridges into parent-visible evidence', () => {
   assert.match(curriculum, /notifyReviewers\(ctx, observation\)/);
   const migration = read('packages/database/migrations/049_lesson_sharing.sql');
   assert.match(migration, /CREATE UNIQUE INDEX/);
-  const index = read('apps/web/index.html');
+  const index = read('apps/web/app/index.html');
   assert.match(index, /shareLessonWithFamilies\(\)/);
   const app = read('apps/web/src/app.js');
   assert.match(app, /async shareLessonWithFamilies\(\)/);
@@ -70,6 +70,6 @@ test('multi-child capture is wired end to end', () => {
   assert.match(today, /learnerIds: Array\.isArray\(data\.learnerIds\)/);
   const app = read('apps/web/src/app.js');
   assert.match(app, /lessonCapture\(learnerId\) \{[\s\S]{0,300}blockObserveMany/);
-  const index = read('apps/web/index.html');
+  const index = read('apps/web/app/index.html');
   assert.match(index, /Capture for selected children/);
 });

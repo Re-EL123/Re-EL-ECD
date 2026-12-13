@@ -26,7 +26,7 @@ const full = loadReel('src/nursery-rhymes-data.js', 'src/nursery-rhymes-meta.js'
 const viewSource = read('src/views/nursery-rhymes.js');
 const playerSource = read('src/rhyme-player.js');
 const appSource = read('src/app.js');
-const index = read('index.html');
+const index = read('app/index.html');
 const styles = read('assets/styles.css');
 
 test('the library ships 33 complete, well-formed rhymes', () => {
