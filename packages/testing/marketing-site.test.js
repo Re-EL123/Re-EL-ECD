@@ -115,8 +115,8 @@ test('SPA shell is duplicated for /app while shared assets keep one version', ()
   const marketing = read('apps/web/index.html');
   assert.equal(appRoot.split('\n').length, appDir.split('\n').length);
   assert.match(appRoot, /<main class="main" id="main-content">/);
-  assert.match(appDir, /src\/app\.js\?v=202611321/);
-  assert.match(marketing, /\/assets\/marketing\.css\?v=202611321/);
+  assert.match(appDir, /src\/app\.js\?v=202611322/);
+  assert.match(marketing, /\/assets\/marketing\.css\?v=202611322/);
   assert.ok(!marketing.includes('v=202611319'));
   const precache = JSON.parse(read('apps/web/precache.json'));
   assert.ok(precache.includes('/app/'));
@@ -142,6 +142,8 @@ test('hero uses refined product mockups with motion and live demo animation', ()
   assert.match(styles, /@keyframes mkPulse/);
   assert.match(styles, /@keyframes mkSheen/);
   assert.match(styles, /html\.mk-motion \.mk-reveal/);
+  assert.match(styles, /\.mk-final h2 \{[^}]*color: #fff/);
+  assert.match(styles, /\.mk-final \.mk-button:first-child \{[^}]*mk-sun/);
   assert.ok(exists('apps/web/assets/branding/safegate-card.png'));
 });
 

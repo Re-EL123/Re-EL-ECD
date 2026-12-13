@@ -97,10 +97,12 @@
 .mk-faq summary { padding: 18px 0; cursor: pointer; font-weight: 700; }
 .mk-faq p { margin: 0 0 18px; color: var(--mk-muted); }
 .mk-final { padding: 70px 0; background: var(--mk-green-900); color: #fff; }
-.mk-final h2 { margin: 0 0 10px; font-size: clamp(2rem, 4vw, 3rem); }
-.mk-final p { color: rgba(255, 255, 255, .8); }
-.mk-final .mk-button.mk-secondary { color: var(--mk-green-900) !important; }
-.mk-final .mk-button.mk-ghost { color: #fff !important; border-color: rgba(255, 255, 255, .4); }
+.mk-final h2 { margin: 0 0 10px; color: #fff; font-size: clamp(2rem, 4vw, 3rem); }
+.mk-final p { color: rgba(255, 255, 255, .82); }
+.mk-final .mk-button { background: #fff; color: var(--mk-green-900) !important; border-color: #fff; box-shadow: none; }
+.mk-final .mk-button:first-child { background: var(--mk-sun); border-color: var(--mk-sun); color: #17301b !important; }
+.mk-final .mk-button:hover { filter: brightness(.96); }
+.mk-final .mk-button.mk-ghost { background: transparent; color: #fff !important; border-color: rgba(255, 255, 255, .4); }
 .mk-footer { padding: 56px 0 24px; background: #17301b; color: #e7efe8; }
 .mk-footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 28px; }
 .mk-footer .mk-brand { color: #fff; }
