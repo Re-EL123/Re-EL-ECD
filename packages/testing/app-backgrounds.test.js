@@ -14,7 +14,7 @@ test('authenticated app loads a dedicated background layer after the design syst
   const backgroundsIndex = html.indexOf('/assets/app-backgrounds.css?v=');
   assert.ok(stylesIndex > -1);
   assert.ok(backgroundsIndex > stylesIndex);
-  assert.match(html, /\/assets\/app-backgrounds\.css\?v=202611325/);
+  assert.match(html, /\/assets\/app-backgrounds\.css\?v=202611327/);
 });
 
 test('app backgrounds use the four recoloured brand SVGs in low-contrast layers', () => {
@@ -22,10 +22,11 @@ test('app backgrounds use the four recoloured brand SVGs in low-contrast layers'
   for (const name of ['brand-wave.svg', 'brand-blob-scatter.svg', 'brand-layered-waves.svg', 'brand-blob-scene.svg']) {
     assert.ok(css.includes('/assets/backgrounds/' + name), name);
   }
-  for (const selector of ['.content', '.auth-panel', '.signup-page-bg::before', '.legal-layout', '.gate-screen']) {
+  for (const selector of ['.content', '.auth-panel', '.signup-page-bg::before', '.legal-layout', '.gate-screen', '.page-head']) {
     assert.ok(css.includes(selector), selector);
   }
-  assert.match(css, /rgba\(250, 249, 245, \.965\)/);
+  assert.match(css, /rgba\(250, 249, 245, \.84\)/);
+  assert.match(css, /background-size: 900px 600px/);
   assert.match(css, /\[data-theme="dark"\]/);
   assert.match(css, /@media \(max-width: 640px\)/);
 });
@@ -38,7 +39,7 @@ test('SafeGate screen opts into the app background layer', () => {
 
 test('app background assets are precached', () => {
   const precache = JSON.parse(read('apps/web/precache.json'));
-  assert.ok(precache.includes('/assets/app-backgrounds.css?v=202611325'));
+  assert.ok(precache.includes('/assets/app-backgrounds.css?v=202611327'));
   for (const name of ['brand-wave.svg', 'brand-blob-scatter.svg', 'brand-layered-waves.svg', 'brand-blob-scene.svg']) {
     assert.ok(precache.includes('/assets/backgrounds/' + name), name);
   }
