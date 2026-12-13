@@ -43,7 +43,7 @@ test('magic tool converts a stroke and can clean up a selection', () => {
   assert.match(view, /recogniseSelected\(\)/);
   assert.match(view, /id="wb-recognise"/);
   assert.match(view, /R\.wbRecognition/);
-  assert.match(index, /src="src\/wb-recognition\.js/);
+  assert.match(index, /src="\/?src\/wb-recognition\.js/);
 });
 
 test('the image tool accepts uploads, drops and pastes', () => {

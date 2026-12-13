@@ -152,3 +152,68 @@
 @media (max-width: 560px) {
   .mk-body .install-banner { left: 10px; right: 10px; bottom: 10px; }
 }
+
+/* Refined hero product scene and progressive motion. */
+.mk-hero-visual { padding: 22px 14px 40px 6px; min-height: 430px; }
+.mk-orbit { position: absolute; z-index: 0; right: -40px; top: -30px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(232, 154, 43, .20), rgba(58, 125, 68, .10) 55%, transparent 72%); filter: blur(2px); }
+.mk-device { position: relative; z-index: 1; border-radius: 18px; padding: 8px; background: #fff; border: 1px solid var(--mk-border); box-shadow: 0 32px 70px rgba(31, 61, 36, .20); }
+.mk-device-bar { display: flex; align-items: center; gap: 10px; height: 26px; padding: 0 8px 6px; }
+.mk-dots { display: inline-flex; gap: 5px; }
+.mk-dots i { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--mk-sun); }
+.mk-dots i:nth-child(2) { opacity: .6; }
+.mk-dots i:nth-child(3) { opacity: .3; }
+.mk-url { color: var(--mk-muted); font-size: .68rem; font-weight: 600; letter-spacing: .01em; }
+.mk-device-screen { border-radius: 12px; overflow: hidden; background: var(--mk-green-100); }
+.mk-dashboard { width: 100%; height: auto; border-radius: 12px; border: 0; box-shadow: none; }
+.mk-phone { z-index: 3; right: 0; bottom: -6px; width: 198px; padding: 8px 8px 12px; border-width: 6px; border-radius: 24px; }
+.mk-phone-top { display: flex; justify-content: space-between; padding: 2px 8px 7px; color: var(--mk-green-800); font-size: .62rem; font-weight: 800; }
+.mk-phone-screen { border-radius: 14px; overflow: hidden; background: #fff; }
+.mk-phone-screen img { width: 100%; height: auto; border-radius: 14px; }
+.mk-phone-caption { margin-top: 7px; text-align: center; color: var(--mk-muted); font-size: .62rem; font-weight: 600; }
+.mk-live-card { position: absolute; z-index: 4; left: -6px; bottom: 2px; width: 240px; display: grid; grid-template-columns: 10px 1fr; column-gap: 9px; row-gap: 2px; padding: 12px 14px; border-radius: 16px; background: #fff; border: 1px solid var(--mk-border); box-shadow: 0 16px 36px rgba(31, 61, 36, .16); }
+.mk-live-dot { grid-row: 1 / span 2; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--mk-green-600); box-shadow: 0 0 0 0 rgba(58, 125, 68, .45); animation: mkPulse 2s infinite; }
+.mk-live-card strong { font-size: .75rem; line-height: 1.25; color: var(--mk-green-900); }
+.mk-live-card > span:last-child { grid-column: 2; color: var(--mk-muted); font-size: .63rem; }
+
+@keyframes mkPulse {
+  0% { box-shadow: 0 0 0 0 rgba(58, 125, 68, .45); }
+  70% { box-shadow: 0 0 0 9px rgba(58, 125, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(58, 125, 68, 0); }
+}
+@keyframes mkSheen {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(220%); }
+}
+
+.mk-hero-copy > * { position: relative; }
+.mk-hero-copy .mk-lede::after { content: ''; position: absolute; top: 0; left: 0; width: 34%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: mkSheen 6s ease-in-out infinite; pointer-events: none; }
+
+html.mk-motion .mk-reveal { transition: opacity .65s ease, transform .65s ease; }
+html.mk-motion .mk-reveal:not(.is-visible) { opacity: 0; transform: translateY(18px); }
+html.mk-motion .mk-reveal.is-visible { opacity: 1; transform: none; }
+
+@media (max-width: 980px) {
+  .mk-hero-visual { min-height: 380px; padding: 14px 8px 34px; }
+  .mk-phone { right: 12px; bottom: -4px; }
+  .mk-live-card { left: 8px; bottom: -10px; width: 220px; }
+}
+@media (max-width: 620px) {
+  .mk-hero-visual { min-height: 330px; }
+  .mk-device { padding: 6px; }
+  .mk-device-bar { height: 22px; }
+  .mk-url { font-size: .6rem; }
+  .mk-phone { width: 150px; right: 4px; bottom: 0; border-width: 5px; }
+  .mk-phone-top { padding: 1px 6px 5px; font-size: .55rem; }
+  .mk-phone-caption { font-size: .55rem; }
+  .mk-live-card { width: 190px; padding: 10px 11px; left: 4px; bottom: -12px; }
+  .mk-live-card strong { font-size: .68rem; }
+  .mk-live-card > span:last-child { font-size: .57rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-live-dot, .mk-hero-copy .mk-lede::after { animation: none; }
+  .mk-device, .mk-phone, .mk-live-card { transform: none !important; }
+  html.mk-motion .mk-reveal:not(.is-visible) { opacity: 1; transform: none; }
+}
+
+/* The install prompt belongs to the authenticated app, not the marketing hero. */
+.mk-body .install-banner { display: none !important; }

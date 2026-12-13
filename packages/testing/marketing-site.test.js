@@ -124,6 +124,27 @@ test('SPA shell is duplicated for /app while shared assets keep one version', ()
   assert.ok(precache.some((url) => url.startsWith('/src/app.js?v=')));
 });
 
+test('hero uses refined product mockups with motion and live demo animation', () => {
+  const home = read('apps/web/index.html');
+  const motion = read('apps/web/assets/marketing-motion.js');
+  const styles = read('apps/web/assets/marketing.css');
+  assert.match(home, /class="mk-device" data-float="device"/);
+  assert.match(home, /class="mk-phone" data-float="phone"/);
+  assert.match(home, /safegate-card\.png/);
+  assert.match(home, /data-live-rotator/);
+  assert.match(home, /Collector verified at the gate/);
+  assert.match(home, /src="\/vendor\/gsap\.min\.js/);
+  assert.match(home, /src="\/assets\/marketing-motion\.js/);
+  assert.match(motion, /window\.gsap/);
+  assert.match(motion, /IntersectionObserver/);
+  assert.match(motion, /prefers-reduced-motion: reduce/);
+  assert.match(motion, /setInterval/);
+  assert.match(styles, /@keyframes mkPulse/);
+  assert.match(styles, /@keyframes mkSheen/);
+  assert.match(styles, /html\.mk-motion \.mk-reveal/);
+  assert.ok(exists('apps/web/assets/branding/safegate-card.png'));
+});
+
 test('marketing generator and asset pipeline are wired into scripts and deployment', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.scripts['marketing:build'], 'node scripts/generate-marketing-pages.mjs');
@@ -134,4 +155,5 @@ test('marketing generator and asset pipeline are wired into scripts and deployme
   assert.ok(exists('apps/web/assets/branding/og-re-el-ecd.png'));
   assert.ok(exists('apps/web/assets/branding/dashboard-screen.png'));
   assert.ok(exists('apps/web/assets/branding/safegate-screen.png'));
+  assert.ok(exists('apps/web/assets/branding/safegate-card.png'));
 });

@@ -131,9 +131,10 @@ function shell(page, body) {
     '<script type="application/ld+json">' + schema + '</script>\n' +
     '<script src="/config.js" defer></script>\n' +
     '<script src="/vendor/lucide.min.js?v=' + VERSION + '" defer></script>\n' +
+    '<script src="/vendor/gsap.min.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/src/analytics.js?v=' + VERSION + '" defer></script>\n' +
-    '<script src="/src/install-prompt.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/assets/marketing.js?v=' + VERSION + '" defer></script>\n' +
+    '<script src="/assets/marketing-motion.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/src/boot.js?v=' + VERSION + '" defer></script>\n' +
     '</head>\n<body class="mk-body">\n' +
     '<a class="mk-skip" href="#main">Skip to main content</a>\n' +
@@ -225,8 +226,22 @@ function homeBody() {
     checkList(['Keep children safe with SafeGate collection verification', 'Manage learners, teachers, attendance and finances', 'Connect parents, teachers and administrators']) +
     actionButtons('start a 30-day free trial') +
     '<p class="mk-note">No invoice during the trial. Current paid plans are in ZAR.</p></div>' +
-    '<div class="mk-hero-visual"><img class="mk-dashboard" src="' + asset('dashboard-screen.png') + '" alt="Re-EL ECD Today dashboard showing attendance, learning and finance overview" width="1282" height="1050">' +
-    '<div class="mk-phone"><div class="mk-phone-notch"></div><img src="' + asset('safegate-screen.png') + '" alt="SafeGate mobile collection verification screen" width="648" height="543"><span class="mk-phone-label">SafeGate on mobile</span></div></div>' +
+    '<div class="mk-hero-visual" data-hero-visual>' +
+      '<div class="mk-orbit" aria-hidden="true"></div>' +
+      '<div class="mk-device" data-float="device">' +
+        '<div class="mk-device-bar"><span class="mk-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mk-url">ecd.re-el.co.za / app</span></div>' +
+        '<div class="mk-device-screen"><img class="mk-dashboard" src="' + asset('dashboard-screen.png') + '" alt="Re-EL ECD Today dashboard showing the register, lesson plan and centre overview" width="1282" height="1050"></div>' +
+      '</div>' +
+      '<div class="mk-phone" data-float="phone">' +
+        '<div class="mk-phone-top"><span>09:41</span><span>SafeGate</span></div>' +
+        '<div class="mk-phone-screen"><img src="' + asset('safegate-card.png') + '" alt="SafeGate mobile collection verification screen" width="435" height="355"></div>' +
+        '<div class="mk-phone-caption">Example collection screen</div>' +
+      '</div>' +
+      '<div class="mk-live-card" data-float="badge">' +
+        '<span class="mk-live-dot" aria-hidden="true"></span>' +
+        '<strong data-live-rotator>Collector verified at the gate</strong>' +
+        '<span>Example flow, shown live in this demo</span>' +
+      '</div>' +
     '</div></section>' +
 
     '<section class="mk-strip"><div class="mk-container mk-strip-inner">' +
@@ -724,7 +739,9 @@ for (const legacy of ['#/legal/privacy', '#/legal/terms', '#/legal/cookies', '#/
 
 const shellSource = fs.readFileSync(path.join(WEB, 'app-shell.html'), 'utf8')
   .split('v=' + OLD_VERSION).join('v=' + VERSION)
-  .split('reel-shell-v211').join('reel-shell-v212');
+  .split('reel-shell-v211').join('reel-shell-v212')
+  .replace(/src="(src\/|vendor\/|assets\/|config\.js)/g, 'src="/$1')
+  .replace(/href="(assets\/|config\.js|manifest\.webmanifest)/g, 'href="/$1');
 writeHtml('app.html', shellSource);
 writeHtml('app/index.html', shellSource);
 

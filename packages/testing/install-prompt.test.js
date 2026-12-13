@@ -12,7 +12,7 @@ test('an accessible installation banner uses native prompts with per-device fall
   const source = read('apps/web/src/install-prompt.js');
   const html = read('apps/web/app/index.html');
 
-  assert.match(html, /src="src\/install-prompt\.js\?v=/);
+  assert.match(html, /src="\/?src\/install-prompt\.js\?v=/);
   assert.match(source, /addEventListener\('beforeinstallprompt'/);
   assert.match(source, /event\.preventDefault\(\)/);
   assert.match(source, /prompt\.prompt\(\)/);

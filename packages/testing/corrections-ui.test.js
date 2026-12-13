@@ -28,7 +28,7 @@ test('the corrections workspace is wired into the web app', () => {
   assert.match(app, /async reviewCorrection\(id, decision\)/);
   assert.match(view, /V\.corrections = \{/);
   assert.match(view, /reviewCorrection\(/);
-  assert.match(html, /src="src\/views\/corrections\.js/);
+  assert.match(html, /src="\/?src\/views\/corrections\.js/);
 });
 
 test('least privilege removes cross-domain reads', () => {

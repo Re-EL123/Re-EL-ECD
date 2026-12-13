@@ -64,8 +64,8 @@ test('centres can add books and platform admins can publish more', () => {
 test('the Books page is wired into navigation and scripts', () => {
   assert.match(app, /route\('\/app\/books', 'app', 'books'/);
   assert.match(utils, /key: 'books', path: '\/app\/books'/);
-  assert.match(index, /src="src\/books-data\.js/);
-  assert.match(index, /src="src\/views\/books\.js/);
+  assert.match(index, /src="\/?src\/books-data\.js/);
+  assert.match(index, /src="\/?src\/views\/books\.js/);
   assert.match(css, /\.book-grid \{ display: grid/);
 });
 

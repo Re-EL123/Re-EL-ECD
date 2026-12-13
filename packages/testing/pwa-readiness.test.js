@@ -12,7 +12,7 @@ test('the app shell is registered as a PWA', () => {
   const html = read('apps/web/app/index.html');
   const boot = read('apps/web/src/boot.js');
   const manifest = JSON.parse(read('apps/web/manifest.webmanifest'));
-  assert.match(html, /rel="manifest" href="manifest\.webmanifest"/);
+  assert.match(html, /rel="manifest" href="\/?manifest\.webmanifest"/);
   assert.match(boot, /navigator\.serviceWorker\.register\('\/sw\.js'\)/);
   assert.equal(manifest.display, 'standalone');
 });

@@ -25,7 +25,7 @@ test('the app uses a watermark and keyboard/contextmenu deterrents', () => {
   const html = read('apps/web/app/index.html');
   const css = read('apps/web/assets/styles.css');
 
-  assert.match(html, /src="src\/content-protection\.js/);
+  assert.match(html, /src="\/?src\/content-protection\.js/);
   assert.match(protection, /contextmenu.*onContextMenu|addEventListener\('contextmenu'/);
   assert.match(protection, /addEventListener\('dragstart'/);
   assert.match(protection, /key === 'PrintScreen'/);

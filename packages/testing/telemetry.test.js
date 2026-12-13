@@ -38,7 +38,7 @@ test('telemetry is consent-gated and never sends form values or identifiers', ()
   assert.match(api, /platformOnly: true, permission: 'platform\.health\.read'/);
 
   assert.match(analytics, /fix errors on specific devices/);
-  assert.match(indexHtml, /src="src\/telemetry\.js/);
+  assert.match(indexHtml, /src="\/?src\/telemetry\.js/);
   assert.match(app, /Reel\.telemetry\.init\(\)/);
   assert.match(app, /Reel\.telemetry\.captureError\('route_load_failed', error\)/);
 });
