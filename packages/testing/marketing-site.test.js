@@ -115,8 +115,8 @@ test('SPA shell is duplicated for /app while shared assets keep one version', ()
   const marketing = read('apps/web/index.html');
   assert.equal(appRoot.split('\n').length, appDir.split('\n').length);
   assert.match(appRoot, /<main class="main" id="main-content">/);
-  assert.match(appDir, /src\/app\.js\?v=202611322/);
-  assert.match(marketing, /\/assets\/marketing\.css\?v=202611322/);
+  assert.match(appDir, /src\/app\.js\?v=202611323/);
+  assert.match(marketing, /\/assets\/marketing\.css\?v=202611323/);
   assert.ok(!marketing.includes('v=202611319'));
   const precache = JSON.parse(read('apps/web/precache.json'));
   assert.ok(precache.includes('/app/'));
@@ -144,6 +144,16 @@ test('hero uses refined product mockups with motion and live demo animation', ()
   assert.match(styles, /html\.mk-motion \.mk-reveal/);
   assert.match(styles, /\.mk-final h2 \{[^}]*color: #fff/);
   assert.match(styles, /\.mk-final \.mk-button:first-child \{[^}]*mk-sun/);
+  for (const background of ['brand-blob-scatter.svg', 'brand-wave.svg', 'brand-layered-waves.svg', 'brand-blob-scene.svg']) {
+    assert.ok(exists('apps/web/assets/backgrounds/' + background), background);
+  }
+  assert.match(styles, /brand-blob-scatter\.svg/);
+  assert.match(styles, /brand-wave\.svg/);
+  assert.match(styles, /brand-layered-waves\.svg/);
+  assert.match(styles, /brand-blob-scene\.svg/);
+  assert.match(styles, /@keyframes mkBgDrift/);
+  const precache = JSON.parse(read('apps/web/precache.json'));
+  assert.ok(precache.includes('/assets/backgrounds/brand-blob-scatter.svg'));
   assert.ok(exists('apps/web/assets/branding/safegate-card.png'));
 });
 

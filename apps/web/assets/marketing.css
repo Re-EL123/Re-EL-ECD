@@ -219,3 +219,26 @@ html.mk-motion .mk-reveal.is-visible { opacity: 1; transform: none; }
 
 /* The install prompt belongs to the authenticated app, not the marketing hero. */
 .mk-body .install-banner { display: none !important; }
+
+/* Brand-recoloured Haikei backgrounds used as restrained decorative layers. */
+.mk-hero { position: relative; }
+.mk-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-blob-scatter.svg') center/cover no-repeat; opacity: .10; }
+.mk-hero > .mk-container { position: relative; z-index: 1; }
+.mk-safegate { position: relative; overflow: hidden; }
+.mk-safegate::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-wave.svg') center/cover no-repeat; opacity: .07; }
+.mk-safegate > .mk-container { position: relative; z-index: 1; }
+.mk-page-hero { position: relative; overflow: hidden; }
+.mk-page-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-layered-waves.svg') center/cover no-repeat; opacity: .10; }
+.mk-page-hero > .mk-container { position: relative; z-index: 1; }
+.mk-final { background-color: #17301B; background-image: linear-gradient(rgba(23, 48, 27, .93), rgba(23, 48, 27, .96)), url('/assets/backgrounds/brand-blob-scene.svg'); background-position: center; background-size: cover; background-repeat: no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk-hero::before { animation: mkBgDrift 26s ease-in-out infinite alternate; }
+  .mk-safegate::before { animation: mkBgDrift 34s ease-in-out infinite alternate-reverse; }
+}
+@keyframes mkBgDrift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.06) translate3d(-1.5%, -1%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-hero::before, .mk-safegate::before { animation: none; }
+}

@@ -31,6 +31,11 @@ function collectDir(dir, prefix) {
   }
 }
 
+const backgrounds = path.join(web, 'assets', 'backgrounds');
+if (fs.existsSync(backgrounds)) {
+  for (const file of fs.readdirSync(backgrounds)) urls.add('/assets/backgrounds/' + file);
+}
+
 collectDir('features', '/features');
 collectDir('resources', '/resources');
 for (const page of ['pricing', 'about', 'contact']) {
