@@ -96,7 +96,9 @@
 .mk-faq details { background: #fff; border: 1px solid var(--mk-border); border-radius: 14px; padding: 0 18px; }
 .mk-faq summary { padding: 18px 0; cursor: pointer; font-weight: 700; }
 .mk-faq p { margin: 0 0 18px; color: var(--mk-muted); }
-.mk-final { padding: 70px 0; background: var(--mk-green-900); color: #fff; }
+.mk-final { position: relative; isolation: isolate; overflow: hidden; padding: 70px 0; background: var(--mk-green-900); color: #fff; }
+.mk-final::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-blob-scene.svg') center / cover no-repeat; opacity: .18; mix-blend-mode: screen; }
+.mk-final > .mk-container { position: relative; z-index: 1; }
 .mk-final h2 { margin: 0 0 10px; color: #fff; font-size: clamp(2rem, 4vw, 3rem); }
 .mk-final p { color: rgba(255, 255, 255, .82); }
 .mk-final .mk-button { background: #fff; color: var(--mk-green-900) !important; border-color: #fff; box-shadow: none; }
@@ -222,15 +224,15 @@ html.mk-motion .mk-reveal.is-visible { opacity: 1; transform: none; }
 
 /* Brand-recoloured Haikei backgrounds used as restrained decorative layers. */
 .mk-hero { position: relative; }
-.mk-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-blob-scatter.svg') center/cover no-repeat; opacity: .10; }
+.mk-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-blob-scatter.svg') center/cover no-repeat; opacity: .10;  mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(ellipse at 30% 0%, #000 0%, transparent 76%); mask-image: radial-gradient(ellipse at 30% 0%, #000 0%, transparent 76%); }
 .mk-hero > .mk-container { position: relative; z-index: 1; }
 .mk-safegate { position: relative; overflow: hidden; }
-.mk-safegate::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-wave.svg') center/cover no-repeat; opacity: .07; }
+.mk-safegate::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-wave.svg') center/cover no-repeat; opacity: .07;  mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(ellipse at 30% 0%, #000 0%, transparent 76%); mask-image: radial-gradient(ellipse at 30% 0%, #000 0%, transparent 76%); }
 .mk-safegate > .mk-container { position: relative; z-index: 1; }
 .mk-page-hero { position: relative; overflow: hidden; }
-.mk-page-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-layered-waves.svg') center/cover no-repeat; opacity: .10; }
+.mk-page-hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: url('/assets/backgrounds/brand-layered-waves.svg') center/cover no-repeat; opacity: .10;  mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(ellipse at 30% 0%, #000 0%, transparent 76%); mask-image: radial-gradient(ellipse at 30% 0%, #000 0%, transparent 76%); }
 .mk-page-hero > .mk-container { position: relative; z-index: 1; }
-.mk-final { background-color: #17301B; background-image: linear-gradient(rgba(23, 48, 27, .93), rgba(23, 48, 27, .96)), url('/assets/backgrounds/brand-blob-scene.svg'); background-position: center; background-size: cover; background-repeat: no-repeat; }
+.mk-final { background-color: #17301B; background-image: none; }
 @media (prefers-reduced-motion: no-preference) {
   .mk-hero::before { animation: mkBgDrift 26s ease-in-out infinite alternate; }
   .mk-safegate::before { animation: mkBgDrift 34s ease-in-out infinite alternate-reverse; }
@@ -249,10 +251,10 @@ html.mk-motion .mk-reveal.is-visible { opacity: 1; transform: none; }
   content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-position: center; background-size: cover; background-repeat: no-repeat;
 }
-.mk-bg-wave::before { background-image: url('/assets/backgrounds/brand-wave.svg'); opacity: .055; }
-.mk-bg-layered::before { background-image: url('/assets/backgrounds/brand-layered-waves.svg'); opacity: .065; }
-.mk-bg-blob-scatter::before { background-image: url('/assets/backgrounds/brand-blob-scatter.svg'); opacity: .06; }
-.mk-bg-blob-scene::before { background-image: url('/assets/backgrounds/brand-blob-scene.svg'); opacity: .07; }
+.mk-bg-wave::before { background-image: url('/assets/backgrounds/brand-wave.svg'); opacity: .075; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(ellipse at 80% 10%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse at 80% 10%, #000 0%, transparent 70%); }
+.mk-bg-layered::before { background-image: url('/assets/backgrounds/brand-layered-waves.svg'); opacity: .09; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(ellipse at 20% 100%, #000 0%, transparent 74%); mask-image: radial-gradient(ellipse at 20% 100%, #000 0%, transparent 74%); }
+.mk-bg-blob-scatter::before { background-image: url('/assets/backgrounds/brand-blob-scatter.svg'); opacity: .085; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(circle at 90% 20%, #000 0%, transparent 68%); mask-image: radial-gradient(circle at 90% 20%, #000 0%, transparent 68%); }
+.mk-bg-blob-scene::before { background-image: url('/assets/backgrounds/brand-blob-scene.svg'); opacity: .09; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(circle at 10% 80%, #000 0%, transparent 70%); mask-image: radial-gradient(circle at 10% 80%, #000 0%, transparent 70%); }
 .mk-bg-wave > *, .mk-bg-layered > *, .mk-bg-blob-scatter > *, .mk-bg-blob-scene > * { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .mk-bg-wave::before, .mk-bg-layered::before, .mk-bg-blob-scatter::before, .mk-bg-blob-scene::before { animation: mkBgDrift 38s ease-in-out infinite alternate; }

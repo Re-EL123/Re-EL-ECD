@@ -1,67 +1,80 @@
-/* Brand background layers for the authenticated app. Visible enough to add
-   character, restrained enough that cards, fields and text stay primary. */
+/* Brand background layers for the authenticated app. These use blended
+   decorative layers rather than a flat colour wash, so accents and surfaces
+   keep their own colour. */
 .content {
-  background-image: linear-gradient(rgba(250, 249, 245, .84), rgba(250, 249, 245, .84)), url('/assets/backgrounds/brand-wave.svg');
-  background-position: top center;
-  background-size: 900px 600px;
-  background-repeat: repeat;
-  background-attachment: fixed;
+  position: relative;
+  isolation: isolate;
+  background-color: var(--surface-0);
 }
-[data-theme="dark"] .content {
-  background-image: linear-gradient(rgba(21, 31, 23, .84), rgba(21, 31, 23, .84)), url('/assets/backgrounds/brand-wave.svg');
+.content::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url('/assets/backgrounds/brand-wave.svg') top center / 900px 600px repeat;
+  opacity: .10;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse at 24% 0%, #000 0%, rgba(0,0,0,.45) 42%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 24% 0%, #000 0%, rgba(0,0,0,.45) 42%, transparent 78%);
 }
+.content > * { position: relative; z-index: 1; }
+[data-theme="dark"] .content::before { mix-blend-mode: screen; opacity: .065; }
 
-.auth-panel {
-  background-image: linear-gradient(rgba(250, 249, 245, .82), rgba(250, 249, 245, .82)), url('/assets/backgrounds/brand-blob-scatter.svg');
-  background-position: center;
-  background-size: cover;
+.auth-panel { position: relative; isolation: isolate; overflow: hidden; }
+.auth-panel::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url('/assets/backgrounds/brand-blob-scatter.svg') center / cover no-repeat;
+  opacity: .16;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(circle at 92% 72%, #000 0%, rgba(0,0,0,.35) 34%, transparent 66%);
+  mask-image: radial-gradient(circle at 92% 72%, #000 0%, rgba(0,0,0,.35) 34%, transparent 66%);
 }
-[data-theme="dark"] .auth-panel {
-  background-image: linear-gradient(rgba(21, 31, 23, .84), rgba(21, 31, 23, .84)), url('/assets/backgrounds/brand-blob-scatter.svg');
-}
+.auth-panel > * { position: relative; z-index: 1; }
+[data-theme="dark"] .auth-panel::before { mix-blend-mode: screen; opacity: .10; }
 
-.signup-page-bg { position: relative; }
+.signup-page-bg { position: relative; isolation: isolate; }
 .signup-page-bg::before {
   content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: url('/assets/backgrounds/brand-layered-waves.svg') center/cover no-repeat;
-  opacity: .20;
+  background: url('/assets/backgrounds/brand-layered-waves.svg') center / cover no-repeat;
+  opacity: .14;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
 }
 
-.legal-layout {
-  background-image: linear-gradient(rgba(255, 255, 255, .86), rgba(255, 255, 255, .86)), url('/assets/backgrounds/brand-blob-scene.svg');
-  background-position: center;
-  background-size: 900px 600px;
-  border-radius: 18px;
-  padding: 18px;
+.legal-layout { position: relative; isolation: isolate; overflow: hidden; }
+.legal-layout::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url('/assets/backgrounds/brand-blob-scene.svg') center / 900px 600px no-repeat;
+  opacity: .12;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(circle at 85% 15%, #000 0%, transparent 62%);
+  mask-image: radial-gradient(circle at 85% 15%, #000 0%, transparent 62%);
 }
-[data-theme="dark"] .legal-layout {
-  background-image: linear-gradient(rgba(21, 31, 23, .86), rgba(21, 31, 23, .86)), url('/assets/backgrounds/brand-blob-scene.svg');
-}
+.legal-layout > * { position: relative; z-index: 1; }
+[data-theme="dark"] .legal-layout::before { mix-blend-mode: screen; opacity: .08; }
 
-.gate-screen {
-  background-image: linear-gradient(rgba(253, 251, 247, .84), rgba(253, 251, 247, .84)), url('/assets/backgrounds/brand-wave.svg');
-  background-position: center;
-  background-size: 900px 600px;
-  border-radius: 20px;
-  padding: 32px 20px;
+.gate-screen { position: relative; isolation: isolate; overflow: hidden; }
+.gate-screen::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url('/assets/backgrounds/brand-wave.svg') center / 900px 600px no-repeat;
+  opacity: .11;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 68%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 68%);
 }
+.gate-screen > * { position: relative; z-index: 1; }
 
-@media (max-width: 640px) {
-  .content { background-attachment: scroll; background-size: 700px 470px; }
-  .legal-layout { padding: 14px; }
-  .gate-screen { padding: 24px 16px; }
-}
-
-/* Give each app page a visible, still calm, branded title band. */
-.page-head {
-  position: relative;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background-image: linear-gradient(rgba(255, 255, 255, .88), rgba(255, 255, 255, .88)), url('/assets/backgrounds/brand-blob-scatter.svg');
-  background-position: right center;
-  background-size: 900px 600px;
+.page-head { position: relative; isolation: isolate; overflow: hidden; }
+.page-head::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url('/assets/backgrounds/brand-blob-scatter.svg') right center / 900px 600px no-repeat;
+  opacity: .13;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 62%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 62%, #000 100%);
 }
 .page-head > * { position: relative; z-index: 1; }
-[data-theme="dark"] .page-head {
-  background-image: linear-gradient(rgba(30, 45, 33, .86), rgba(30, 45, 33, .86)), url('/assets/backgrounds/brand-blob-scatter.svg');
+[data-theme="dark"] .page-head::before { mix-blend-mode: screen; opacity: .08; }
+
+@media (max-width: 640px) {
+  .content::before { background-size: 700px 470px; }
+  .legal-layout::before, .gate-screen::before { background-size: 700px 470px; }
 }

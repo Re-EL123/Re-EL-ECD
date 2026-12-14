@@ -35,6 +35,8 @@ test('the app uses a watermark and keyboard/contextmenu deterrents', () => {
   assert.match(app, /Reel\.protect\.init\(\)/);
   assert.match(app, /syncContentProtection\(\)/);
   assert.match(app, /memberships\.find\(\(entry\)/);
+  assert.match(app, /setWatermark\(org \|\| 'Re-EL ECD'\)/);
+  assert.doesNotMatch(app, /setWatermark\(\[user && user\.email/);
   assert.match(css, /html\[data-watermark\]::after/);
   assert.match(css, /pointer-events: none/);
 });
