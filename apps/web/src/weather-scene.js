@@ -118,7 +118,21 @@
 
     function frame(ts) {
       raf = 0;
-      if (!scene.isConnected || document.hidden) return;
+      const nowKind = scene.getAttribute('data-weather') || '';
+      if (!scene.isConnected) {
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+      if (document.hidden) {
+        raf = window.requestAnimationFrame(frame);
+        return;
+      }
+      if (!['rain', 'drizzle', 'thunder'].includes(nowKind)) {
+        // Weather changed under this node: wipe the last frame so stale
+        // rain can never linger over a clearer sky, then stop.
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
       const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
       lastTs = ts;
       ctx.clearRect(0, 0, width, height);
@@ -173,6 +187,7 @@
     raf = window.requestAnimationFrame(frame);
     return function stop() {
       if (raf) window.cancelAnimationFrame(raf);
+      try { ctx.clearRect(0, 0, width, height); } catch (error) { /* ignore */ }
       if (resizeObserver) resizeObserver.disconnect();
     };
   }
@@ -240,14 +255,46 @@
   }
 
   function bind(scene) {
-    if (!scene || scene.dataset.wxbound === '1') return;
-    scene.dataset.wxbound = '1';
-    if (reduced()) return;
+    if (!scene) return;
     const kind = scene.getAttribute('data-weather') || '';
+    const intensity = scene.getAttribute('data-intensity') || '0';
+    const key = kind + '|' + intensity;
+    // A scene element can be re-rendered in place with new weather while
+    // keeping its identity in some flows. If the weather changed since we
+    // bound it, tear the old loops down and start fresh so stale rain can
+    // never paint over a clearer sky.
+    if (scene.dataset.wxbound === '1' && scene.dataset.wxkind === key) return;
+    if (scene._wxStops) {
+      scene._wxStops.forEach((stop) => { try { stop(); } catch (error) { /* ignore */ } });
+      scene._wxStops = [];
+    }
+    scene.dataset.wxbound = '1';
+    scene.dataset.wxkind = key;
+    if (reduced()) return;
     const stops = [];
-    const canvas = scene.querySelector('.scene-rain-canvas');
-    if (canvas && ['rain', 'drizzle', 'thunder'].includes(kind)) stops.push(startRain(scene, canvas));
+    let canvas = scene.querySelector('.scene-rain-canvas');
+    if (['rain', 'drizzle', 'thunder'].includes(kind)) {
+      if (!canvas) {
+        // A previous clear spell on this node removed the canvas; restore
+        // it in the same place the markup puts it.
+        canvas = document.createElement('canvas');
+        canvas.className = 'scene-rain-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        const snow = scene.querySelector('.scene-snow-layer');
+        if (snow) scene.insertBefore(canvas, snow);
+        else scene.appendChild(canvas);
+      }
+      stops.push(startRain(scene, canvas));
+    } else if (canvas) {
+      // No rain in this weather: remove the canvas outright so no stale
+      // frame can ever show through.
+      canvas.remove();
+    }
     if (kind === 'thunder') stops.push(scheduleLightning(scene));
+    else if (kind !== 'thunder') {
+      const layer = scene.querySelector('.scene-bolt-layer');
+      if (layer) layer.innerHTML = '';
+    }
     scene._wxStops = stops;
   }
 
@@ -259,7 +306,10 @@
   function init() {
     scan(document);
     const observer = new MutationObserver(() => scan(document));
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true, subtree: true, attributes: true,
+      attributeFilter: ['data-weather', 'data-intensity']
+    });
   }
 
   R.weatherScene = { bind, scan, rainProfile, boltPath, kinds: ['rain', 'drizzle', 'thunder'] };

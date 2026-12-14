@@ -79,6 +79,20 @@ test('weather layers render per kind and intensity, reduced-motion safe', () => 
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.scene-rain-canvas, \.scene-snow-layer/);
 });
 
+test('binder removes stale rain when weather is no longer rainy', () => {
+  const src = read('apps/web/src/weather-scene.js');
+  assert.match(src, /scene\.dataset\.wxkind === key/);
+  assert.match(src, /kind \+ '\|' \+ intensity/);
+  assert.match(src, /document\.createElement\('canvas'\)/);
+  assert.match(src, /canvas\.remove\(\)/);
+  assert.match(src, /nowKind/);
+  assert.match(src, /attributeFilter: \['data-weather', 'data-intensity'\]/);
+});
+
+test('app binds the day scene on every render, not only via observer', () => {
+  assert.match(read('apps/web/src/app.js'), /Reel\.weatherScene\.scan\(document\)/);
+});
+
 test('canvas rain profiles scale by kind and intensity in a VM', () => {
   const context = {
     window: {}, document: { readyState: 'complete', addEventListener: () => {}, body: null, querySelectorAll: () => [] },

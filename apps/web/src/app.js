@@ -1118,6 +1118,9 @@
         if (this.route && this.route.view === 'calendar' && window.Reel && Reel.views && Reel.views.calendar && Reel.views.calendar.afterRender) {
           try { Reel.views.calendar.afterRender(this); } catch (_) {}
         }
+        if (window.Reel && Reel.weatherScene) {
+          try { Reel.weatherScene.scan(document); } catch (_) {}
+        }
         this.mountCharts();
         if (this.route && this.route.view === 'whiteboardDetail' && window.Reel && window.Reel.views && window.Reel.views._initWhiteboard) {
           try { window.Reel.views._initWhiteboard(this, this.page); } catch (e) { console.warn('whiteboard init failed', e); }
