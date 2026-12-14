@@ -537,25 +537,28 @@
           '<g transform="translate(875 196)"><g class="plant-inner"><path class="plant-blade" d="M-2 0 C-3 -8 -1 -13 2 -18"/><path class="plant-blade2" d="M2 0 C3 -6 5 -10 7 -12"/><circle class="plant-flower" cx="4" cy="-12" r="1.7"/></g></g>' +
           '</g>' +
           '<g class="scene-animals">' +
-            '<g transform="translate(540 188) scale(1.15)">' +
-              '<ellipse class="an-shadow" cx="0" cy="17" rx="19" ry="2.8"/>' +
+            '<g transform="translate(505 187) scale(1.28)">' +
+              '<ellipse class="an-shadow" cx="0" cy="17" rx="21" ry="2.8"/>' +
               '<g class="animal an-buffalo">' +
                 '<g class="leg leg-b"><path class="af-far" d="M-13 -2 L-9 -2 L-9.5 9 L-10 15.5 L-12.6 15.5 L-13 7 Z"/><path class="af-dark" d="M-12.6 15.5 L-10 15.5 L-9.9 17.8 L-12.7 17.8 Z"/></g>' +
                 '<g class="leg leg-a"><path class="af-far" d="M9 -2 L12.8 -2 L12.4 9 L12 15.5 L9.4 15.5 L9 7 Z"/><path class="af-dark" d="M9.4 15.5 L12 15.5 L12.1 17.8 L9.3 17.8 Z"/></g>' +
-                '<g class="tail-sway" style="--tail-dur:4.2s"><path class="af-line" stroke-width="1.9" d="M-20 -14 Q-25 -6 -24 3"/><ellipse class="af-dark" cx="-24" cy="5.5" rx="1.9" ry="2.8"/></g>' +
+                '<g class="tail-sway" style="--tail-dur:4.2s"><path class="af-line" stroke-width="1.9" d="M-20 -14 Q-25 -6 -24 3"/><ellipse class="af-dark" cx="-24" cy="5.5" rx="2.4" ry="3.4"/></g>' +
                 '<ellipse class="af-body" cx="0" cy="-11" rx="20" ry="11"/>' +
                 '<ellipse class="af-body" cx="11" cy="-18" rx="10" ry="7"/>' +
+                '<ellipse class="af-light" cx="11" cy="-21.5" rx="8" ry="3" opacity="0.55"/>' +
                 '<path class="af-line" stroke-width="1.6" opacity="0.5" d="M-4 -20 Q-2 -12 -4 -5 M6 -21 Q8 -13 6 -6"/>' +
                 '<g class="leg leg-b"><path class="af-body" d="M-6 -2 L-2.4 -2 L-2.8 9 L-3.2 15.5 L-5.8 15.5 L-6.2 7 Z"/><path class="af-dark" d="M-5.8 15.5 L-3.2 15.5 L-3.1 17.8 L-5.9 17.8 Z"/></g>' +
                 '<g class="leg leg-a"><path class="af-body" d="M15 -2 L18.6 -2 L18.2 9 L17.8 15.5 L15.2 15.5 L14.8 7 Z"/><path class="af-dark" d="M15.2 15.5 L17.8 15.5 L17.9 17.8 L15.1 17.8 Z"/></g>' +
                 '<g class="an-neck an-drink" style="--neck-dur:7s">' +
                   '<path class="af-body" d="M13 -16 C20 -20 24 -26 25 -32 L33 -29 C33 -20 28 -11 20 -7 Z"/>' +
                   '<path class="af-body" d="M24 -31 C28 -35 38 -34 41 -30 L37 -24 C31 -26 27 -26 24 -24 Z"/>' +
-                  '<path class="af-hornl" d="M27 -33 C30 -39 38 -40 41 -35 M37 -33 C40 -38 46 -38 48 -33"/>' +
-                  '<ellipse class="af-body" cx="24" cy="-31" rx="3" ry="2" transform="rotate(-24 24 -31)"/><ellipse class="af-body" cx="39" cy="-32" rx="3" ry="2" transform="rotate(20 39 -32)"/>' +
-                  '<ellipse class="af-dark" cx="38" cy="-27" rx="4.2" ry="3" opacity="0.9"/>' +
-                  '<circle class="af-eye" cx="31" cy="-30" r="1.25"/>' +
-                  '<path class="af-dark" d="M30 -23 L34 -23 L32 -19.5 Z"/>' +
+                  '<ellipse class="af-light" cx="32" cy="-33.5" rx="5.5" ry="3.2"/>' +
+                  '<path class="af-hornl" d="M26 -34 C18 -45 25 -53 35 -50 C41 -48 42 -42 40 -37"/>' +
+                  '<path class="af-hornl" d="M36 -34 C36 -46 44 -51 50 -45 C54 -42 53 -36 49 -33"/>' +
+                  '<ellipse class="af-body" cx="23" cy="-31" rx="3.6" ry="2.4" transform="rotate(-24 23 -31)"/><ellipse class="af-light" cx="23" cy="-31" rx="1.8" ry="1.2" transform="rotate(-24 23 -31)"/><ellipse class="af-body" cx="40" cy="-32" rx="3.6" ry="2.4" transform="rotate(20 40 -32)"/><ellipse class="af-light" cx="40" cy="-32" rx="1.8" ry="1.2" transform="rotate(20 40 -32)"/>' +
+                  '<ellipse class="af-muzzle" cx="38.5" cy="-26.5" rx="5.4" ry="3.8"/><circle class="af-dark" cx="40.6" cy="-27.6" r="1.15"/><circle class="af-dark" cx="36.6" cy="-25" r="1"/>' +
+                  '<circle class="af-eye" cx="31" cy="-30" r="1.6"/><circle class="af-eye-glint" cx="31.6" cy="-30.6" r="0.55"/>' +
+                  '<path class="af-dark" d="M29 -22 L35 -22 L32 -16.8 Z"/>' +
                 '</g>' +
               '</g></g>' +
             '<g transform="translate(175 182) scale(1.05)"><g class="wild-walk" style="--walk-from:-50px;--walk-to:770px;--walk-dur:420s;--walk-delay:-55s">' +
@@ -669,7 +672,7 @@
                 '</g>' +
               '</g></g>' +
             '</g></g>' +
-          '<g transform="translate(150 122) scale(0.8)"><g class="wild-walk" style="--walk-from:-40px;--walk-to:430px;--walk-dur:420s;--walk-delay:-120s">' +
+          '<g transform="translate(150 122) scale(0.98)"><g class="wild-walk" style="--walk-from:-40px;--walk-to:430px;--walk-dur:420s;--walk-delay:-120s">' +
               '<ellipse class="an-shadow" cx="0" cy="17" rx="16" ry="2.4"/>' +
               '<g class="wild-gait" style="--gait-dur:2.6s"><g class="animal an-rhino">' +
                 '<g class="leg leg-a"><path class="af-far" d="M-12 -2 L-8.4 -2 L-8.8 9 L-9.2 15.5 L-11.8 15.5 L-12.2 7 Z"/><path class="af-dark" d="M-11.8 15.5 L-9.2 15.5 L-9.1 17.6 L-11.9 17.6 Z"/></g>' +
@@ -677,47 +680,51 @@
                 '<g class="tail-sway" style="--tail-dur:4.8s"><path class="af-line" stroke-width="1.7" d="M-19 -13 Q-23 -8 -22 -2"/></g>' +
                 '<ellipse class="af-body" cx="0" cy="-11" rx="19" ry="10"/>' +
                 '<ellipse class="af-body" cx="11" cy="-16" rx="8" ry="6"/>' +
-                '<path class="af-line" stroke-width="1.6" opacity="0.5" d="M6 -18 Q8 -11 6 -5 M-6 -18 Q-4 -11 -6 -5"/>' +
+                '<ellipse class="af-light" cx="0" cy="-4" rx="13" ry="3.6" opacity="0.5"/>' +
+                '<path class="af-line" stroke-width="2.2" opacity="0.65" d="M6 -18 Q8 -11 6 -5 M-6 -18 Q-4 -11 -6 -5"/>' +
                 '<g class="leg leg-b"><path class="af-body" d="M-5 -2 L-1.6 -2 L-2 9 L-2.4 15.5 L-5 15.5 L-5.4 7 Z"/><path class="af-dark" d="M-5 15.5 L-2.4 15.5 L-2.3 17.6 L-5.1 17.6 Z"/></g>' +
                 '<g class="leg leg-a"><path class="af-body" d="M13 -2 L16.4 -2 L16 9 L15.6 15.5 L13 15.5 L12.6 7 Z"/><path class="af-dark" d="M13 15.5 L15.6 15.5 L15.7 17.6 L12.9 17.6 Z"/></g>' +
                 '<path class="af-body" d="M16 -16 C21 -20 23 -25 22 -29 L29 -27 C29 -20 26 -14 21 -11 Z"/>' +
                 '<path class="af-body" d="M22 -29 C25 -32 33 -31 35 -28 L31 -24 C27 -25 24 -25 22 -24 Z"/>' +
-                '<path class="af-hornw" d="M30 -28 Q34 -35 33 -27 Q32 -24 30 -25 Z"/>' +
-                '<ellipse class="af-body" cx="20" cy="-26" rx="2.6" ry="1.8" transform="rotate(-20 20 -26)"/>' +
-                '<circle class="af-eye" cx="26" cy="-26.5" r="1.15"/>' +
+                '<path class="af-hornw" d="M24 -27.5 Q26 -32.5 26.5 -26.5 Q25.5 -24 24 -25 Z"/>' +
+                '<path class="af-hornw" d="M29.5 -28 Q34 -37 33.5 -26.5 Q32.5 -23.5 29.5 -25 Z"/>' +
+                '<ellipse class="af-body" cx="19.5" cy="-26.5" rx="3.2" ry="2.4" transform="rotate(-20 19.5 -26.5)"/><ellipse class="af-light" cx="19.5" cy="-26.5" rx="1.7" ry="1.2" transform="rotate(-20 19.5 -26.5)"/>' +
+                '<circle class="af-eye" cx="26" cy="-26.5" r="1.45"/><circle class="af-eye-glint" cx="26.5" cy="-27.1" r="0.5"/><circle class="af-dark" cx="33" cy="-27" r="0.95"/>' +
               '</g></g>' +
             '</g></g>' +
-            '<g transform="translate(250 186) scale(0.95)"><g class="wild-walk" style="--walk-from:-60px;--walk-to:560px;--walk-dur:420s;--walk-delay:-210s">' +
+            '<g transform="translate(250 186) scale(1.12)"><g class="wild-walk" style="--walk-from:-60px;--walk-to:560px;--walk-dur:420s;--walk-delay:-210s">' +
               '<ellipse class="an-shadow" cx="0" cy="16" rx="12" ry="2.2"/>' +
               '<g class="wild-gait" style="--gait-dur:1.15s"><g class="animal an-warthog">' +
                 '<g class="leg leg-a"><path class="af-far" d="M-8 -1 L-5.6 -1 L-5.9 7 L-6.1 13.5 L-7.9 13.5 L-8.1 6 Z"/><path class="af-dark" d="M-7.9 13.5 L-6.1 13.5 L-6 15.4 L-8 15.4 Z"/></g>' +
                 '<g class="leg leg-b"><path class="af-far" d="M6 -1 L8.4 -1 L8.1 7 L7.9 13.5 L6.1 13.5 L5.9 6 Z"/><path class="af-dark" d="M6.1 13.5 L7.9 13.5 L8 15.4 L6 15.4 Z"/></g>' +
-                '<g class="tail-sway" style="--tail-dur:2.4s"><path class="af-line" stroke-width="1.6" d="M-13 -10 Q-16 -16 -15.5 -21"/><ellipse class="af-dark" cx="-15.5" cy="-22.5" rx="1.5" ry="2.2"/></g>' +
+                '<g class="tail-sway" style="--tail-dur:2.4s"><path class="af-line" stroke-width="1.6" d="M-13 -10 Q-16 -16 -15.5 -21"/><ellipse class="af-dark" cx="-15.5" cy="-22.5" rx="2" ry="3"/></g>' +
                 '<ellipse class="af-body" cx="0" cy="-8" rx="13" ry="7.5"/>' +
-                '<path class="af-dark" d="M-6 -14 L-4 -18 L-2 -14.5 L0 -18.5 L2 -14.5 L4 -18 L6 -14 L8 -16.5 L9 -12 C4 -14 -4 -14 -6 -14 Z"/>' +
+                '<path class="af-dark" d="M-7 -14 L-5 -21 L-3 -15 L-1 -21.5 L1 -15 L3 -21 L5 -14.5 L7 -19.5 L9 -13 C3 -16 -4 -16 -7 -14 Z"/>' +
                 '<g class="leg leg-b"><path class="af-body" d="M-3.5 -1 L-1.3 -1 L-1.6 7 L-1.9 13.5 L-3.7 13.5 L-3.9 6 Z"/><path class="af-dark" d="M-3.7 13.5 L-1.9 13.5 L-1.8 15.4 L-3.8 15.4 Z"/></g>' +
                 '<g class="leg leg-a"><path class="af-body" d="M9.5 -1 L11.7 -1 L11.4 7 L11.1 13.5 L9.3 13.5 L9.1 6 Z"/><path class="af-dark" d="M9.3 13.5 L11.1 13.5 L11.2 15.4 L9.2 15.4 Z"/></g>' +
                 '<path class="af-body" d="M10 -11 C14 -15 15 -19 14 -23 L19 -22 C20 -16 18 -11 14 -8 Z"/>' +
                 '<path class="af-body" d="M14 -23 C16 -27 24 -27 26 -24 L22 -19 C19 -20 16 -20 14 -18 Z"/>' +
-                '<ellipse class="af-dark" cx="23.5" cy="-21.5" rx="3.4" ry="2.6" opacity="0.92"/><circle class="af-light" cx="22.4" cy="-21.8" r="0.7"/><circle class="af-light" cx="24.6" cy="-21.8" r="0.7"/>' +
-                '<path class="af-tusk" d="M25 -19 Q28 -16 27 -13.5 M20 -19.5 Q21 -16 20 -14"/>' +
-                '<path class="af-body" d="M13.5 -24 L11 -28.5 L16 -26.5 Z"/><path class="af-body" d="M18 -25.5 L17.5 -30 L21 -27.5 Z"/>' +
-                '<circle class="af-eye" cx="19" cy="-23.5" r="1.1"/>' +
+                '<circle class="af-far" cx="20" cy="-25" r="1.8"/><circle class="af-far" cx="22.5" cy="-19" r="1.6"/>' +
+                '<ellipse class="af-snout" cx="24" cy="-21.5" rx="4.6" ry="3.4"/><circle class="af-dark" cx="25.6" cy="-21.8" r="1.05"/><circle class="af-dark" cx="22.6" cy="-21.4" r="1.05"/>' +
+                '<path class="af-tusk" d="M26 -19.5 Q30.5 -15.5 28.5 -11 M19.5 -20 Q21.5 -15.5 19.5 -12.5"/>' +
+                '<path class="af-line" stroke-width="1" d="M27 -20.5 L31 -21.5 M27 -18.8 L30.5 -18.2"/>' +
+                '<path class="af-body" d="M13 -24 L10 -30 L16.5 -27 Z"/><path class="af-light" d="M13.2 -25.5 L12 -28 L15 -26.4 Z"/><path class="af-body" d="M18.5 -25.5 L18 -31 L22 -28 Z"/><path class="af-light" d="M19.2 -27 L19 -29.2 L20.8 -27.8 Z"/>' +
+                '<circle class="af-eye" cx="19" cy="-23.5" r="1.4"/><circle class="af-eye-glint" cx="19.5" cy="-24.1" r="0.5"/>' +
               '</g></g>' +
             '</g></g>' +
-            '<g transform="translate(400 183) scale(1.15)"><g class="wild-walk" style="--walk-from:-80px;--walk-to:640px;--walk-dur:420s;--walk-delay:-300s">' +
+            '<g transform="translate(400 183) scale(1.32)"><g class="wild-walk" style="--walk-from:-80px;--walk-to:640px;--walk-dur:420s;--walk-delay:-300s">' +
               '<ellipse class="an-shadow" cx="0" cy="18" rx="13" ry="2.4"/>' +
               '<g class="wild-gait" style="--gait-dur:1.9s"><g class="animal an-ostrich">' +
-                '<g class="leg leg-b"><path class="af-far" d="M-9 -6 L-5 -6 L-5.6 4 L-6.2 15 L-8.4 15 L-8.8 4 Z"/><path class="af-line" stroke-width="2.4" d="M-7.3 15 L-7.6 19"/><path class="af-dark" d="M-9.6 17.5 L-5.4 17.5 L-5.2 19.4 L-9.8 19.4 Z"/></g>' +
-                '<g class="leg leg-a"><path class="af-far" d="M4 -6 L8 -6 L7.4 4 L6.8 15 L4.6 15 L4.2 4 Z"/><path class="af-line" stroke-width="2.4" d="M5.7 15 L5.4 19"/><path class="af-dark" d="M3.4 17.5 L7.6 17.5 L7.8 19.4 L3.2 19.4 Z"/></g>' +
-                '<path class="af-dark" d="M-13 -18 Q-19 -14 -18 -8 Q-14 -10 -12 -13 Z"/>' +
+                '<g class="leg leg-b"><path class="af-far" d="M-9 -6 L-5 -6 L-5.6 4 L-6.2 15 L-8.4 15 L-8.8 4 Z"/><path class="af-line" stroke-width="2.4" d="M-7.3 15 L-7.6 19"/><path class="af-dark" d="M-9.6 17.5 L-5.4 17.5 L-5.2 19.4 L-9.8 19.4 Z"/><path class="af-darkline" stroke-width="1.1" d="M-7.4 17.6 L-7.4 19.3"/><circle class="af-neckl2" cx="-6.2" cy="9" r="2"/></g>' +
+                '<g class="leg leg-a"><path class="af-far" d="M4 -6 L8 -6 L7.4 4 L6.8 15 L4.6 15 L4.2 4 Z"/><path class="af-line" stroke-width="2.4" d="M5.7 15 L5.4 19"/><path class="af-dark" d="M3.4 17.5 L7.6 17.5 L7.8 19.4 L3.2 19.4 Z"/><path class="af-darkline" stroke-width="1.1" d="M5.5 17.6 L5.5 19.3"/><circle class="af-neckl2" cx="5.8" cy="9" r="2"/></g>' +
+                '<ellipse class="af-darkw" cx="-14" cy="-17" rx="5" ry="2.6" transform="rotate(-24 -14 -17)"/><ellipse class="af-feather" cx="-15" cy="-12.5" rx="4.6" ry="2.3" transform="rotate(-6 -15 -12.5)"/><ellipse class="af-darkw" cx="-13" cy="-8.5" rx="4.2" ry="2.1" transform="rotate(14 -13 -8.5)"/>' +
                 '<ellipse class="af-body" cx="0" cy="-16" rx="14" ry="9"/>' +
-                '<g class="an-wing"><ellipse class="af-darkw" cx="-2" cy="-15" rx="9" ry="6"/><path class="af-line" stroke-width="1.4" opacity="0.6" d="M-8 -17 Q-2 -13 5 -16 M-7 -13 Q-1 -10 5 -12"/></g>' +
+                '<g class="an-wing"><ellipse class="af-darkw" cx="-2" cy="-15" rx="10" ry="6.5"/><ellipse class="af-feather" cx="-6" cy="-12" rx="3.4" ry="1.7" transform="rotate(-14 -6 -12)"/><ellipse class="af-feather" cx="1" cy="-11" rx="3.4" ry="1.7" transform="rotate(-8 1 -11)"/><ellipse class="af-feather" cx="7" cy="-12" rx="3" ry="1.6" transform="rotate(-16 7 -12)"/><path class="af-line" stroke-width="1.3" opacity="0.55" d="M-8 -18 Q-2 -14 5 -17"/></g>' +
                 '<g class="an-neckbob">' +
                   '<path class="af-neckl" d="M9 -20 C13 -26 14 -33 15 -39"/>' +
-                  '<ellipse class="af-neckl" cx="17" cy="-41" rx="4.2" ry="3.1"/>' +
-                  '<path class="af-beak" d="M20.5 -41.5 L26.5 -39.8 L20 -39 Z"/>' +
-                  '<circle class="af-eye" cx="18" cy="-42" r="1.3"/>' +
+                  '<ellipse class="af-headskin" cx="17.5" cy="-41" rx="5.2" ry="3.7"/>' +
+                  '<path class="af-beak" d="M21.5 -42 L28.5 -40 L21 -38.6 Z"/>' +
+                  '<path class="af-darkw" d="M5 -17 L9.5 -24 L12 -16.5 Z"/><path class="af-darkw" d="M9 -18.5 L12.5 -25 L14.5 -18 Z"/><circle class="af-eye" cx="18.5" cy="-42" r="1.8"/><circle class="af-eye-glint" cx="19.2" cy="-42.7" r="0.6"/><path class="af-line" stroke-width="1" d="M16 -44.6 L15.2 -46.4 M18.5 -45.2 L18.5 -47.2 M21 -44.6 L21.8 -46.2"/>' +
                   '<circle class="af-dark" cx="20.8" cy="-43.4" r="0.55"/><circle class="af-dark" cx="16" cy="-43.8" r="0.55"/>' +
                 '</g>' +
               '</g></g>' +
@@ -727,29 +734,30 @@
           '<ellipse class="lake-shore" cx="650" cy="209" rx="194" ry="17"/>' +
           '<ellipse class="lake-water" cx="650" cy="207" rx="184" ry="15"/>' +
           '<ellipse class="lake-band" cx="650" cy="203" rx="148" ry="8.5"/>' +
-          '<ellipse class="ripple-ring" cx="573" cy="198" rx="7" ry="2"/>' +
-          '<ellipse class="ripple-ring" cx="573" cy="198" rx="7" ry="2" style="animation-delay:-1.6s"/>' +
+          '<ellipse class="ripple-ring" cx="558" cy="198" rx="7" ry="2"/>' +
+          '<ellipse class="ripple-ring" cx="558" cy="198" rx="7" ry="2" style="animation-delay:-1.6s"/>' +
           '<ellipse class="ripple-ring" cx="636" cy="212" rx="8" ry="2.2"/>' +
           '<ellipse class="ripple-ring" cx="770" cy="211" rx="8" ry="2.2" style="animation-delay:-2.2s"/>' +
           '<ellipse class="ripple-ring" cx="820" cy="209" rx="7" ry="2" style="animation-delay:-0.8s"/>' +
-          '<g class="animal an-hippo eco-resident" data-eco-kind="hippo" transform="translate(705 199) scale(1.3)">' +
+          '<g class="animal an-hippo eco-resident" data-eco-kind="hippo" transform="translate(705 199) scale(1.45)">' +
             '<path class="af-body" d="M-27 5 C-21 -8 16 -10 25 1 L27 6 L-27 6 Z"/>' +
+            '<ellipse class="af-light" cx="-4" cy="-4.5" rx="13" ry="3.4" opacity="0.5"/>' +
             '<g class="an-headbob">' +
-              '<circle class="af-body" cx="13" cy="-8" r="2.6"/><circle class="af-light" cx="13" cy="-8" r="1.3"/>' +
+              '<circle class="af-body" cx="13" cy="-8" r="3.4"/><circle class="af-light" cx="13" cy="-8" r="1.9"/>' +
               '<ellipse class="af-body" cx="25" cy="-2" rx="10.5" ry="7.5"/>' +
               '<ellipse class="af-light" cx="32" cy="0.5" rx="6" ry="4.6"/>' +
-              '<circle class="af-dark" cx="35" cy="-0.5" r="1"/><circle class="af-dark" cx="35" cy="2.2" r="1"/>' +
-              '<circle class="af-body" cx="20" cy="-6.5" r="2.1"/><circle class="af-eye" cx="20.5" cy="-6.5" r="1"/>' +
+              '<circle class="af-dark" cx="35" cy="-0.5" r="1.4"/><circle class="af-dark" cx="35" cy="2.2" r="1.4"/>' +
+              '<circle class="af-body" cx="20" cy="-6.5" r="2.6"/><circle class="af-eye" cx="20.5" cy="-6.5" r="1.3"/><circle class="af-eye-glint" cx="21" cy="-7.1" r="0.45"/><path class="af-darkline" stroke-width="1.2" d="M28 4.2 Q32 6.2 36.5 4.2"/>' +
             '</g>' +
             '<circle class="bubble-up" cx="36" cy="4" r="1.5"/><circle class="bubble-up" cx="38" cy="5" r="1.1" style="animation-delay:-1.8s"/>' +
           '</g>' +
-          '<g class="animal an-croc eco-resident" data-eco-kind="croc" transform="translate(792 205) scale(1.15) rotate(-3)">' +
+          '<g class="animal an-croc eco-resident" data-eco-kind="croc" transform="translate(792 205) scale(1.32) rotate(-3)">' +
             '<g class="croc-tail"><path class="af-body" d="M-36 1 L-62 5.5 L-37 6.5 Z"/></g>' +
             '<path class="af-body" d="M-38 1 C-20 -3.5 16 -4 32 -1.5 L38 0.5 L32 4 C12 7 -20 7 -38 4.5 Z"/>' +
-            '<path class="af-darkline" d="M-30 -2.5 Q-24 -5 -18 -2.8 M-12 -3.4 Q-6 -5.6 0 -3.6 M6 -3.2 Q12 -5.2 18 -3.2"/>' +
+            '<path class="af-darkline" stroke-width="1.7" d="M-28 -3 L-25 -6.2 L-22 -3.2 M-16 -3.6 L-13 -6.6 L-10 -3.8 M-4 -3.8 L-1 -6.8 L2 -4 M8 -3.6 L11 -6.4 L14 -3.6 M20 -3.2 L23 -5.8 L26 -3"/>' +
             '<path class="af-bodyline" stroke-width="2.6" d="M28 -2.5 L45 -1.5 L45 2.5 L28 3.5 Z"/>' +
-            '<path class="af-tusk" stroke-width="1.2" d="M31 3 L31 5 M35 3.2 L35 5.2 M39 3.4 L39 5.2 M43 3.6 L43 5"/>' +
-            '<circle class="af-dark" cx="30" cy="-3.5" r="2.1"/><circle class="af-eye" cx="30" cy="-3.8" r="1"/><circle class="af-dark" cx="43.5" cy="-0.5" r="0.8"/>' +
+            '<path class="af-teeth" d="M29 3 L31 5.6 L33 3.2 L35 5.8 L37 3.4 L39 5.8 L41 3.6 L43 5.6 L45 3.8 L45 1.6 L29 1.8 Z"/>' +
+            '<circle class="af-dark" cx="30" cy="-3.5" r="2.8"/><circle class="af-eye" cx="30" cy="-3.8" r="1.3"/><circle class="af-dark" cx="36.5" cy="-3.4" r="2.2"/><circle class="af-eye" cx="36.5" cy="-3.7" r="0.9"/><circle class="af-dark" cx="43.5" cy="-1.6" r="1.2"/><circle class="af-dark" cx="43.5" cy="1.2" r="1.2"/>' +
           '</g>' +
           '<ellipse class="sparkle" cx="585" cy="207" rx="5" ry="1.1"/>' +
           '<ellipse class="sparkle" cx="700" cy="214" rx="6" ry="1.2" style="animation-delay:-1.4s"/>' +
@@ -786,7 +794,7 @@
           '<path class="lily" d="M630 212 a10 3.6 0 1 1 6 -3 L630 212 Z"/>' +
           '<path class="lily" d="M768 215 a9 3.2 0 1 1 5 -2.6 L768 215 Z"/>' +
           '<g class="lotus" transform="translate(775 212)"><path class="af-lotus" d="M0 0 C-3 -3 -3 -6 0 -7 C3 -6 3 -3 0 0 Z"/><path class="af-lotus" d="M-4 0 C-6 -2 -5 -5 -2 -5 C-1 -3 -2 -1 -4 0 Z"/><path class="af-lotus" d="M4 0 C6 -2 5 -5 2 -5 C1 -3 2 -1 4 0 Z"/></g>' +
-          '<g class="animal an-frog eco-resident" data-eco-kind="frog" transform="translate(631 209) scale(1.1)">' +
+          '<g class="animal an-frog eco-resident" data-eco-kind="frog" transform="translate(631 209) scale(1.4)">' +
             '<ellipse class="af-body" cx="0" cy="0" rx="3.2" ry="2.3"/>' +
             '<circle class="af-light" cx="-1.4" cy="-2" r="1"/><circle class="af-light" cx="1.4" cy="-2" r="1"/><circle class="af-eye" cx="-1.4" cy="-2.2" r="0.5"/><circle class="af-eye" cx="1.4" cy="-2.2" r="0.5"/>' +
             '<circle class="frog-throat" cx="0" cy="-0.6" r="1.3"/>' +
@@ -794,19 +802,21 @@
           '<g transform="translate(498 209)">' +
             '<path class="af-log" d="M-36 -2 L36 -2 L38 3 Q0 8 -36 3 Z"/>' +
             '<ellipse class="af-logend" cx="-36" cy="0.5" rx="3" ry="2.6"/><path class="af-line" stroke-width="1.1" opacity="0.55" d="M-38 0.5 Q-36 -1 -34 0.5"/>' +
-            '<g class="animal an-turtle eco-resident" data-eco-kind="turtle" transform="translate(-12 -4)">' +
+            '<g class="animal an-turtle eco-resident" data-eco-kind="turtle" transform="translate(-12 -5) scale(1.3)">' +
               '<path class="af-body" d="M-11 2 C-8 -6 8 -6 11 2 Z"/>' +
               '<path class="af-darkline" d="M-6 -3.5 Q0 -5.5 6 -3.5 M-3 -5 Q-3 -1 -1 1.5 M3 -5 Q3 -1 1 1.5"/>' +
+              '<circle class="af-dark" cx="-4" cy="-2" r="1.4" opacity="0.35"/><circle class="af-dark" cx="2" cy="-3.4" r="1.4" opacity="0.35"/><circle class="af-dark" cx="5" cy="-1" r="1.2" opacity="0.35"/>' +
               '<path class="af-skin" d="M-10 1 L-13 3 L-9 3.5 Z"/><path class="af-skin" d="M10 1 L13 3 L9 3.5 Z"/>' +
               '<g class="turtle-head"><circle class="af-skin" cx="12.5" cy="-1" r="2.6"/><circle class="af-eye" cx="13.5" cy="-1.8" r="0.7"/></g>' +
             '</g>' +
-            '<g class="animal an-kingfisher eco-resident" data-eco-kind="kingfisher" transform="translate(30 -3)">' +
+            '<g class="animal an-kingfisher eco-resident" data-eco-kind="kingfisher" transform="translate(30 -4) scale(1.35)">' +
               '<g class="kf-tail"><path class="af-darkw" d="M-4 -2 L-10 4 L-5 5 L-1 1 Z"/></g>' +
               '<ellipse class="af-body" cx="0" cy="-4" rx="5" ry="3.6"/>' +
+              '<ellipse class="af-darkw" cx="-1" cy="-5" rx="3.4" ry="2" transform="rotate(-18 -1 -5)"/>' +
               '<ellipse class="af-breast" cx="2.5" cy="-3" rx="3" ry="2.4"/>' +
               '<circle class="af-body" cx="4.5" cy="-7" r="2.8"/>' +
               '<path class="af-beakd" d="M6.5 -7.4 L13 -6.6 L6.5 -6 Z"/>' +
-              '<circle class="af-eye" cx="5.5" cy="-7.8" r="0.75"/>' +
+              '<circle class="af-feather" cx="6.2" cy="-6.4" r="1"/><circle class="af-eye" cx="5.5" cy="-7.8" r="0.95"/>' +
             '</g>' +
           '</g>' +
           '<g transform="translate(640 192)"><g class="dart-a"><g class="df-flap"><ellipse class="df-wing" cx="-1" cy="-2.4" rx="5" ry="1.5"/><ellipse class="df-wing" cx="2" cy="-2.4" rx="4.4" ry="1.4"/><ellipse class="df-body" cx="0" cy="0" rx="7" ry="1.4"/></g></g></g>' +
@@ -820,7 +830,7 @@
             '<path class="reed-stem" d="M-2 0 C-2 -8 -2 -13 -3 -19"/><ellipse class="cattail" cx="-3" cy="-21" rx="1.8" ry="4.6"/>' +
           '</g></g>' +
           '<g class="rocks"><ellipse cx="472" cy="216" rx="9" ry="3.4"/><ellipse cx="484" cy="218" rx="6" ry="2.6"/><ellipse cx="832" cy="217" rx="8" ry="3.2"/><ellipse cx="822" cy="219" rx="5.4" ry="2.4"/></g>' +
-          '<g class="animal an-frog eco-resident" data-eco-kind="frog" transform="translate(832 212) scale(0.95)">' +
+          '<g class="animal an-frog eco-resident" data-eco-kind="frog" transform="translate(832 212) scale(1.25)">' +
             '<ellipse class="af-body" cx="0" cy="0" rx="3.2" ry="2.3"/>' +
             '<circle class="af-light" cx="-1.4" cy="-2" r="1"/><circle class="af-light" cx="1.4" cy="-2" r="1"/><circle class="af-eye" cx="-1.4" cy="-2.2" r="0.5"/><circle class="af-eye" cx="1.4" cy="-2.2" r="0.5"/>' +
             '<circle class="frog-throat" cx="0" cy="-0.6" r="1.3" style="animation-delay:-0.9s"/>' +

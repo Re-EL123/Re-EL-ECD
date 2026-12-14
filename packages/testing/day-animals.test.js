@@ -69,3 +69,27 @@ test('waterhole ecosystem: lake, residents and small life are all present', () =
   assert.match(css, /@keyframes dabble/);
   assert.match(css, /\.an-warthog \.tail-sway \{ transform-origin: 55% 96%; \}/);
 });
+
+test('recent animals carry oversized identifying features readable at scene scale', () => {
+  const today = read('apps/web/src/views/today.js');
+  const css = read('apps/web/assets/styles.css');
+  // Buffalo: thick crescent horns + pale boss + grey muzzle, bigger presence.
+  assert.match(css, /\.af-hornl \{ fill: none; stroke: #e6dcc4; stroke-width: 3\.4;/);
+  assert.match(today, /af-muzzle/);
+  assert.match(today, /translate\(505 187\) scale\(1\.28\)/);
+  // Rhino: two horns, funnel ear with light inner.
+  assert.equal((today.match(/af-hornw/g) || []).length, 2);
+  assert.match(today, /translate\(150 122\) scale\(0\.98\)/);
+  // Warthog: snout disc, taller mane, grand tusks.
+  assert.match(today, /af-snout/);
+  assert.match(css, /\.an-warthog \.af-tusk \{ stroke-width: 2\.4; \}/);
+  // Ostrich: filled head, white-tipped wing feathers, knobbly knees.
+  assert.match(today, /af-headskin/);
+  assert.match(today, /af-feather/);
+  assert.match(today, /af-neckl2/);
+  // Hippo smile + croc teeth and scutes.
+  assert.match(today, /af-teeth/);
+  assert.match(css, /\.af-headskin \{ fill: var\(--neck/);
+  // Silhouette outlines for the newest species.
+  assert.match(css, /\.an-buffalo \.af-body, \.an-rhino \.af-body[^}]*stroke: rgba\(28,22,16,\.30\); stroke-width: \.9;/);
+});

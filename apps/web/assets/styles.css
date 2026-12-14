@@ -4522,12 +4522,12 @@ body.book-reading { overflow: hidden; }
 
 
 /* ---- Waterhole ecosystem: buffalo, warthog, ostrich, rhino, lake life -- */
-.an-buffalo { --body:#5f4b38; --far:#4c3a2b; --dark:#2f2318; --light:#8a715a; --swing:10deg; }
-.an-rhino { --body:#8d8fa3; --far:#76798c; --dark:#55586a; --light:#b9bbc9; --swing:10deg; }
-.an-warthog { --body:#9a7b5f; --far:#82664a; --dark:#4f3822; --light:#c8ab87; --swing:14deg; }
-.an-ostrich { --body:#77644f; --far:#63503e; --dark:#463729; --light:#d9b48f; --neck:#d9b48f; --swing:16deg; }
-.an-hippo { --body:#9c7d86; --far:#866874; --dark:#5f4750; --light:#c9a7ae; }
-.an-croc { --body:#6f7d4f; --far:#5d6b40; --dark:#3f4c2c; --light:#93a06e; }
+.an-buffalo { --body:#6b5540; --far:#59412e; --dark:#33261a; --light:#9a8266; --swing:10deg; }
+.an-rhino { --body:#9aa0b4; --far:#848a9e; --dark:#4c4f61; --light:#c2c5d3; --swing:10deg; }
+.an-warthog { --body:#a9875f; --far:#8f6f4b; --dark:#4f3822; --light:#d3b58c; --swing:14deg; }
+.an-ostrich { --body:#584a3a; --far:#483b2d; --dark:#2e251b; --light:#e3c39c; --neck:#e3c39c; --swing:16deg; }
+.an-hippo { --body:#a98590; --far:#8f707b; --dark:#5f4750; --light:#d3b3ba; }
+.an-croc { --body:#7d8f52; --far:#687a42; --dark:#43542c; --light:#9aa873; }
 .an-flamingo { --body:#f6a8c8; --far:#efa0bf; --dark:#e56aa0; --light:#fbd3e3; }
 .an-duck { --body:#a08b6d; --far:#8a765c; --dark:#6b5136; --light:#d8c8ab; }
 .an-duck.duck2 { --body:#7e8b94; --dark:#4d5a61; }
@@ -4541,7 +4541,18 @@ body.book-reading { overflow: hidden; }
 .af-beak { fill: #f3cdd8; }
 .af-beakd { fill: #e8a33d; }
 .an-kingfisher .af-beakd { fill: #33302a; }
-.af-hornl { fill: none; stroke: #d8cdb4; stroke-width: 2.4; stroke-linecap: round; }
+.af-hornl { fill: none; stroke: #e6dcc4; stroke-width: 3.4; stroke-linecap: round; }
+.af-muzzle { fill: #a59385; }
+.af-snout { fill: #c9a68e; }
+.af-feather { fill: #f5efe2; }
+.af-teeth { fill: #fffdf0; }
+.af-eye-glint { fill: #fff; }
+.af-neckl2 { fill: var(--neck, #e3c39c); }
+.af-headskin { fill: var(--neck, #e3c39c); }
+.an-ostrich .af-beak { fill: #e8dcc4; }
+.an-warthog .af-tusk { stroke-width: 2.4; }
+.an-buffalo .af-body, .an-rhino .af-body, .an-warthog .af-body, .an-ostrich .af-body,
+.an-hippo .af-body, .an-croc .af-body { stroke: rgba(28,22,16,.30); stroke-width: .9; }
 .af-hornw { fill: #e8e0cc; }
 .af-log { fill: #7a5a3c; }
 .af-logend { fill: #a3805c; }
