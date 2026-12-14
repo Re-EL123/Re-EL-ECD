@@ -490,6 +490,7 @@
         R.card('Who may collect ' + R.esc((page.child && page.child.firstName) || 'your child'),
           '<div class="stack">' +
             '<p class="muted small" style="margin:0 0 4px">At the gate they scan the centre QR, type their first name and the code you share with them. The centre releases only people on this list.</p>' +
+            ((page.collectors || []).length ? '<div class="row" style="gap:10px;margin:0 0 10px">' + R.avatarGroup(page.collectors || [], { max: 6, square: true, label: 'Approved collectors' }) + '<span class="muted small">' + R.number((page.collectors || []).length) + ' approved</span></div>' : '') +
             (page.collectors || []).map((c) =>
               '<div class="row" style="gap:12px;align-items:center;padding:10px;border:1px solid var(--border-subtle);border-radius:14px">' +
                 R.avatar(c, c.name, { size: 52, square: true, tip: c.name + ' · ' + R.titleCase(c.relationship || 'collector') }) +

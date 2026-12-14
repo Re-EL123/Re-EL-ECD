@@ -829,6 +829,43 @@
     return '<div class="' + cls.join(' ') + '"' + tipAttrs + style + '>' + esc(initials(name)) + '</div>';
   }
 
+  function groupItemName(item) {
+    if (typeof item === 'string') return item;
+    if (!item) return '?';
+    const joined = [item.first_name || item.firstName, item.last_name || item.lastName].filter(Boolean).join(' ');
+    return joined || item.displayName || item.display_name || item.name || '?';
+  }
+
+  /**
+   * Overlapping avatar group with a "+N more" chip. Hovering or focusing the
+   * group spreads the avatars apart (CSS). Each avatar keeps its tooltip.
+   * Items may be people objects or plain names.
+   */
+  function avatarGroupHtml(items, opts) {
+    const o = opts || {};
+    const list = Array.isArray(items) ? items.filter(Boolean) : [];
+    if (!list.length) return '';
+    const max = Math.max(1, Number(o.max) || 5);
+    const shown = list.slice(0, max);
+    const extra = list.length - shown.length;
+    const label = o.label || '';
+    const parts = shown.map((item, i) => {
+      const name = groupItemName(item);
+      const tipText = typeof item === 'object' && item && (item.tip || item.tooltip)
+        ? (item.tip || item.tooltip)
+        : name;
+      return '<span class="avatar-group-item">' + avatarHtml(item, name, {
+        size: o.size, square: o.square, tip: tipText, tone: 'avatar-tone-' + ((i % 6) + 1)
+      }) + '</span>';
+    });
+    if (extra > 0) {
+      const moreTip = o.moreTip || ('+' + extra + ' more');
+      parts.push('<span class="avatar-group-item"><span class="avatar avatar-more"' + tip(moreTip, o) + '>+' + extra + '</span></span>');
+    }
+    return '<div class="avatar-group' + (o.square ? ' avatar-group-sq' : '') + '"' +
+      (label ? ' role="group" aria-label="' + attr(label) + '"' : '') + '>' + parts.join('') + '</div>';
+  }
+
   // ---------------------------------------------------------------------------
   // Weather (Today day scene)
   //
@@ -1211,6 +1248,7 @@
   Reel.mediaHtml = mediaHtml;
   Reel.mediaThumb = mediaThumb;
   Reel.avatar = avatarHtml;
+  Reel.avatarGroup = avatarGroupHtml;
   Reel.tip = tip;
   Reel.mediaList = mediaList;
   Reel.uploadMedia = uploadMedia;

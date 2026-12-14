@@ -157,7 +157,8 @@
           (thread.status === 'closed' ? '<div class="alert alert-info" style="margin-top:12px">This conversation is closed.</div>' :
             '<div class="message-compose"><textarea class="textarea" id="message-body" rows="3" placeholder="Write a reply…"></textarea>' +
             '<button class="btn btn-primary" @click="sendMessage(\'' + R.attr(thread.id) + '\')">' + R.icon('send') + ' Send</button></div>'),
-          '<div class="muted small">' + (thread.participants || []).map((p) => R.esc(p.display_name)).join(', ') + '</div>') :
+          '<div class="row" style="gap:10px;margin-top:4px">' + R.avatarGroup(thread.participants || [], { max: 6, label: 'Conversation participants' }) +
+          '<div class="muted small">' + (thread.participants || []).map((p) => R.esc(p.display_name)).join(', ') + '</div></div>') :
           R.card('Select a conversation', '<p class="muted small">Choose a thread on the left, or start a new one.</p>')) +
         '</div></div>';
     },

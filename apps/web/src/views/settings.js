@@ -895,17 +895,14 @@ window.Reel.renderGateQr = function (targetId) {
           const utilisation = Number(c.utilisation || 0);
           const capTone = utilisation >= 100 ? 'var(--reel-danger-500)' : utilisation >= 85 ? 'var(--reel-warn-500)' : 'var(--reel-green-600)';
           const staffLow = Number(c.staff_count || 0) < 2;
-          const strip = children.slice(0, 6).map((l) => {
-            const nm = (l.first_name || '') + ' ' + (l.last_name || '');
-            return '<span title="' + R.attr(nm.trim()) + '">' + R.mediaThumb(l.profile_image_url, nm) + '</span>';
-          }).join('') + (children.length > 6 ? '<span class="avatar avatar-more" title="' + R.attr((children.length - 6) + ' more in this room') + '">+' + R.number(children.length - 6) + '</span>' : '');
+          const strip = R.avatarGroup(children, { max: 6, label: 'Children in ' + c.name, moreTip: R.number(children.length) + ' children in ' + c.name });
           return R.card(c.name,
           '<div class="row" style="margin-bottom:8px">' + R.badge(c.status || 'active') +
           '<span class="badge badge-muted">' + R.esc(c.branch_name || '') + '</span>' +
           '<span class="badge badge-sky">' + R.esc(c.age_group || '') + '</span>' +
           (utilisation >= 85 ? '<span class="badge ' + (utilisation >= 100 ? 'badge-danger' : 'badge-warn') + '">' + R.number(utilisation) + '% full</span>' : '') +
           (staffLow ? '<span class="badge badge-warn" title="Fewer than two staff assigned, check your ratio">' + R.icon('alert-triangle') + ' ' + R.number(Number(c.staff_count || 0)) + ' staff</span>' : '') + '</div>' +
-          (children.length ? '<div class="avatar-strip" aria-label="Children in ' + R.attr(c.name) + '">' + strip + '</div>' : '') +
+          (children.length ? '<div class="avatar-strip">' + strip + '<span class="muted small">' + R.number(children.length) + ' in this room</span></div>' : '') +
           '<div class="metric-bar"><span>Filled</span><div class="bar"><span style="width:' + Math.min(100, utilisation) + '%;background:' + capTone + '"></span></div><span class="val">' + R.number(c.enrolled) + '/' + R.number(c.configured_capacity) + '</span></div>' +
           '<div class="detail-list" style="margin-top:12px">' +
           R.detailItem('Age range', R.number(c.min_age_months) + '–' + R.number(c.max_age_months) + ' months') +
