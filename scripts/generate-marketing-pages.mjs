@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const WEB = path.join(process.cwd(), 'apps', 'web');
 const SITE = 'https://ecd.re-el.co.za';
-const VERSION = '202611336';
+const VERSION = '202611337';
 const OLD_VERSION = '202611319';
 const LAST_MODIFIED = '2026-12-13';
 
@@ -166,7 +166,7 @@ function footer() {
   return '<footer class="mk-footer"><div class="mk-container mk-footer-grid">' +
     '<div><a class="mk-brand" href="/"><img src="' + asset('logo-re-el-ecd-192.png') + '" alt="" width="38" height="38"><span>Re-EL ECD</span></a>' +
     '<p>Early Childhood, Elevated. ECD management software built for South African early childhood development centres.</p></div>' +
-    '<div><h3>Product</h3><a href="/features/safegate/">SafeGate</a><a href="/features/learner-management/">Learners</a><a href="/features/attendance/">Attendance</a><a href="/features/curriculum/">Curriculum</a><a href="/features/parent-communication/">Parents</a><a href="/features/financial-management/">Finance</a><a href="/features/website-builder/">Websites</a></div>' +
+    '<div><h3>Product</h3><a href="/features/safegate/">SafeGate</a><a href="/features/learner-management/">Learners</a><a href="/features/attendance/">Attendance</a><a href="/features/curriculum/">Curriculum</a><a href="/features/parent-communication/">Parents</a><a href="/features/financial-management/">Finance</a><a href="/features/website-builder/">Websites</a><a href="/ecd-app/">ECD app</a><a href="/ecd-management-app/">ECD management app</a><a href="/child-management-app/">Child management app</a><a href="/teaching-app/">Teaching app</a><a href="/nursery-rhymes-app/">Nursery rhymes app</a></div>' +
     '<div><h3>Company</h3><a href="/about/">About</a><a href="/pricing/">Pricing</a><a href="/contact/">Contact</a><a href="/resources/">Resources</a></div>' +
     '<div><h3>Legal</h3><a href="/app/#/legal/terms">Terms</a><a href="/app/#/legal/privacy">Privacy</a><a href="/app/#/legal/cookies">Cookies</a><a href="/app/#/legal/security">Security and anti-scam</a><a href="/app/#/legal/safeguarding-disclaimer">Safeguarding disclaimer</a></div>' +
     '</div><div class="mk-container mk-footer-note">Using Re-EL ECD does not register an ECD centre or certify legal compliance. South African government ECD registration is a separate process. SafeGate supports verification workflows and does not replace staff supervision.</div></footer>';
@@ -195,7 +195,10 @@ const HOME_FAQ = [
   { q: 'Can parents pay fees through Re-EL ECD?', a: 'Centres can issue invoices and collect fees through PayFast checkout or their configured payment workflow. Re-EL ECD staff will never ask a parent to pay by phone, WhatsApp or into a personal account.' },
   { q: 'Does Re-EL ECD work offline?', a: 'After the first online visit, the app shell is installed and can open without mobile data. Only information a user explicitly downloads is available offline. There are no offline writes, so attendance and collection actions need a connection.' },
   { q: 'Is Re-EL ECD POPIA compliant?', a: 'The platform provides privacy controls, role permissions, audit trails and POPIA-aligned documentation. The Operator / Data Processing Agreement and Breach Response Procedure are drafts awaiting South African attorney and Information Officer review. Using the platform does not by itself make a centre compliant.' },
-  { q: 'How much does Re-EL ECD cost?', a: 'A 30-day trial is included. Current monthly plans start at R200 for Seedling, R350 for Sprouting, R499 for Sapling and R1499 for Evergreen. The signup page shows current prices and the exact PayFast total before payment.' }
+  { q: 'How much does Re-EL ECD cost?', a: 'A 30-day trial is included. Current monthly plans start at R200 for Seedling, R350 for Sprouting, R499 for Sapling and R1499 for Evergreen. The signup page shows current prices and the exact PayFast total before payment.' },
+  { q: 'Is Re-EL ECD an ECD management app with everything in one place?', a: 'Yes. It combines learner and staff records, attendance, SafeGate collection verification, curriculum and assessments, nursery rhymes and books, parent communication and forms, finance with PayFast, reports and exports, and a public centre website in one installable app.' },
+  { q: 'Can Re-EL ECD be used as a teaching app and nursery rhymes app?', a: 'Yes. Educators get lesson guides, whiteboards, live activities, observations and assessments, plus 33 nursery rhymes with a lyrics reader and audio where recordings are attached, and a Book Dash library.' },
+  { q: 'Is Re-EL ECD an ECD app for South Africa?', a: 'Yes. It is built for South African early childhood development centres, priced in ZAR with PayFast, and installs on Android, iPhone and desktop. It works data-free with downloaded packs and syncs queued changes when you reconnect.' }
 ];
 
 const FEATURE_CARDS = [
@@ -446,13 +449,98 @@ const FEATURES = {
     workflow: ['Choose the report', 'Set the period and scope', 'Review or export', 'Store the copy securely', 'Use the result in planning conversations'],
     faq: [{ q: 'Are exports safe to email?', a: 'Exports contain personal information and may include children’s data. Store and share them securely.' }],
     image: asset('reports-screen.png')
+  },
+  'ecd-app': {
+    path: '/ecd-app/',
+    title: 'ECD App for South Africa | Re-EL ECD',
+    description: 'Re-EL ECD is an installable ECD app for South African centres on Android, iPhone and desktop. Learners, attendance, SafeGate, curriculum, rhymes and fees in one workspace.',
+    h1: 'The ECD app built for South African centres',
+    eyebrow: 'ECD app South Africa',
+    lede: 'One installable app for the whole centre day. Install Re-EL ECD on Android, iPhone or desktop and open it like any other app, with saved packs that keep working data-free.',
+    paragraphs: ['Centres asked for one app instead of a pile of spreadsheets, chat threads and paper registers. Re-EL ECD brings attendance, SafeGate collection, teaching, family updates and fees together in one workspace that installs on the devices staff already carry.', 'It is a web app that installs to your home screen and works offline with saved data. There is no separate app store download to manage, and updates arrive with the next visit.'],
+    benefits: ['Installs on Android, iPhone and desktop from the browser', 'Learners, attendance, SafeGate, curriculum and fees in one place', 'Works data-free with downloaded packs and queued changes that sync later', 'Parent portal for reports, messages and pickup codes', '30 day free trial, ZAR plans, PayFast ready'],
+    workflow: ['Open ecd.re-el.co.za in your browser', 'Tap Install app, or use Add to Home Screen on iPhone', 'Sign in and download your offline packs', 'Run the day, even with no data'],
+    faq: [
+      { q: 'Is Re-EL ECD an app or a website?', a: 'Both. It is a web app that installs to your home screen on Android, iPhone and desktop and then behaves like an app, including offline saved data.' },
+      { q: 'Does the ECD app work without data?', a: 'Yes, once signed in and synced online. Saved packs and automatically cached screens keep working data-free, and safe changes queue and sync when you reconnect.' },
+      { q: 'Which devices does it support?', a: 'Android Chrome, iPhone and iPad Safari, and desktop Chrome or Edge. Installation steps are shown in the app for each platform.' }
+    ],
+    image: asset('dashboard-screen.png')
+  },
+  'ecd-management-app': {
+    path: '/ecd-management-app/',
+    title: 'ECD Management App With Everything | Re-EL ECD',
+    description: 'An ECD management app with everything in one place: learners, staff, attendance, SafeGate collection, curriculum, parents, finance and a public website.',
+    h1: 'An ECD management app with everything in one place',
+    eyebrow: 'ECD management app',
+    lede: 'Stop stitching together spreadsheets, chat groups and paper files. Re-EL ECD is the management app that covers the whole centre day.',
+    paragraphs: ['Owners often start by searching for software for one problem, usually the register or fees. The real need is broader: records, people, safety, learning and money all touch each other during a normal day.', 'Re-EL ECD puts those workflows in one workspace with role-based access, audited corrections and tenant isolation, so each role sees what it should and nothing more.'],
+    benefits: ['Learner, guardian and staff records in one place', 'Attendance register and SafeGate collection', 'Curriculum, assessments, rhymes and books', 'Parent communication, forms and consent records', 'Invoices, payments and reporting in ZAR', 'A public website for the centre included'],
+    workflow: ['Start the 30 day trial and add your centre', 'Add classrooms, learners, staff and guardians', 'Set up SafeGate collectors and your centre QR', 'Download offline packs for data-free days', 'Run registers, lessons, reports and fees from one app'],
+    faq: [
+      { q: 'What does everything include?', a: 'Learner and staff records, attendance, SafeGate collection verification, curriculum and assessments, nursery rhymes and books, parent messages and forms, finance with PayFast, reports and exports, backups and a public centre website.' },
+      { q: 'Do I need separate apps for parents and teachers?', a: 'No. Staff and parent roles live in the same workspace with different permissions, so families only ever see their own children.' },
+      { q: 'Can it replace our spreadsheets?', a: 'For registers, learner records, fee tracking and reports, yes. Keep your official registration documents and statutory records as your own centre policy requires.' }
+    ],
+    image: asset('dashboard-screen.png')
+  },
+  'child-management-app': {
+    path: '/child-management-app/',
+    title: 'Child Management App for ECD Centres | Re-EL ECD',
+    description: 'A child management app for ECD centres: learner profiles, attendance, medical visibility controls, guardians, authorised collectors and development records.',
+    h1: 'A child management app for everyday centre care',
+    eyebrow: 'Child management app',
+    lede: 'Every child, carefully organised. Profiles, attendance, health notes, guardians and collectors stay accurate, permissioned and auditable.',
+    paragraphs: ['A child record is more than a name. Teachers need allergies and routines, the office needs contacts and enrolments, and parents need progress they can trust. Re-EL ECD keeps each view behind the right role.', 'Medical information visibility is restricted by role. Corrections keep before and after values with a reason and approval, so records improve without rewriting history.'],
+    benefits: ['Learner profiles with classrooms and enrolment history', 'Restricted medical and allergy visibility', 'Guardian links and authorised collector lists', 'Attendance and gate collection history', 'Observations and development records', 'Audited corrections with reasons'],
+    workflow: ['Create or enrol a learner', 'Link guardians and approved collectors', 'Record attendance and the daily routine', 'Capture observations and evidence', 'Correct details with a reasoned, approved correction'],
+    faq: [
+      { q: 'Who can see a child’s medical notes?', a: 'Only staff whose role and centre settings allow it. Medical visibility is restricted by default and enforced on the server.' },
+      { q: 'Can parents see other children?', a: 'No. Parent access is scoped to their own linked children only.' },
+      { q: 'What happens when a record is wrong?', a: 'A correction is requested with a reason, approved by someone with permission, and stored with before and after values. Nothing is silently overwritten.' }
+    ],
+    image: asset('learners-screen.png')
+  },
+  'teaching-app': {
+    path: '/teaching-app/',
+    title: 'Teaching App for ECD Educators | Re-EL ECD',
+    description: 'A teaching app for ECD educators: lesson plans, whiteboards, live activities, nursery rhymes, books, observations and assessments in one workspace.',
+    h1: 'A teaching app for ECD educators',
+    eyebrow: 'Teaching app',
+    lede: 'Plan it, teach it, capture it. Lesson guides, whiteboards, rhymes and evidence live together so teaching time stays teaching time.',
+    paragraphs: ['Educators move from the plan to the activity to the observation in the same workspace. Guides open instantly, whiteboards support live activities, and the saved guide stays available offline for the classroom.', 'Rhymes, stories and books are part of the teaching flow, and observations link evidence to outcomes families can actually follow.'],
+    benefits: ['Lesson plans, frameworks and learning objectives', 'Interactive whiteboards and live activities', 'Nursery rhymes with lyrics and audio where recordings are attached', 'Book Dash library with attribution', 'Observations and assessments tied to outcomes', 'Guides available offline in the classroom'],
+    workflow: ['Pick a framework, outcome or module', 'Open the lesson guide and whiteboard', 'Teach with rhymes, books and activities', 'Capture observations as you go', 'Share reports and moments with families'],
+    faq: [
+      { q: 'Is this only for ECD or also schools?', a: 'It is built for early childhood development and preschool teaching. The curriculum tools include an NCF aligned pack centres can switch on.' },
+      { q: 'Can teachers work offline in class?', a: 'Yes. Downloaded guides, rhymes and books work data-free, and observations can be drafted offline and synced later.' },
+      { q: 'Does it claim DBE approval?', a: 'No. The NCF is a national framework, not an approval mark, and Re-EL ECD does not claim endorsement.' }
+    ],
+    image: asset('curriculum-screen.png')
+  },
+  'nursery-rhymes-app': {
+    path: '/nursery-rhymes-app/',
+    title: 'Nursery Rhymes App | 33 Rhymes With Lyrics and Audio | Re-EL ECD',
+    description: 'A nursery rhymes app with 33 traditional rhymes, full lyrics, a lyrics reader and audio where recordings are attached. Part of the Re-EL ECD teaching workspace.',
+    h1: 'A nursery rhymes app with lyrics, audio and a reader',
+    eyebrow: 'Nursery rhymes app',
+    lede: 'Thirty-three traditional rhymes for singing, clapping and calm moments, with a large-print lyrics reader for class time.',
+    paragraphs: ['Open a rhyme and the lyrics are ready to project, print or sing along to. Where a recording is attached, the player streams it in one shared transport bar that stays pinned while it plays.', 'Rhymes sit inside the teaching workspace alongside lesson guides, whiteboards and books, so a song is never more than a tap away from the lesson it supports. Downloaded rhymes and audio keep working data-free in the classroom.'],
+    benefits: ['33 complete traditional rhymes with lyrics', 'Large, calm lyrics reader that highlights the sung line', 'Audio player with queue, loop and continue controls where recordings are attached', 'Print songbooks for classrooms', 'Works data-free once downloaded'],
+    workflow: ['Choose a rhyme by topic, mood or length', 'Open the lyrics reader or press play', 'Sing along with the highlighted line', 'Queue the next song for circle time', 'Print a songbook for the classroom wall'],
+    faq: [
+      { q: 'Are all 33 rhymes available?', a: 'Yes. The library ships 33 complete rhymes with lyrics. Audio plays where a recording is attached to that rhyme.' },
+      { q: 'Can I use the rhymes offline?', a: 'Yes. Download the rhyme pack and the recordings you use, and they keep working without data.' },
+      { q: 'Can centres add their own recordings?', a: 'Platform admins can publish shared recordings for every centre. Centres can also request recordings for their own library.' }
+    ],
+    image: asset('curriculum-screen.png')
   }
 };
 
 function featureBody(key, feature) {
   const shortLabel = feature.eyebrow.split('|')[0].trim().toLowerCase();
   const related = Object.keys(FEATURES).filter((item) => item !== key).slice(0, 4)
-    .map((slug) => '<a href="/features/' + slug + '/">' + esc(FEATURES[slug].h1) + '</a>').join('');
+    .map((slug) => '<a href="' + (FEATURES[slug].path || '/features/' + slug + '/') + '">' + esc(FEATURES[slug].h1) + '</a>').join('');
   return '<section class="mk-page-hero"><div class="mk-container">' +
     '<nav class="mk-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>Features</span><span>' + esc(feature.eyebrow) + '</span></nav>' +
     '<span class="mk-eyebrow">' + esc(feature.eyebrow) + '</span><h1>' + esc(feature.h1) + '</h1>' +
@@ -681,8 +769,8 @@ function robots() {
 
 const homePage = {
   title: 'ECD Management Software South Africa | Re-EL ECD',
-  description: 'Manage your South African ECD centre with Re-EL ECD. Handle learners, staff, attendance, curriculum, finances and parent communication. Includes SafeGate child collection verification. Start your free 30-day trial.',
-  keywords: 'ECD management software South Africa, daycare management software South Africa, preschool management software, ECD administration software, child collection verification system, daycare attendance management, school management software South Africa',
+  description: 'Re-EL ECD is the ECD management app for South African centres: learners, attendance, SafeGate collection, curriculum, nursery rhymes, parents and fees in one place. Free 30-day trial.',
+  keywords: 'ECD app, ECD app South Africa, ECD management app, ECD management software South Africa, daycare management software, preschool management software, child management app, teaching app, nursery rhymes app, child collection verification system',
   canonical: SITE + '/',
   faq: HOME_FAQ
 };
@@ -691,15 +779,16 @@ const urls = ['/'];
 writeHtml('index.html', shell(homePage, homeBody()));
 
 for (const [slug, feature] of Object.entries(FEATURES)) {
-  const canonical = SITE + '/features/' + slug + '/';
-  writeHtml('features/' + slug + '/index.html', shell({
+  const pagePath = feature.path || '/features/' + slug + '/';
+  const canonical = SITE + pagePath;
+  writeHtml(pagePath.slice(1) + 'index.html', shell({
     title: feature.title,
     description: feature.description,
     keywords: feature.eyebrow + ', ECD software South Africa, ' + feature.h1,
     canonical,
     faq: feature.faq
   }, featureBody(slug, feature)));
-  urls.push('/features/' + slug + '/');
+  urls.push(pagePath);
 }
 
 writeHtml('pricing/index.html', shell({

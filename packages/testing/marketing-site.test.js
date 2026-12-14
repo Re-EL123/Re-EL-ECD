@@ -115,8 +115,8 @@ test('SPA shell is duplicated for /app while shared assets keep one version', ()
   const marketing = read('apps/web/index.html');
   assert.equal(appRoot.split('\n').length, appDir.split('\n').length);
   assert.match(appRoot, /<main class="main" id="main-content">/);
-  assert.match(appDir, /src\/app\.js\?v=202611336/);
-  assert.match(marketing, /\/assets\/marketing\.css\?v=202611336/);
+  assert.match(appDir, /src\/app\.js\?v=202611337/);
+  assert.match(marketing, /\/assets\/marketing\.css\?v=202611337/);
   assert.ok(!marketing.includes('v=202611319'));
   const precache = JSON.parse(read('apps/web/precache.json'));
   assert.ok(precache.includes('/app/'));
@@ -172,7 +172,7 @@ test('homepage features use an accessible orbit deck with all feature copy', () 
   const shell = home;
   const source = read('apps/web/assets/orbit-deck.js');
   const styles = read('apps/web/assets/marketing.css');
-  assert.match(shell, /src="\/assets\/orbit-deck\.js\?v=202611336"/);
+  assert.match(shell, /src="\/assets\/orbit-deck\.js\?v=202611337"/);
   assert.match(home, /data-orbit-deck/);
   assert.match(home, /data-orbit-stage/);
   assert.match(home, /data-orbit-prev/);
@@ -211,4 +211,33 @@ test('marketing generator and asset pipeline are wired into scripts and deployme
   assert.ok(exists('apps/web/assets/branding/dashboard-screen.png'));
   assert.ok(exists('apps/web/assets/branding/safegate-screen.png'));
   assert.ok(exists('apps/web/assets/branding/safegate-card.png'));
+});
+
+test('search-intent landing pages exist for app-related queries', () => {
+  const pages = {
+    '/ecd-app/': ['ECD App for South Africa', 'installable app'],
+    '/ecd-management-app/': ['ECD management app with everything', 'Stop stitching together spreadsheets'],
+    '/child-management-app/': ['child management app', 'Medical information visibility is restricted'],
+    '/teaching-app/': ['teaching app for ECD educators', 'Whiteboards'],
+    '/nursery-rhymes-app/': ['nursery rhymes app', '33', 'lyrics reader']
+  };
+  const vercel = JSON.parse(read('vercel.json'));
+  const sitemap = read('apps/web/sitemap.xml');
+  for (const [path, needles] of Object.entries(pages)) {
+    const file = 'apps/web' + path + 'index.html';
+    assert.ok(exists(file), file);
+    const html = read(file);
+    for (const needle of needles) assert.ok(html.toLowerCase().includes(needle.toLowerCase()), path + ' missing: ' + needle);
+    assert.ok(sitemap.includes('https://ecd.re-el.co.za' + path), path + ' not in sitemap');
+    assert.ok(vercel.routes.some((r) => r.src === path), path + ' missing Vercel route');
+    assert.ok(vercel.routes.some((r) => r.dest === '/apps/web' + path + 'index.html'), path + ' route dest');
+  }
+  const home = read('apps/web/index.html');
+  assert.match(home, /ECD management app with everything/);
+  assert.match(home, /teaching app and nursery rhymes app/i);
+  assert.match(home, /ECD app for South Africa/);
+  assert.match(home, /href="\/ecd-app\/"/);
+  assert.match(home, /href="\/nursery-rhymes-app\/"/);
+  const precache = JSON.parse(read('apps/web/precache.json'));
+  for (const path of Object.keys(pages)) assert.ok(precache.includes(path), path + ' precache');
 });

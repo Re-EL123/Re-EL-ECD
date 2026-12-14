@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 test('progress UI is loaded in the authenticated app', () => {
   const app = read('apps/web/app/index.html');
-  assert.match(app, /src="\/src\/progress\.js\?v=202611336"/);
+  assert.match(app, /src="\/src\/progress\.js\?v=202611337"/);
 });
 
 test('determinate progress reports value and time remaining', () => {

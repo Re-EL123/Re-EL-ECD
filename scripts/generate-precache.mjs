@@ -38,7 +38,7 @@ if (fs.existsSync(backgrounds)) {
 
 collectDir('features', '/features');
 collectDir('resources', '/resources');
-for (const page of ['pricing', 'about', 'contact']) {
+for (const page of ['pricing', 'about', 'contact', 'ecd-app', 'ecd-management-app', 'child-management-app', 'teaching-app', 'nursery-rhymes-app']) {
   if (fs.existsSync(path.join(web, page, 'index.html'))) urls.add('/' + page + '/');
 }
 

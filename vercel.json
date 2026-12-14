@@ -21,6 +21,46 @@
       "dest": "/api/[...path].js"
     },
     {
+      "src": "/nursery-rhymes-app/",
+      "dest": "/apps/web/nursery-rhymes-app/index.html"
+    },
+    {
+      "src": "/nursery-rhymes-app",
+      "dest": "/apps/web/nursery-rhymes-app/index.html"
+    },
+    {
+      "src": "/teaching-app/",
+      "dest": "/apps/web/teaching-app/index.html"
+    },
+    {
+      "src": "/teaching-app",
+      "dest": "/apps/web/teaching-app/index.html"
+    },
+    {
+      "src": "/child-management-app/",
+      "dest": "/apps/web/child-management-app/index.html"
+    },
+    {
+      "src": "/child-management-app",
+      "dest": "/apps/web/child-management-app/index.html"
+    },
+    {
+      "src": "/ecd-management-app/",
+      "dest": "/apps/web/ecd-management-app/index.html"
+    },
+    {
+      "src": "/ecd-management-app",
+      "dest": "/apps/web/ecd-management-app/index.html"
+    },
+    {
+      "src": "/ecd-app/",
+      "dest": "/apps/web/ecd-app/index.html"
+    },
+    {
+      "src": "/ecd-app",
+      "dest": "/apps/web/ecd-app/index.html"
+    },
+    {
       "src": "/app",
       "dest": "/apps/web/app/index.html"
     },
