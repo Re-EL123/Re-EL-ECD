@@ -630,6 +630,7 @@
         if (!this.platformBrand) this.loadPlatformBranding();
         if (!this.offlineMode && window.Reel && Reel.sync) Reel.sync.saveSessionSnapshot(payload, this.activeOrganisationId);
         this.refreshUnread(true);
+        if (window.ReelInstallPrompt && ReelInstallPrompt.maybeShow) ReelInstallPrompt.maybeShow();
       },
 
       onSyncStatus(status) {
@@ -5890,6 +5891,7 @@
           await Reel.api('POST', '/public/signup', { centreName, ownerName, ownerEmail, password,
             planKey: planKey || undefined, includeSetup: includeSetup === true, acceptDpa: agreed === true, website });
           this.signupDone = true;
+          if (window.ReelInstallPrompt && ReelInstallPrompt.noteSignup) ReelInstallPrompt.noteSignup();
         } catch (error) {
           this.signupError = error.message || 'We could not create your account. Please check the details and try again.';
         } finally {

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..', '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -99,4 +100,98 @@ test('installation banner is responsive, safe-area aware and reduced-motion safe
   assert.match(styles, /@media \(max-width: 360px\)/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.install-banner \{ animation: none; \}/);
   assert.match(styles, /\.install-banner\[hidden\] \{ display: none !important; \}/);
+});
+
+function loadPrompt(options) {
+  const opts = options || {};
+  const storage = Object.assign({}, opts.storage || {});
+  const timers = [];
+  const appended = [];
+  const makeEl = () => ({
+    classList: { add() {}, remove() {}, contains: () => false },
+    style: {}, hidden: true, innerHTML: '',
+    setAttribute() {}, addEventListener() {}, appendChild() {}
+  });
+  const context = {
+    console,
+    navigator: {
+      userAgent: opts.ua || 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+      platform: 'Linux x86_64', maxTouchPoints: 0, standalone: Boolean(opts.standalone)
+    },
+    localStorage: {
+      getItem: (k) => (k in storage ? storage[k] : null),
+      setItem: (k, v) => { storage[k] = String(v); },
+      removeItem: (k) => { delete storage[k]; }
+    },
+    matchMedia: (q) => ({ matches: Boolean(opts.standalone) && q.includes('standalone') }),
+    addEventListener: () => {},
+    setTimeout: (fn) => { timers.push(fn); return timers.length; },
+    document: {
+      readyState: 'complete',
+      addEventListener: () => {},
+      createElement: () => makeEl(),
+      querySelector: () => null,
+      documentElement: { classList: { add() {}, remove() {} } },
+      body: { appendChild: (el) => appended.push(el) }
+    }
+  };
+  context.window = context;
+  if (opts.session) context.ReelApp = { session: { user: { id: 'u1' } } };
+  vm.createContext(context);
+  vm.runInContext(read('apps/web/src/install-prompt.js'), context, { filename: 'install-prompt.js' });
+  const flush = () => { for (let i = 0; i < 5 && timers.length; i += 1) { const pending = timers.splice(0); pending.forEach((fn) => fn()); } };
+  return { prompt: context.ReelInstallPrompt, flush, appended, storage };
+}
+
+test('banner stays hidden before signup and without a session', () => {
+  const env = loadPrompt();
+  env.flush();
+  assert.equal(env.appended.length, 0);
+  assert.equal(env.prompt.eligible(), false);
+});
+
+test('banner appears right after signup when not installed', () => {
+  const env = loadPrompt();
+  env.prompt.noteSignup();
+  env.flush();
+  assert.equal(env.appended.length, 1);
+  assert.equal(env.appended[0].hidden, false);
+  assert.ok(Number(env.storage['reel.installPrompt.signedUpAt']) > 0);
+});
+
+test('banner never appears once installed (standalone launch remembers it)', () => {
+  const env = loadPrompt({ standalone: true, session: true });
+  assert.equal(env.storage['reel.installPrompt.installed'], '1');
+  env.prompt.noteSignup();
+  env.flush();
+  assert.equal(env.appended.length, 0);
+});
+
+test('signed-up returning user with a session sees it; snoozed user does not until signup', () => {
+  const future = String(Date.now() + 60 * 1000);
+  const snoozed = loadPrompt({
+    session: true,
+    storage: { 'reel.installPrompt.signedUpAt': String(Date.now() - 1000), 'reel.installPrompt.dismissedUntil': future }
+  });
+  snoozed.flush();
+  assert.equal(snoozed.appended.length, 0);
+  snoozed.prompt.noteSignup();
+  snoozed.flush();
+  assert.equal(snoozed.appended.length, 1);
+
+  const returning = loadPrompt({
+    session: true,
+    storage: { 'reel.installPrompt.signedUpAt': String(Date.now() - 1000) }
+  });
+  returning.flush();
+  assert.equal(returning.appended.length, 1);
+});
+
+test('app hooks the banner to signup success and session restore', () => {
+  const app = read('apps/web/src/app.js');
+  assert.match(app, /ReelInstallPrompt\.noteSignup\(\)/);
+  assert.match(app, /ReelInstallPrompt\.maybeShow\(\)/);
+  const source = read('apps/web/src/install-prompt.js');
+  assert.match(source, /if \(eligible\(\)\) show\('native'\);/);
+  assert.match(source, /function eligible\(\)/);
 });

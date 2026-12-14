@@ -10,8 +10,11 @@
 (function () {
   var STORAGE_KEY = 'reel.installPrompt.dismissedUntil';
   var INSTALLED_KEY = 'reel.installPrompt.installed';
+  var SIGNED_UP_KEY = 'reel.installPrompt.signedUpAt';
   var REMIND_AFTER_MS = 14 * 24 * 60 * 60 * 1000;
   var FALLBACK_DELAY_MS = 1400;
+  var SIGNUP_SHOW_DELAY_MS = 800;
+  var justSignedUp = false;
   var deferredPrompt = null;
   var banner = null;
   var scheduled = false;
@@ -81,6 +84,32 @@
     var nav = window.navigator || {};
     return Boolean(nav.standalone) || matchMedia('(display-mode: standalone)') ||
       matchMedia('(display-mode: fullscreen)') || matchMedia('(display-mode: minimal-ui)');
+  }
+
+  function signedUpAt() {
+    var value = Number(readStorage(SIGNED_UP_KEY) || 0);
+    return isFinite(value) && value > 0 ? value : 0;
+  }
+
+  function hasSession() {
+    try { return Boolean(window.ReelApp && window.ReelApp.session); } catch (error) { return false; }
+  }
+
+  // The banner is for people who have actually signed up (in this browser,
+  // or with a live signed-in session) and have not installed the app yet.
+  // It never appears on the signed-out login/marketing surfaces, and never
+  // once the app is installed (standalone launch or the installed flag).
+  function eligible() {
+    if (isStandalone() || dismissed()) return false;
+    return justSignedUp || signedUpAt() > 0 || hasSession();
+  }
+
+  function noteSignup() {
+    justSignedUp = true;
+    memoryDismissed = false;
+    removeStorage(STORAGE_KEY);
+    writeStorage(SIGNED_UP_KEY, String(Date.now()));
+    window.setTimeout(function () { showIfAllowed(); }, SIGNUP_SHOW_DELAY_MS);
   }
 
   function dismissed() {
@@ -248,7 +277,7 @@
   }
 
   function showIfAllowed(mode) {
-    if (isStandalone() || dismissed()) return false;
+    if (!eligible()) return false;
     return show(mode);
   }
 
@@ -258,7 +287,7 @@
     if (scheduled) return;
     scheduled = true;
     window.setTimeout(function () {
-      if (!deferredPrompt && !isStandalone() && !dismissed()) show(fallbackMode());
+      if (!deferredPrompt && eligible()) show(fallbackMode());
     }, FALLBACK_DELAY_MS);
   }
 
@@ -298,7 +327,7 @@
     if (isStandalone()) return;
     event.preventDefault();
     deferredPrompt = event;
-    if (!dismissed()) show('native');
+    if (eligible()) show('native');
   });
 
   window.addEventListener('appinstalled', markInstalled);
@@ -307,10 +336,18 @@
     if (event.key === 'Escape' && banner && !banner.hidden) dismiss();
   });
 
-  function init() { scheduleFallback(); }
+  function init() {
+    // Launched as the installed app (home screen / dock): remember that
+    // this device has installed, so the banner never nags in a browser tab.
+    if (isStandalone()) writeStorage(INSTALLED_KEY, '1');
+    scheduleFallback();
+  }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.addEventListener('load', scheduleFallback);
 
-  window.ReelInstallPrompt = { show: show, hide: hide, dismiss: dismiss, isStandalone: isStandalone, modeForDevice: modeForDevice };
+  window.ReelInstallPrompt = {
+    show: show, hide: hide, dismiss: dismiss, isStandalone: isStandalone,
+    modeForDevice: modeForDevice, noteSignup: noteSignup, maybeShow: showIfAllowed, eligible: eligible
+  };
 })();

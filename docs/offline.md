@@ -1,7 +1,7 @@
 # Offline / "data-free" behaviour
 
 ## What it means
-Re-EL ECD is an installable PWA. An accessible installation banner appears when the browser offers native installation, with manual steps on browsers and operating systems that do not. On supported browsers, choose **Install app**, **Install**, **Add to Home Screen**, **Add to Dock**, or the browser's equivalent. Dismissing it shows it again later; it is not shown after installation. Browser and OS restrictions can still prevent installation on older versions.
+Re-EL ECD is an installable PWA. An accessible installation banner appears only after a user has signed up in that browser (or is signed in) and has not installed the app yet, when the browser offers native installation or after a short delay with manual steps on browsers and operating systems that do not. It never appears on signed-out pages, and never once the app is installed on that device. On supported browsers, choose **Install app**, **Install**, **Add to Home Screen**, **Add to Dock**, or the browser's equivalent. Dismissing it shows it again later; it is not shown after installation. Browser and OS restrictions can still prevent installation on older versions.
 
 After the **first** online visit and sign-in, the app shell, saved packs and automatically cached reads work with **zero mobile data**. Changes made offline are stored in an outbox on the device and sync automatically when the connection returns. Nothing about this is magic: data that has never been fetched on this device cannot appear offline, and a small set of sensitive actions intentionally stays online-only (see below).
 
