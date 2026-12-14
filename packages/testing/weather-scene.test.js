@@ -65,6 +65,10 @@ test('day scene carries weather kind, intensity and wind scaling', () => {
 
 test('weather layers render per kind and intensity, reduced-motion safe', () => {
   const css = read('apps/web/assets/styles.css');
+  assert.match(css, /\.scene-rain-canvas, \.scene-snow-layer, \.scene-fog-layer, \.scene-flash, \.scene-bolt-layer \{[\s\S]*?display: none;/);
+  assert.match(css, /\.scene-bolt-layer\.is-striking \{ display: block;/);
+  assert.match(css, /\[data-weather="snow"\]\[data-intensity="1"\] \.scene-snow-layer/);
+  assert.match(css, /\[data-weather="fog"\]\[data-intensity="2"\] \.scene-fog-layer/);
   assert.match(css, /@keyframes wxSnow/);
   assert.match(css, /@keyframes wxFog/);
   assert.match(css, /@keyframes wxFlash/);

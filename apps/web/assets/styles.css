@@ -4779,6 +4779,10 @@ html[data-watermark]::after {
    rain slant via --wind-factor / --rain-dx inline variables. */
 .scene-rain-canvas, .scene-snow-layer, .scene-fog-layer, .scene-flash, .scene-bolt-layer {
   position: absolute; inset: 0; pointer-events: none;
+  /* Every weather layer starts hidden; only the matching data-weather
+     kind (or a JS-triggered flash/bolt class) switches it on. Without
+     this the snow dots and fog veil paint in every weather. */
+  display: none;
 }
 .scene-rain-canvas { display: none; width: 100%; height: 100%; }
 .day-scene[data-weather="rain"] .scene-rain-canvas,
@@ -4788,7 +4792,7 @@ html[data-watermark]::after {
 .day-scene[data-weather="rain"][data-intensity="3"] .scene-fog-layer,
 .day-scene[data-weather="thunder"][data-intensity="3"] .scene-fog-layer { display: block; opacity: .3; }
 .scene-bolt-layer { overflow: hidden; opacity: 0; }
-.scene-bolt-layer.is-striking { animation: wxBolt .55s ease-out both; }
+.scene-bolt-layer.is-striking { display: block; animation: wxBolt .55s ease-out both; }
 .bolt-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bolt-svg polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .bolt-core { stroke: #fff; stroke-width: 2.4; filter: drop-shadow(0 0 5px rgba(190,220,255,.95)) drop-shadow(0 0 16px rgba(120,170,255,.75)); }
@@ -4812,8 +4816,8 @@ html[data-watermark]::after {
   background-size: 210px 190px;
   animation: wxSnow 9s linear infinite;
 }
-.day-scene[data-intensity="1"] .scene-snow-layer { opacity: .45; background-size: 280px 250px; animation-duration: 13s; }
-.day-scene[data-intensity="3"] .scene-snow-layer { opacity: 1; background-size: 150px 140px; animation-duration: 6.5s; }
+.day-scene[data-weather="snow"][data-intensity="1"] .scene-snow-layer { opacity: .45; background-size: 280px 250px; animation-duration: 13s; }
+.day-scene[data-weather="snow"][data-intensity="3"] .scene-snow-layer { opacity: 1; background-size: 150px 140px; animation-duration: 6.5s; }
 @keyframes wxSnow {
   0% { background-position: 0 -190px; }
   50% { background-position: 26px 0; }
@@ -4829,7 +4833,7 @@ html[data-watermark]::after {
     linear-gradient(180deg, rgba(235,242,244,.25), rgba(235,242,244,.55) 58%, rgba(235,242,244,.8));
   animation: wxFog 11s ease-in-out infinite alternate;
 }
-.day-scene[data-intensity="2"] .scene-fog-layer { opacity: .95; }
+.day-scene[data-weather="fog"][data-intensity="2"] .scene-fog-layer { opacity: .95; }
 @keyframes wxFog { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
 
 /* Sheet lightning is triggered by weather-scene.js, not a CSS loop. */
