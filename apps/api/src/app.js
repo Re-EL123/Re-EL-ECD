@@ -8,7 +8,7 @@ const { loadSession } = require('./services/session-service');
 const { recordActivity } = require('./services/activity-service');
 const { resolveAccess } = require('./services/access-service');
 const { hasPermission } = require('../../../packages/auth/permissions');
-const { safeEqual } = require('../../../packages/auth/password');
+const { safeEqual, sha256 } = require('../../../packages/auth/password');
 
 const router = new Router();
 require('./modules').register(router);
@@ -234,7 +234,39 @@ async function handle(req, res) {
       checkPermission(ctx, route);
     }
 
+    // Offline outbox replays send Idempotency-Key. If a response was lost after
+    // the server succeeded, the identical replay returns the stored result
+    // instead of creating the record a second time.
+    const idempotencyKey = !SAFE_METHODS.has(req.method) && ctx.organisationId
+      ? String(req.headers['idempotency-key'] || '').trim().slice(0, 200) : '';
+    let idempotencyHash = null;
+    if (idempotencyKey) {
+      idempotencyHash = sha256(req.method + ' ' + path + ' ' + (ctx.rawBody || ''));
+      const existing = await ctx.db.one(
+        'SELECT * FROM idempotency_keys WHERE organisation_id = $1 AND key = $2',
+        [ctx.organisationId, idempotencyKey]
+      );
+      if (existing) {
+        if (existing.request_hash && existing.request_hash !== idempotencyHash) {
+          throw new AppError('CONFLICT', null, 'This idempotency key was already used for a different request.');
+        }
+        const stored = existing.response_body || { data: null, meta: {} };
+        send(res, existing.response_status || 200, stored.data !== undefined || stored.meta ? stored : { data: stored, meta: { requestId: ctx.requestId } });
+        await recordActivity(ctx.db, ctx, { status: existing.response_status || 200 });
+        return;
+      }
+    }
+
     const result = await route.handler(ctx);
+
+    if (idempotencyKey && ctx.organisationId && !ctx.rawResponse && ctx.status < 400) {
+      const storedBody = { data: result === undefined ? null : result, meta: { requestId: ctx.requestId, idempotentReplay: true } };
+      await ctx.db.query(
+        `INSERT INTO idempotency_keys (organisation_id, key, user_id, request_hash, response_status, response_body)
+         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (organisation_id, key) DO NOTHING`,
+        [ctx.organisationId, idempotencyKey, ctx.user ? ctx.user.id : null, idempotencyHash, ctx.status || 200, JSON.stringify(storedBody)]
+      ).catch(() => {});
+    }
 
     if (ctx.rawResponse) {
       await recordActivity(ctx.db, ctx, { status: res.statusCode || 200 });

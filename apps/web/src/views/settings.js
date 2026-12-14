@@ -82,9 +82,10 @@ window.Reel.renderGateQr = function (targetId) {
         window.Reel && Reel.offline ? Reel.offline.listPacks().catch(() => []) : Promise.resolve([]),
         window.Reel && Reel.offline ? Reel.offline.getDataSaver().catch(() => false) : Promise.resolve(false),
         ctx.has('audit.read.daycare') ? R.api('GET', '/platform-access').catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
-        R.api('GET', '/legal/acceptance').catch(() => ({ data: [] }))
+        R.api('GET', '/legal/acceptance').catch(() => ({ data: [] })),
+        window.Reel && Reel.sync && Reel.sync.listOutbox ? Reel.sync.listOutbox().catch(() => []) : Promise.resolve([])
       ]);
-      const [organisation, settings, onboarding, branches, themes, billing, push, dataExports, offlinePacks, dataSaver, platformAccess, legalAcceptance] = settled;
+      const [organisation, settings, onboarding, branches, themes, billing, push, dataExports, offlinePacks, dataSaver, platformAccess, legalAcceptance, outbox] = settled;
       return {
         organisation: organisation.status === 'fulfilled' ? organisation.value.data : null,
         settings: settings.status === 'fulfilled' ? settings.value.data : {},
@@ -97,7 +98,8 @@ window.Reel.renderGateQr = function (targetId) {
         offlinePacks: offlinePacks.status === 'fulfilled' && offlinePacks.value ? offlinePacks.value : [],
         dataSaver: dataSaver.status === 'fulfilled' ? dataSaver.value : false,
         platformAccess: platformAccess.status === 'fulfilled' && platformAccess.value ? (platformAccess.value.data || []) : [],
-        legalAcceptance: legalAcceptance.status === 'fulfilled' && legalAcceptance.value ? (legalAcceptance.value.data || []) : []
+        legalAcceptance: legalAcceptance.status === 'fulfilled' && legalAcceptance.value ? (legalAcceptance.value.data || []) : [],
+        outbox: outbox.status === 'fulfilled' && outbox.value ? outbox.value : []
       };
     },
 
@@ -416,7 +418,13 @@ window.Reel.renderGateQr = function (targetId) {
             '<button class="btn btn-sm ' + (page.dataSaver ? 'btn-primary' : 'btn-secondary') + '" @click="toggleDataSaver()">' +
               (page.dataSaver ? 'On, tap to turn off' : 'Off, tap to turn on') + '</button>' +
           '</div><hr style="margin:14px 0;border:0;border-top:1px solid var(--border-subtle)">' +
-          '<p class="muted small">Downloaded information is stored on this device only, tied to your account and centre. It is removed when you sign out or change centres.</p>' +
+          '<p class="muted small">Downloaded information is stored on this device only, tied to your account and centre. Changes made offline are kept in a queue on this device and sync automatically when you reconnect. Queued changes are never deleted by signing out or switching centre.</p>' +
+          ((page.outbox || []).length
+            ? '<div class="correction-row"><div><strong>' + R.number((page.outbox || []).length) + ' change(s) waiting to sync</strong>' +
+              (page.outbox || []).map((row) => '<div class="muted small">' + R.esc(row.method || '') + ' ' + R.esc(row.path || '') + ' · ' + R.esc(row.status || 'pending') + ' · ' + R.esc(row.createdAt || '') + '</div>').join('') +
+              '<div class="muted small">SafeGate collections, payments and sign-in changes are never queued. Conflicts stay here for review and are not deleted.</div></div>' +
+              '<button class="btn btn-sm btn-secondary" @click="syncNow()">Sync now</button></div>'
+            : '<p class="muted small">No changes are waiting to sync.</p>') +
           (page.offlinePacks || []).map((pack) =>
             '<div class="correction-row"><div><strong>' + R.esc(pack.label) + '</strong>' +
               (pack.savedAt ? '<div class="muted small">Saved ' + R.date(pack.savedAt) + ' · ' + R.number(Math.round((pack.bytes || 0) / 1024)) + ' KB</div>' : '<div class="muted small">Not downloaded</div>') +

@@ -83,6 +83,7 @@
     if (org) headers['X-Organisation-Id'] = org;
     const currentDeviceId = deviceId();
     if (currentDeviceId) headers['X-Device-Id'] = currentDeviceId;
+    if (opts.idempotencyKey) headers['Idempotency-Key'] = String(opts.idempotencyKey).slice(0, 200);
     // Public website endpoints are answered with `Access-Control-Allow-Origin: *`
     // so any tenant domain can read them. A browser refuses to combine that
     // wildcard with credentials, so those calls must not send the session
@@ -99,7 +100,11 @@
     } catch (networkError) {
       const cached = method === 'GET' && Reel.offline ? await Reel.offline.getCached(path) : null;
       if (cached) return { data: cached.data, meta: { offline: true, savedAt: cached.savedAt } };
-      throw new ApiError('You are offline and this information has not been saved on this device.', 'OFFLINE', 0);
+      if (Reel.sync && Reel.sync.queueable(method, path)) {
+        const queued = await Reel.sync.enqueue({ method, path, body });
+        if (queued) return { data: null, meta: { offline: true, queued: true, queueId: queued.id, savedAt: queued.createdAt } };
+      }
+      throw new ApiError('You are offline. This action needs an internet connection and nothing was saved or sent.', 'OFFLINE', 0);
     }
     const contentType = response.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
@@ -113,8 +118,15 @@
       if (error.code === 'OFFLINE') {
         const cached = method === 'GET' && Reel.offline ? await Reel.offline.getCached(path) : null;
         if (cached) return { data: cached.data, meta: { offline: true, savedAt: cached.savedAt } };
+        if (Reel.sync && Reel.sync.queueable(method, path)) {
+          const queued = await Reel.sync.enqueue({ method, path, body });
+          if (queued) return { data: null, meta: { offline: true, queued: true, queueId: queued.id, savedAt: queued.createdAt } };
+        }
       }
       throw new ApiError(error.message || 'The request failed.', error.code || 'ERROR', response.status, error.details);
+    }
+    if (method === 'GET' && Reel.offline && Reel.offline.cacheResponse && payload && payload.data !== undefined) {
+      Reel.offline.cacheResponse(path, payload.data).catch(() => {});
     }
     return payload;
   }

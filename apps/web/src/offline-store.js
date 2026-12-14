@@ -5,8 +5,8 @@
  */
 (function (scope) {
   const DB_NAME = 'reel-offline';
-  const DB_VERSION = 1;
-  const STORES = ['kv', 'responses', 'packs'];
+  const DB_VERSION = 2;
+  const STORES = ['kv', 'responses', 'packs', 'outbox'];
 
   function open() {
     return new Promise((resolve, reject) => {
@@ -47,6 +47,21 @@
   function clear(store) {
     return tx(store, 'readwrite', (objectStore) => objectStore.clear());
   }
+  function all(store) {
+    return tx(store, 'readonly', (objectStore) => objectStore.getAll()).then((request) => request && request.result || []);
+  }
 
-  scope.ReelOfflineStore = { open, get, put, remove, keys, clear, STORES };
+  function putOutbox(record) { return put('outbox', record.id, record); }
+  function listOutbox(scopeKey) {
+    return all('outbox').then((rows) => !scopeKey ? rows : rows.filter((row) => row.scope === scopeKey));
+  }
+  function removeOutbox(id) { return remove('outbox', id); }
+  function clearOutboxScope(scopeKey) {
+    return listOutbox(scopeKey).then((rows) => Promise.all(rows.map((row) => removeOutbox(row.id))));
+  }
+
+  scope.ReelOfflineStore = {
+    open, get, put, remove, keys, clear, all,
+    putOutbox, listOutbox, removeOutbox, clearOutboxScope, STORES
+  };
 })(typeof self !== 'undefined' ? self : window);

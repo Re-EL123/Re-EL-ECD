@@ -533,11 +533,32 @@
         document.documentElement.dataset.theme = this.theme;
         this.installIconObserver();
         window.addEventListener('hashchange', () => this.navigate());
+        window.addEventListener('online', async () => {
+          if (!this.session) return;
+          this.offlineMode = false;
+          await this.refreshSession();
+          if (window.Reel && Reel.sync) await Reel.sync.replay();
+        });
         try {
           const payload = await Reel.api('GET', '/auth/session', null, { organisationId: null });
           this.applySession(payload.data);
         } catch (error) {
-          this.session = null;
+          const snapshot = window.Reel && Reel.sync ? Reel.sync.readSessionSnapshot() : null;
+          const offline = (navigator.onLine === false) || (error && error.code === 'OFFLINE');
+          if (offline && snapshot) {
+            this.offlineMode = true;
+            this.applySession({
+              user: snapshot.user, csrfToken: snapshot.csrfToken,
+              memberships: snapshot.memberships || [],
+              activeOrganisationId: snapshot.activeOrganisationId,
+              features: snapshot.features || [], isPlatformAdmin: Boolean(snapshot.isPlatformAdmin),
+              impersonated: null
+            });
+            if (Reel.setCsrf) Reel.setCsrf(snapshot.csrfToken || null);
+            if (Reel.sync.pendingCount) Reel.sync.pendingCount().then((count) => { this.offlinePending = count; }).catch(() => {});
+          } else {
+            this.session = null;
+          }
         }
         if (!this.session) await this.loadPlatformBranding();
         if (!location.hash && Reel.isPlatformHost && Reel.isPlatformHost()) {
@@ -599,7 +620,25 @@
         try { if (this.activeOrganisationId) localStorage.setItem('reel.activeOrganisation', this.activeOrganisationId); } catch { /* ignore */ }
         if (Reel.applyTheme) Reel.applyTheme(this.organisationTheme);
         if (!this.platformBrand) this.loadPlatformBranding();
+        if (!this.offlineMode && window.Reel && Reel.sync) Reel.sync.saveSessionSnapshot(payload, this.activeOrganisationId);
         this.refreshUnread(true);
+      },
+
+      onSyncStatus(status) {
+        const payload = status || {};
+        if (payload.type === 'queued') {
+          this.offlinePending = (this.offlinePending || 0) + 1;
+          this.offlineMode = true;
+          this.toast('Saved offline. It will sync when you reconnect.');
+        } else if (payload.type === 'sent') {
+          this.offlinePending = Math.max(0, (this.offlinePending || 1) - 1);
+        } else if (payload.type === 'conflict') {
+          this.toast('A saved change could not be applied by the server and needs review. It has not been deleted.', 'error');
+        } else if (payload.type === 'complete') {
+          this.offlinePending = 0;
+          this.offlineMode = false;
+          this.refreshSession();
+        }
       },
 
       async refreshSession() {
@@ -2492,6 +2531,7 @@
         if (Reel.setCsrf) Reel.setCsrf(null);
         // Offline packs contain child records, remove them from this device.
         if (Reel.offline) Reel.offline.wipe().catch(() => null);
+        if (window.Reel && Reel.sync) Reel.sync.clearSessionSnapshot();
         this.session = null;
         this.mode = 'login';
         this.platformBrand = null;
@@ -5633,6 +5673,14 @@
         } catch (error) { this.toast(error.message || 'Could not download this pack.', 'error'); }
       },
 
+      async syncNow() {
+        if (!window.Reel || !Reel.sync) return;
+        if (navigator.onLine === false) { this.toast('You are offline. Changes will sync when you reconnect.', 'warn'); return; }
+        const result = await Reel.sync.replay();
+        this.toast(result && result.conflict ? 'Sync finished with changes needing review.' : 'Sync complete.');
+        await this.navigate(true);
+      },
+
       async removeOfflinePack(id) {
         try {
           await Reel.offline.removePack(id);
@@ -5918,6 +5966,8 @@
       mfaPending: null,
       mfaCode: '',
       signingOut: false,
+      offlineMode: false,
+      offlinePending: 0,
       forgotOpen: false,
       resetSent: null,
       signupBusy: false,
