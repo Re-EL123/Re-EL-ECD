@@ -4452,48 +4452,72 @@ body.book-reading { overflow: hidden; }
 .cal-legend-all { --marker-bg: var(--surface-2); --marker-fg: var(--text-strong); --marker-line: var(--reel-green-500); }
 
 /* ---- Today day scene: South African wildlife ---------------------------- */
-.scene-animals { color: rgba(245, 226, 184, 0.84); pointer-events: none; }
-.animal { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 2px 3px rgba(6,18,12,.45)); }
-.an-body, .an-mane, .an-head, .an-tuft { fill: currentColor; }
-.an-ear { fill: currentColor; opacity: 0.82; }
-.an-face { fill: rgba(38, 52, 40, 0.38); }
-.an-patch { fill: rgba(38, 52, 40, 0.32); }
-.an-leg, .an-line, .an-horn, .an-tusk { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-.an-stripe { fill: none; stroke: rgba(38, 52, 40, 0.58); stroke-width: 2; stroke-linecap: round; }
-.an-horn { stroke-width: 1.7; }
-.an-tusk { stroke: rgba(255,255,255,0.72); stroke-width: 1.5; }
+.scene-animals { pointer-events: none; }
+.animal { transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 2px 3px rgba(6,18,12,.45)); }
+.an-elephant { --body:#93a2ae; --far:#7b8894; --dark:#57626c; --light:#c3ccd2; --inner:#b98d84; --swing:8deg; }
+.an-giraffe { --body:#d9a03e; --far:#bd842f; --dark:#7c4d1c; --light:#f0d9a8; --swing:9deg; }
+.an-zebra { --body:#f3eee1; --far:#ddd3ba; --dark:#2f2a22; --light:#fffdf4; --swing:12deg; }
+.an-springbok { --body:#cf9455; --far:#b37c40; --dark:#4a2f18; --light:#fdf6e9; --swing:15deg; }
+.an-lion { --body:#cd9a52; --far:#b07f3e; --dark:#6e3f16; --light:#f0d9ae; --mane:#77461d; --mane2:#9a622c; --face:#e6bc7d; --swing:11deg; }
+.af-body { fill: var(--body); }
+.af-far { fill: var(--far); }
+.af-dark { fill: var(--dark); }
+.af-light { fill: var(--light); }
+.af-mane { fill: var(--mane); }
+.af-mane2 { fill: var(--mane2); }
+.af-face { fill: var(--face); }
+.af-inner { fill: var(--inner); }
+.af-eye { fill: #2b1a07; }
+.af-nose { fill: #3a2410; }
+.af-line, .af-horn { fill: none; stroke: var(--dark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.af-tailw { fill: none; stroke: var(--light); stroke-width: 2.1; stroke-linecap: round; }
+.af-horn { stroke-width: 1.6; }
+.af-bodyline { fill: none; stroke: var(--body); stroke-linecap: round; }
+.af-stripe { fill: none; stroke: var(--dark); stroke-width: 2.5; stroke-linecap: round; }
+.af-tusk { fill: none; stroke: #fff6e0; stroke-width: 2; stroke-linecap: round; }
+.af-trunk { fill: none; stroke: var(--body); stroke-width: 5; stroke-linecap: round; }
+.an-shadow { fill: rgba(8, 20, 12, 0.26); }
 
+/* Limbs: each leg swings from its hip. Diagonal pairs share a phase
+   (leg-a / leg-b) the way a walking quadruped moves. */
+.leg { transform-box: fill-box; transform-origin: 50% 3%; animation: legSwing var(--gait-dur, 2s) ease-in-out infinite; }
+.leg-b { animation-delay: calc(var(--gait-dur, 2s) * -0.5); }
+@keyframes legSwing { 0%,100% { transform: rotate(var(--swing, 12deg)); } 50% { transform: rotate(calc(var(--swing, 12deg) * -1)); } }
+
+/* Heads lower to graze, trunks sway, ears flap, tails swish, lion head bobs. */
+.an-neck { transform-box: fill-box; transform-origin: 16% 94%; animation: grazeNeck var(--neck-dur, 14s) ease-in-out infinite; }
+@keyframes grazeNeck { 0%,52%,100% { transform: rotate(0deg); } 66%,82% { transform: rotate(23deg); } 90% { transform: rotate(9deg); } }
+.an-headbob { transform-box: fill-box; transform-origin: 28% 86%; animation: headBob 5s ease-in-out infinite; }
+@keyframes headBob { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(2.6deg); } }
+.an-trunk { transform-box: fill-box; transform-origin: 18% 6%; animation: trunkSway 4.4s ease-in-out infinite; }
+@keyframes trunkSway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
+.an-earf { transform-box: fill-box; transform-origin: 50% 6%; animation: earFlap 3.4s ease-in-out infinite; }
+@keyframes earFlap { 0%,100% { transform: rotate(0deg) scaleX(1); } 50% { transform: rotate(-7deg) scaleX(.93); } }
+.tail-sway { transform-box: fill-box; transform-origin: 62% 4%; animation: tailSwish var(--tail-dur, 3s) ease-in-out infinite; }
+@keyframes tailSwish { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(13deg); } }
+
+/* Slow traverse across the meadow, plus a gentle double-bob body ride
+   synced to the gait (no more floating glide). */
 @keyframes wildWalk {
   0% { transform: translateX(var(--walk-from, -60px)); opacity: 0; }
   6% { opacity: 1; }
   90% { opacity: 1; }
   100% { transform: translateX(var(--walk-to, 700px)); opacity: 0; }
 }
-@keyframes wildGait { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-@keyframes wildGraze { 0%,100% { transform: rotate(0); } 45% { transform: rotate(-6deg); } 70% { transform: rotate(0); } }
-@keyframes wildHop { 0%,100% { transform: translateY(0); } 18% { transform: translateY(-7px); } 34% { transform: translateY(0); } 55% { transform: translateY(-4px); } 72% { transform: translateY(0); } }
-@keyframes wildBreathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.035); } }
-@keyframes wildSway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(1.8deg); } }
-@keyframes wildTail { 0%,100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
-
+@keyframes wildGait { 0%,100% { transform: translateY(0); } 25% { transform: translateY(-1.1px); } 50% { transform: translateY(0); } 75% { transform: translateY(-1.1px); } }
+@keyframes wildSway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(1.4deg); } }
+@keyframes pronk { 0%,76%,100% { transform: translateY(0); } 82% { transform: translateY(-9px); } 88% { transform: translateY(0); } 93% { transform: translateY(-5px); } 97% { transform: translateY(0); } }
 .wild-walk { animation: wildWalk var(--walk-dur, 70s) linear infinite; animation-delay: var(--walk-delay, 0s); transform-box: fill-box; transform-origin: 50% 100%; }
 .wild-gait { animation: wildGait var(--gait-dur, 1.6s) ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-.an-shadow { fill: rgba(8, 20, 12, 0.26); }
-.an-elephant { animation: wildSway 6s ease-in-out infinite; }
-.an-giraffe { animation: wildGraze 14s ease-in-out infinite -2s; }
-.an-zebra { animation: wildGraze 11s ease-in-out infinite -4s; }
-.an-springbok { animation: wildHop 10s ease-in-out infinite; }
-.an-lion { animation: wildBreathe 9s ease-in-out infinite -1s; }
-.g-tail, .s-tail, .l-tail, .e-tail { transform-box: fill-box; transform-origin: 0% 50%; animation: wildTail 5.5s ease-in-out infinite; }
-.s-tail { animation-delay: -1.2s; }
-.l-tail { animation-delay: -2s; }
-.e-tail { animation-delay: -0.6s; }
+.wild-gait-sway { animation: wildSway 6s ease-in-out infinite; }
+.wild-gait-pronk { animation: pronk 8s ease-in-out infinite; }
 
-.day-card[data-phase="dawn"] .scene-animals,
-.day-card[data-phase="dusk"] .scene-animals { color: rgba(255, 224, 188, 0.72); }
-.day-card[data-phase="night"] .scene-animals { color: rgba(196, 214, 208, 0.42); }
+/* Time-of-day grading keeps the modelled colours believable at dusk/night. */
+.day-card[data-phase="dawn"] .scene-animals .wild-gait,
+.day-card[data-phase="dusk"] .scene-animals .wild-gait { filter: sepia(.22) saturate(1.08) brightness(.97); }
+.day-card[data-phase="night"] .scene-animals .wild-gait { filter: brightness(.62) saturate(.5); }
 @media (prefers-reduced-motion: reduce) {
-  .animal, .wild-walk, .wild-gait, .g-tail, .s-tail, .l-tail, .e-tail { animation: none !important; }
+  .animal, .wild-walk, .wild-gait, .leg, .an-neck, .an-headbob, .an-trunk, .an-earf, .tail-sway { animation: none !important; }
 }
 
 /* ---- Interactive announcement calendar meta ----------------------------- */
