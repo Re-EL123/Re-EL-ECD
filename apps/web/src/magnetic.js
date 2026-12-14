@@ -20,6 +20,10 @@
 
   function isMagnetic(el) {
     if (!el || !el.classList || el.disabled) return false;
+    // Persistent topbar chrome stays put: translating or squishing it on
+    // press can move the painted button out from under the pointer and
+    // swallow the tap (the click then lands on the header, not the button).
+    if (el.closest && el.closest('.topbar')) return false;
     return el.classList.contains('magnetic') || el.classList.contains('btn-primary') ||
       (el.classList.contains('mk-button') && !el.classList.contains('mk-secondary') && !el.classList.contains('mk-ghost'));
   }
@@ -67,7 +71,7 @@
   // Press physics: squish on pointerdown, spring release handled by CSS.
   document.addEventListener('pointerdown', (event) => {
     const el = event.target.closest && event.target.closest('.btn, .stat-card-link, .avatar-link, .avatar[data-person-name], .mk-button');
-    if (el && !el.disabled) el.classList.add('is-pressed');
+    if (el && !el.disabled && !(el.closest && el.closest('.topbar'))) el.classList.add('is-pressed');
   }, { passive: true });
   ['pointerup', 'pointercancel'].forEach((type) => {
     document.addEventListener(type, () => {

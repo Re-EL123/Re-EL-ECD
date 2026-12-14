@@ -4768,6 +4768,10 @@ html[data-watermark]::after {
   .stat-card-link:hover, .avatar-link:hover, .avatar[data-person-name]:hover { transform: none; }
 }
 
+/* Topbar chrome never translates or squishes (see magnetic.js): a tap
+   must always land on the button it started on. */
+.topbar .btn-primary, .topbar .btn.is-pressed { transform: none; }
+
 /* Press state used by magnetic.js (combined with magnetic pull if present). */
 .btn.is-pressed, .mk-button.is-pressed { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.94); }
 .stat-card-link.is-pressed { transform: scale(.985); }

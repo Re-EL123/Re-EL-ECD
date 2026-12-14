@@ -532,6 +532,14 @@
         });
         document.documentElement.dataset.theme = this.theme;
         this.installIconObserver();
+        // Quick add is bound natively, not via an Alpine @click expression:
+        // persistent topbar chrome must toggle deterministically even if a
+        // directive rebinding after a silent refresh ever drops it.
+        const quickBtn = document.getElementById('topbar-quick-add');
+        if (quickBtn && !quickBtn.dataset.bound) {
+          quickBtn.dataset.bound = '1';
+          quickBtn.addEventListener('click', () => { this.toggleQuickAdd(); });
+        }
         window.addEventListener('hashchange', () => this.navigate());
         window.addEventListener('online', async () => {
           if (!this.session) return;
@@ -2580,6 +2588,10 @@
           return;
         }
         this.toasts = this.toasts.filter((t) => t.id !== id);
+      },
+
+      toggleQuickAdd() {
+        this.quickOpen = !this.quickOpen;
       },
 
       closeOverlays() {

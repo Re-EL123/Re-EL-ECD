@@ -223,7 +223,7 @@
           <span class="topbar-action-label">Search</span>
           <span class="muted mono topbar-shortcut" style="font-size:0.68rem">⌘K</span>
         </button>
-        <button class="btn btn-primary btn-sm topbar-quick" x-show="!billingLocked" @click="quickOpen = !quickOpen" aria-haspopup="true" :aria-expanded="quickOpen">
+        <button type="button" id="topbar-quick-add" class="btn btn-primary btn-sm topbar-quick" x-show="!billingLocked" aria-haspopup="true" :aria-expanded="quickOpen">
           <i data-lucide="plus"></i>
           <span class="topbar-action-label">Quick add</span>
         </button>
