@@ -95,13 +95,14 @@
     try { return Boolean(window.ReelApp && window.ReelApp.session); } catch (error) { return false; }
   }
 
-  // The banner is for people who have actually signed up (in this browser,
-  // or with a live signed-in session) and have not installed the app yet.
-  // It never appears on the signed-out login/marketing surfaces, and never
-  // once the app is installed (standalone launch or the installed flag).
+  // The banner is for people who have actually signed up and have not
+  // installed the app yet: either they just completed signup in this page
+  // load, or they hold a live signed-in session (which only signup can
+  // create). A signup recorded in an earlier visit is not enough on its
+  // own, so the banner never appears on the signed-out login screen.
   function eligible() {
     if (isStandalone() || dismissed()) return false;
-    return justSignedUp || signedUpAt() > 0 || hasSession();
+    return justSignedUp || hasSession();
   }
 
   function noteSignup() {

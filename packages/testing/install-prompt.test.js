@@ -185,6 +185,16 @@ test('signed-up returning user with a session sees it; snoozed user does not unt
   });
   returning.flush();
   assert.equal(returning.appended.length, 1);
+
+  // A signup recorded in an earlier visit does not bring the banner back
+  // on the signed-out login screen: a live session (or a fresh signup) is
+  // required.
+  const signedOut = loadPrompt({
+    storage: { 'reel.installPrompt.signedUpAt': String(Date.now() - 1000) }
+  });
+  signedOut.flush();
+  assert.equal(signedOut.appended.length, 0);
+  assert.equal(signedOut.prompt.eligible(), false);
 });
 
 test('app hooks the banner to signup success and session restore', () => {
