@@ -113,6 +113,62 @@
     setTimeout(() => el.classList.remove('is-shaking'), 600);
   }
 
+  const CONFETTI_COLORS = ['#3A7D44', '#E89A2B', '#4F9A58', '#A8D5AE', '#FDFBF7', '#2C5A33'];
+
+  function confetti(anchor, amount) {
+    if (!prefs().motion || reduced()) return;
+    const rect = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const y = rect ? rect.top + rect.height / 2 : window.innerHeight * 0.35;
+    const count = Math.max(8, Math.min(40, Number(amount) || 20));
+    for (let i = 0; i < count; i += 1) {
+      const el = document.createElement('span');
+      el.className = 'confetti-piece';
+      el.setAttribute('aria-hidden', 'true');
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const distance = 70 + Math.random() * 150;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      el.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+      el.style.setProperty('--ty', (Math.sin(angle) * distance - 60) + 'px');
+      el.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      el.style.setProperty('--delay', (Math.random() * 90) + 'ms');
+      document.body.appendChild(el);
+      window.setTimeout(() => el.remove(), 1500);
+    }
+  }
+
+  function mascot(anchor) {
+    if (!prefs().motion || reduced()) return;
+    const rect = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+    const el = document.createElement('div');
+    el.className = 'mascot-celebrate';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<span class="mascot-leaf"><i></i><i></i></span><strong>Nice work</strong>';
+    el.style.left = (rect ? rect.left + rect.width / 2 : window.innerWidth / 2) + 'px';
+    el.style.top = (rect ? rect.top - 18 : window.innerHeight * 0.3) + 'px';
+    document.body.appendChild(el);
+    window.setTimeout(() => el.remove(), 1700);
+  }
+
+  function gentleShake() {
+    if (!prefs().motion || reduced()) return;
+    const el = document.querySelector('.content') || document.body;
+    el.classList.remove('reel-gentle-shake');
+    void el.offsetWidth;
+    el.classList.add('reel-gentle-shake');
+    window.setTimeout(() => el.classList.remove('reel-gentle-shake'), 420);
+  }
+
+  function celebrate(kind, anchor) {
+    const milestone = kind === 'milestone';
+    cue(milestone ? 'complete' : 'success', anchor);
+    confetti(anchor, milestone ? 36 : 22);
+    mascot(anchor);
+    if (milestone) gentleShake();
+  }
+
   async function busy(el, fn) {
     if (!el || el.dataset.busy === '1') return fn();
     el.dataset.busy = '1';
@@ -267,6 +323,7 @@
 
   R.feedback = {
     init, prefs, setPref, haptic, sound, cue, symbol, shake, busy,
+    confetti, mascot, gentleShake, celebrate,
     sheet, closeSheet, swipe, delight, maybeRate, rating
   };
 })();

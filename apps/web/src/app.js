@@ -2444,7 +2444,14 @@
           if (opts.successMessage) this.toast(opts.successMessage);
           // Meaningful completions feed the (rare) rating prompt and get a
           // stronger confirmation than an ordinary save.
-          if (window.Reel && Reel.feedback && /\/complete$|\/start$/.test(path)) Reel.feedback.delight();
+          if (window.Reel && Reel.feedback) {
+            const milestone = /\/(complete|publish|approve|enrol|submit|paid|reconcile|generate)(?:\/|\?|$)/i.test(path);
+            const task = milestone || /\/(start|issue|release|accept|resolve|close)(?:\/|\?|$)/i.test(path);
+            if (task) {
+              Reel.feedback.delight();
+              if (opts.celebrate !== false) Reel.feedback.celebrate(milestone ? 'milestone' : 'task', document.activeElement);
+            }
+          }
           if (opts.reload !== false) await this.navigate(true);
           return result;
         } catch (error) {

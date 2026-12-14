@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const WEB = path.join(process.cwd(), 'apps', 'web');
 const SITE = 'https://ecd.re-el.co.za';
-const VERSION = '202611327';
+const VERSION = '202611328';
 const OLD_VERSION = '202611319';
 const LAST_MODIFIED = '2026-12-13';
 
@@ -133,6 +133,7 @@ function shell(page, body) {
     '<script src="/vendor/lucide.min.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/vendor/gsap.min.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/src/analytics.js?v=' + VERSION + '" defer></script>\n' +
+    '<script src="/src/magnetic.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/assets/marketing.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/assets/marketing-motion.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/src/boot.js?v=' + VERSION + '" defer></script>\n' +
