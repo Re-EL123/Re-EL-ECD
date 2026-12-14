@@ -305,12 +305,15 @@
   }
 
   function statCard(opts) {
-    return '<div class="card stat-card ' + (opts.tone ? 'tone-' + esc(opts.tone) : '') + '">' +
-      '<div class="stat-top"><div class="stat-icon">' + icon(opts.icon || 'activity') + '</div>' +
-      '<div class="stat-label">' + esc(opts.label) + '</div></div>' +
+    const inner = '<div class="stat-top"><div class="stat-icon">' + icon(opts.icon || 'activity') + '</div>' +
+      '<div class="stat-label">' + esc(opts.label) + '</div>' +
+      (opts.href ? '<span class="stat-go" aria-hidden="true">→</span>' : '') + '</div>' +
       '<div class="stat-value">' + esc(opts.value) + '</div>' +
-      (opts.foot ? '<div class="stat-foot">' + opts.foot + '</div>' : '') +
-      '</div>';
+      (opts.foot ? '<div class="stat-foot">' + opts.foot + '</div>' : '');
+    if (opts.href) {
+      return '<a class="card stat-card stat-card-link ' + (opts.tone ? 'tone-' + esc(opts.tone) : '') + '" href="' + attr(opts.href) + '" aria-label="' + attr(opts.label) + '">' + inner + '</a>';
+    }
+    return '<div class="card stat-card ' + (opts.tone ? 'tone-' + esc(opts.tone) : '') + '">' + inner + '</div>';
   }
 
   function emptyState(title, message, actionHtml, iconName) {
@@ -822,11 +825,16 @@
     const url = typeof source === 'string'
       ? source
       : (source && (source.avatarUrl || source.avatar_url || source.profile_image_url || source.photoUrl || source.photo_url || source.logoUrl)) || null;
+    const personAttrs = o.href || o.person === false ? '' :
+      ' data-person-name="' + attr(name) + '" data-person-sub="' + attr(o.tip || o.sub || '') + '"';
+    const openTag = o.href
+      ? '<a class="' + cls.join(' ') + ' avatar-link"' + tipAttrs + style + ' href="' + attr(o.href) + '" aria-label="' + attr(name) + '">'
+      : '<div class="' + cls.join(' ') + '"' + tipAttrs + style + personAttrs + '>';
+    const closeTag = o.href ? '</a>' : '</div>';
     if (url) {
-      return '<div class="' + cls.join(' ') + ' avatar-img"' + tipAttrs + style + '>' +
-        mediaHtml(url, 'image', { compact: true, alt: name }) + '</div>';
+      return openTag.replace('"avatar', '"avatar-img avatar') + mediaHtml(url, 'image', { compact: true, alt: name }) + closeTag;
     }
-    return '<div class="' + cls.join(' ') + '"' + tipAttrs + style + '>' + esc(initials(name)) + '</div>';
+    return openTag + esc(initials(name)) + closeTag;
   }
 
   function groupItemName(item) {
@@ -854,8 +862,9 @@
       const tipText = typeof item === 'object' && item && (item.tip || item.tooltip)
         ? (item.tip || item.tooltip)
         : name;
+      const itemHref = (item && item.href) || (typeof o.hrefFor === 'function' ? o.hrefFor(item) : null);
       return '<span class="avatar-group-item">' + avatarHtml(item, name, {
-        size: o.size, square: o.square, tip: tipText, tone: 'avatar-tone-' + ((i % 6) + 1)
+        size: o.size, square: o.square, tip: tipText, href: itemHref || undefined, tone: 'avatar-tone-' + ((i % 6) + 1)
       }) + '</span>';
     });
     if (extra > 0) {

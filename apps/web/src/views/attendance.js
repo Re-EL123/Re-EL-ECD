@@ -227,7 +227,7 @@
       return '<div class="split"><div class="stack">' +
         R.card('On site now', learners.length ? '<div class="grid grid-2">' + learners.map((l) =>
           '<div class="row" style="gap:10px;padding:10px;border:1px solid var(--border-subtle);border-radius:12px">' +
-          R.avatar(l, l.first_name + ' ' + l.last_name, { tip: l.first_name + ' ' + l.last_name + ' · in at ' + R.time(l.check_in_at) }) +
+          R.avatar(l, l.first_name + ' ' + l.last_name, { href: '#/app/learners/' + R.attr(l.id), tip: l.first_name + ' ' + l.last_name + ' · in at ' + R.time(l.check_in_at) }) +
           '<div style="flex:1;min-width:0"><div class="strong" style="font-size:0.88rem">' + R.esc(l.first_name + ' ' + l.last_name) + '</div>' +
           '<div class="muted small">' + R.esc(l.classroom_name || '') + ' · in at ' + R.time(l.check_in_at) + (l.brought_by_name ? ' · with <strong>' + R.esc(l.brought_by_name) + '</strong>' + (l.brought_by_unverified ? ' <span style="color:var(--danger)">(unverified)</span>' : '') : '') + '</div></div>' +
           '<span class="dot"></span></div>').join('') + '</div>' : R.emptyState('No children checked in', 'Check children in from the register as they arrive.', '<a class="btn btn-secondary" href="#/app/learner-attendance">Open register</a>', 'users')) +

@@ -688,10 +688,10 @@
       }
 
       html += '<div class="grid grid-4 section" id="today-dashboard">' +
-        R.statCard({ label: 'Enrolled learners', value: R.number(learners.enrolled), icon: 'users', foot: learners.waitlisted ? learners.waitlisted + ' waitlisted' : 'All places confirmed' }) +
-        R.statCard({ label: 'Attendance today', value: attendance.marked ? R.percent(attendance.rate) : ', ', icon: 'calendar-check', tone: 'sky', foot: attendance.marked ? ((attendance.present || 0) + ' present · ' + (attendance.absent || 0) + ' absent') : 'Awaiting register, no data yet' }) +
-        R.statCard({ label: 'Outstanding fees', value: R.money(finance.outstanding), icon: 'wallet', tone: 'clay', foot: 'Collected today ' + R.money(finance.collected) }) +
-        R.statCard({ label: 'Open incidents', value: R.number((d.incidents || {}).total), icon: 'shield-alert', tone: (d.incidents || {}).total ? 'danger' : 'green', foot: 'Health and safety register' }) +
+        R.statCard({ label: 'Enrolled learners', value: R.number(learners.enrolled), icon: 'users', href: '#/app/learners', foot: learners.waitlisted ? learners.waitlisted + ' waitlisted' : 'All places confirmed' }) +
+        R.statCard({ label: 'Attendance today', value: attendance.marked ? R.percent(attendance.rate) : ', ', icon: 'calendar-check', tone: 'sky', href: '#/app/learner-attendance', foot: attendance.marked ? ((attendance.present || 0) + ' present · ' + (attendance.absent || 0) + ' absent') : 'Awaiting register, no data yet' }) +
+        R.statCard({ label: 'Outstanding fees', value: R.money(finance.outstanding), icon: 'wallet', tone: 'clay', href: '#/app/finance', foot: 'Collected today ' + R.money(finance.collected) }) +
+        R.statCard({ label: 'Open incidents', value: R.number((d.incidents || {}).total), icon: 'shield-alert', tone: (d.incidents || {}).total ? 'danger' : 'green', href: '#/app/safety', foot: 'Health and safety register' }) +
         '</div>';
 
       html += '<div class="chart-grid section">' +
@@ -779,7 +779,7 @@
       if (!focus.length) return '';
       return '<div class="card glass section anim-in" id="today-focus"><div class="card-head"><h3>' + R.icon('eye') + ' Observe today</h3><span class="muted small">Children who could use a fresh observation</span></div>' +
         '<div class="stack">' + focus.map((c) => '<div class="row" style="gap:10px;justify-content:space-between;padding:8px 10px;background:var(--surface-2);border-radius:12px">' +
-          '<div class="row" style="gap:10px;min-width:0">' + R.avatar(c, c.name, { size: 'xs', tip: c.name + ' · ' + (c.lastObservation ? 'last observed ' + R.date(c.lastObservation) : 'no observation yet') }) +
+          '<div class="row" style="gap:10px;min-width:0">' + R.avatar(c, c.name, { size: 'xs', href: '#/app/learners/' + R.attr(c.id), tip: c.name + ' · ' + (c.lastObservation ? 'last observed ' + R.date(c.lastObservation) : 'no observation yet') }) +
           '<div style="min-width:0"><div class="strong" style="font-size:0.88rem">' + esc(c.name) + '</div><div class="muted small">' + esc(c.classroom || 'Classroom') + (c.lastObservation ? ' · last ' + R.date(c.lastObservation) : ' · no observation yet') + '</div></div></div>' +
           '<div class="btn-group"><button class="btn btn-sm btn-secondary" @click="openNamedModal(\'quickMomentFor\',\'' + R.attr(c.id) + '\')">' + R.icon('camera') + ' Moment</button>' +
           '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'observationFor\',\'' + R.attr(c.id) + '\')">' + R.icon('plus') + ' Observe</button></div></div>').join('') + '</div></div>';
@@ -1125,7 +1125,7 @@
               : '<button class="btn btn-sm btn-primary" @click="openNamedModal(\'dailyReport\',\'' + R.attr(c.id) + '\')">' + R.icon('plus') + ' Write report</button>';
             const hint = c.todayActivities && c.todayActivities.length ? '<div class="muted small">Today: ' + esc(R.truncate(c.todayActivities.join(', '), 70)) + '</div>' : '';
             return '<div class="row" style="gap:10px;justify-content:space-between;padding:8px 10px;background:var(--surface-2);border-radius:12px;align-items:flex-start">' +
-              R.avatar(c, c.name, { size: 'xs', tip: c.name + ' · ' + (c.reportId ? (c.reportShared ? 'report shared' : 'draft report') : 'no report yet') }) +
+              R.avatar(c, c.name, { size: 'xs', href: '#/app/learners/' + R.attr(c.id), tip: c.name + ' · ' + (c.reportId ? (c.reportShared ? 'report shared' : 'draft report') : 'no report yet') }) +
               '<div style="min-width:0"><div class="strong" style="font-size:0.88rem">' + esc(c.name) + ' ' + badge + '</div><div class="muted small">' + esc(c.classroom || 'Classroom') + '</div>' + hint + '</div>' +
               '<div class="btn-group">' + btn + '</div></div>';
           }).join('') + '</div>';

@@ -11,8 +11,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 test('magnetic buttons are loaded in the app and marketing shells', () => {
   const app = read('apps/web/app/index.html');
   const marketing = read('apps/web/index.html');
-  assert.match(app, /src="\/src\/magnetic\.js\?v=202611337"/);
-  assert.match(marketing, /src="\/src\/magnetic\.js\?v=202611337"/);
+  assert.match(app, /src="\/src\/magnetic\.js\?v=202611338"/);
+  assert.match(marketing, /src="\/src\/magnetic\.js\?v=202611338"/);
 });
 
 test('magnetic pull is subtle, pointer-only and reduced-motion safe', () => {
@@ -49,7 +49,7 @@ test('major completions trigger celebration without blocking the action', () => 
 test('celebration styles stay decorative and honour reduced motion', () => {
   const css = read('apps/web/assets/styles.css');
   assert.match(css, /\.btn-primary, \.mk-button, \.magnetic \{/);
-  assert.match(css, /translate3d\(var\(--mx\), var\(--my\), 0\)/);
+  assert.match(css, /translate3d\(var\(--mx, 0px\), var\(--my, 0px\), 0\) scale\(var\(--press, 1\)\)/);
   assert.match(css, /@keyframes reelConfetti/);
   assert.match(css, /@keyframes reelMascot/);
   assert.match(css, /@keyframes reelGentleShake/);

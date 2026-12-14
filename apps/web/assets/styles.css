@@ -4602,7 +4602,7 @@ html[data-watermark]::after {
 /* Magnetic primary buttons and celebration feedback. */
 .btn-primary, .mk-button, .magnetic {
   --mx: 0px; --my: 0px;
-  transform: translate3d(var(--mx), var(--my), 0);
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--press, 1));
   transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
   will-change: transform;
 }
@@ -4744,3 +4744,31 @@ html[data-watermark]::after {
   .avatar-group-item, .avatar-group .avatar, .guide-other-avatar { transition: none; }
   .avatar-group-item:hover .avatar, .guide-other-avatar:hover { transform: none; }
 }
+
+/* --- Click physics: press squish with spring release ---------------------- */
+.btn, .stat-card-link, .avatar-link, .avatar[data-person-name] {
+  transition: transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s ease, background-color .16s ease;
+}
+.btn:active { transform: scale(.96); }
+.btn-primary:active { --press: .93; }
+.stat-card-link { display: block; text-decoration: none; color: inherit; cursor: pointer; }
+.stat-card-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.stat-card-link:active { transform: scale(.985); }
+.stat-card-link:focus-visible { outline: 3px solid rgba(58,125,68,.35); outline-offset: 2px; }
+.stat-card-link .stat-go { margin-left: auto; color: var(--text-muted); font-weight: 800; opacity: 0; transform: translateX(-3px); transition: opacity .16s ease, transform .16s ease; }
+.stat-card-link:hover .stat-go, .stat-card-link:focus-visible .stat-go { opacity: 1; transform: none; }
+.avatar-link { cursor: pointer; text-decoration: none; }
+.avatar-link:hover { transform: scale(1.06); }
+.avatar-link:active, .avatar[data-person-name]:active { transform: scale(.9); }
+.avatar[data-person-name] { cursor: pointer; }
+.avatar[data-person-name]:hover { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .stat-card-link, .avatar-link, .avatar[data-person-name] { transition: none; }
+  .btn:active, .stat-card-link:active, .avatar-link:active, .avatar[data-person-name]:active,
+  .stat-card-link:hover, .avatar-link:hover, .avatar[data-person-name]:hover { transform: none; }
+}
+
+/* Press state used by magnetic.js (combined with magnetic pull if present). */
+.btn.is-pressed, .mk-button.is-pressed { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.94); }
+.stat-card-link.is-pressed { transform: scale(.985); }
+.avatar-link.is-pressed, .avatar[data-person-name].is-pressed { transform: scale(.9); }

@@ -42,9 +42,9 @@
         '<button class="btn btn-secondary btn-sm" @click="openNamedModal(\'enquiry\')">' + R.icon('inbox') + ' Log enquiry</button>' +
         '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'application\')">' + R.icon('user-plus') + ' New application</button>' + R.exportButtons('/exports/admissions')) +
         '<div class="grid grid-4 section">' +
-        R.statCard({ label: 'New enquiries', value: R.number(o.new_enquiries), icon: 'inbox', tone: 'sky', foot: 'Avg ' + R.number(avgWaiting) + ' day' + (avgWaiting === 1 ? '' : 's') + ' waiting' }) +
-        R.statCard({ label: 'Pending review', value: R.number(o.pending_applications), icon: 'clipboard-list', tone: 'sun', foot: 'Applications to assess' }) +
-        R.statCard({ label: 'Approved', value: R.number(o.approved_applications), icon: 'check-circle', foot: 'Ready to enrol' }) +
+        R.statCard({ label: 'New enquiries', value: R.number(o.new_enquiries), icon: 'inbox', tone: 'sky', href: '#/app/admissions?tab=enquiries', foot: 'Avg ' + R.number(avgWaiting) + ' day' + (avgWaiting === 1 ? '' : 's') + ' waiting' }) +
+        R.statCard({ label: 'Pending review', value: R.number(o.pending_applications), icon: 'clipboard-list', tone: 'sun', href: '#/app/admissions?tab=applications', foot: 'Applications to assess' }) +
+        R.statCard({ label: 'Approved', value: R.number(o.approved_applications), icon: 'check-circle', href: '#/app/admissions?tab=applications', foot: 'Ready to enrol' }) +
         R.statCard({ label: 'Capacity', value: R.number(totalCapacity), icon: 'door-open', tone: 'clay', foot: (o.waitlisted || 0) + ' waitlisted · ' + totalEnrolled + ' enrolled' }) +
         '</div>' +
         R.tabs([{ key: 'enquiries', label: 'Enquiries (' + enquiries.length + ')' }, { key: 'applications', label: 'Applications (' + applications.length + ')' }], tab) +

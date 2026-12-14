@@ -314,11 +314,30 @@
   }
 
   // ---- Delegated micro-interactions ---------------------------------------
+  function openPerson(el) {
+    const name = el.getAttribute('data-person-name') || 'Person';
+    const sub = el.getAttribute('data-person-sub') || '';
+    const href = el.getAttribute('data-person-href') || '';
+    const actions = [];
+    if (href) actions.push({ label: 'View profile', icon: 'arrow-right', run: () => { location.hash = href; } });
+    sheet({ title: name, message: sub || 'Centre member', actions });
+    haptic('tap');
+  }
+
   function init() {
     document.addEventListener('pointerdown', (event) => {
       const btn = event.target.closest && event.target.closest('.btn, .deck-arrow, .teaching-tab');
       if (btn && !btn.disabled) haptic('tap');
     }, { passive: true });
+    // Every avatar is clickable: linked avatars navigate, the rest open a
+    // person card. Avatars inside links, buttons or peek summaries keep
+    // their container behaviour.
+    document.addEventListener('click', (event) => {
+      const el = event.target.closest && event.target.closest('.avatar[data-person-name]');
+      if (!el) return;
+      if (el.closest('a[href], button, summary')) return;
+      openPerson(el);
+    });
   }
 
   R.feedback = {

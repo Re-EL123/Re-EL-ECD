@@ -30,9 +30,9 @@
         '<a class="btn btn-primary btn-sm" href="#/app/staff-shifts">' + R.icon('calendar-clock') + ' Shifts</a>' + R.exportButtons('/exports/staff')) +
         '<div class="grid grid-4 section">' +
         R.statCard({ label: 'Team', value: R.number(counts.total), icon: 'id-card', foot: R.number(counts.active) + ' active' }) +
-        R.statCard({ label: 'On site', value: R.number(o.onSiteCount), icon: 'fingerprint', tone: 'sky', foot: R.number(o.onBreakCount) + ' on break' }) +
-        R.statCard({ label: 'Shifts today', value: R.number((o.shiftsToday || {}).total), icon: 'calendar-clock', tone: 'sun', foot: R.number((o.shiftsToday || {}).approved) + ' approved' }) +
-        R.statCard({ label: 'Pending leave', value: R.number(o.pendingLeave), icon: 'plane', tone: 'plum', foot: R.number(o.pendingTimesheets) + ' timesheets to approve' }) +
+        R.statCard({ label: 'On site', value: R.number(o.onSiteCount), icon: 'fingerprint', tone: 'sky', href: '#/app/staff-attendance', foot: R.number(o.onBreakCount) + ' on break' }) +
+        R.statCard({ label: 'Shifts today', value: R.number((o.shiftsToday || {}).total), icon: 'calendar-clock', tone: 'sun', href: '#/app/staff-shifts', foot: R.number((o.shiftsToday || {}).approved) + ' approved' }) +
+        R.statCard({ label: 'Pending leave', value: R.number(o.pendingLeave), icon: 'plane', tone: 'plum', href: '#/app/leave', foot: R.number(o.pendingTimesheets) + ' timesheets to approve' }) +
         '</div>' +
         (o.expiringDocuments ? '<div class="alert alert-warn" style="margin-bottom:16px">' + R.icon('alert-triangle') + '<span>' + R.number(o.expiringDocuments) + ' staff documents expire within 60 days.</span><a class="btn btn-sm btn-ghost row-end" href="#/app/staff-attendance">Review</a></div>' : '') +
         R.filterBar(R.searchFilter(ctx, 'q', 'Search name, role or reference…') +
@@ -44,7 +44,7 @@
           { label: 'End employment', icon: 'log-out', path: '/staff/bulk', action: 'end', tone: 'danger' }
         ], { hint: 'Ending employment keeps the record and closes future shifts.' }) : '') +
         R.table({ rows: page.rows || [], selectable: ctx.has('staff.manage.daycare'), columns: [
-          { label: 'Staff member', render: (s) => '<div class="row" style="gap:10px">' + R.mediaThumb(s.avatar_url, s.display_name) + '<div><a class="cell-strong" href="#/app/staff/' + R.attr(s.id) + '">' + R.esc(s.display_name) + '</a><span class="cell-sub mono">' + R.esc(s.employee_reference) + '</span></div></div>' },
+          { label: 'Staff member', render: (s) => '<div class="row" style="gap:10px"><a href="#/app/staff/' + R.attr(s.id) + '" aria-label="' + R.attr(s.display_name) + '">' + R.mediaThumb(s.avatar_url, s.display_name) + '</a><div><a class="cell-strong" href="#/app/staff/' + R.attr(s.id) + '">' + R.esc(s.display_name) + '</a><span class="cell-sub mono">' + R.esc(s.employee_reference) + '</span></div></div>' },
           { label: 'Role', render: (s) => R.esc(s.job_title) },
           { label: 'Classrooms', render: (s) => (s.classrooms || []).map((c) => '<span class="badge badge-muted">' + R.esc(c.name) + '</span>').join(' ') || '<span class="muted">Unassigned</span>' },
           { label: 'Contact', render: (s) => R.esc(s.email || 'None') + '<span class="cell-sub">' + R.esc(s.phone || '') + '</span>' },

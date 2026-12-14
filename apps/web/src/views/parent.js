@@ -609,7 +609,7 @@
         : state === 'in' ? 'Scan the QR to collect' : 'Scan the QR to check in';
       return '<div class="card">' +
         '<div class="row" style="gap:12px;align-items:center">' +
-          R.avatar(c, c.first_name + ' ' + c.last_name, { size: 52, square: true, tip: c.first_name + ' ' + c.last_name + (c.classroom_name ? ' · ' + c.classroom_name : '') }) +
+          R.avatar(c, c.first_name + ' ' + c.last_name, { size: 52, square: true, href: '#/parent/children/' + R.attr(c.id), tip: c.first_name + ' ' + c.last_name + (c.classroom_name ? ' · ' + c.classroom_name : '') }) +
           '<div style="flex:1;min-width:0"><div class="strong" style="font-size:0.95rem">' + R.esc(c.first_name + ' ' + c.last_name) + '</div>' +
             '<div class="muted small">' + sub + '</div></div>' +
           badge +

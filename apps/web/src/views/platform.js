@@ -65,13 +65,13 @@
         '<a class="btn btn-secondary btn-sm" href="#/platform/health">' + R.icon('activity') + ' System health</a>' +
         '<a class="btn btn-primary btn-sm" href="#/platform/organisations">' + R.icon('building-2') + ' Organisations</a>') +
         '<div class="grid grid-4 section">' +
-        R.statCard({ label: 'Organisations', value: R.number(o.organisations), icon: 'building-2', foot: R.number(status.active !== undefined ? status.active : orgs.filter((x) => x.status === 'active').length) + ' active' }) +
-        R.statCard({ label: 'Active users', value: R.number(o.activeUsers), icon: 'users', tone: 'sky', foot: 'Across all tenants' }) +
+        R.statCard({ label: 'Organisations', value: R.number(o.organisations), icon: 'building-2', href: '#/platform/organisations', foot: R.number(status.active !== undefined ? status.active : orgs.filter((x) => x.status === 'active').length) + ' active' }) +
+        R.statCard({ label: 'Active users', value: R.number(o.activeUsers), icon: 'users', tone: 'sky', href: '#/platform/users', foot: 'Across all tenants' }) +
         R.statCard({ label: 'Learners', value: R.number(o.activeLearners), icon: 'baby', tone: 'clay', foot: 'Enrolled children' }) +
-        R.statCard({ label: 'Subscription revenue', value: R.money(revenue), icon: 'credit-card', tone: 'plum', foot: 'Monthly recurring' }) +
-        R.statCard({ label: 'Fees collected (30d)', value: R.money(Number(o.feesCollectedLast30Days || 0)), icon: 'banknote', tone: 'sky', foot: 'Parent fees through the platform account' }) +
-        R.statCard({ label: 'Outstanding to settle', value: R.money(Number(o.platformOutstanding || 0)), icon: 'hand-coins', tone: Number(o.platformOutstanding || 0) > 0 ? 'sun' : 'green', foot: 'Tenants awaiting EFT payouts' }) +
-        R.statCard({ label: 'Past-due subscriptions', value: R.number(Number(o.pastDueSubscriptions || 0)), icon: 'alarm-clock', tone: Number(o.pastDueSubscriptions || 0) > 0 ? 'danger' : 'green', foot: 'Awaiting payment' }) +
+        R.statCard({ label: 'Subscription revenue', value: R.money(revenue), icon: 'credit-card', tone: 'plum', href: '#/platform/subscriptions', foot: 'Monthly recurring' }) +
+        R.statCard({ label: 'Fees collected (30d)', value: R.money(Number(o.feesCollectedLast30Days || 0)), icon: 'banknote', tone: 'sky', href: '#/platform/settlements', foot: 'Parent fees through the platform account' }) +
+        R.statCard({ label: 'Outstanding to settle', value: R.money(Number(o.platformOutstanding || 0)), icon: 'hand-coins', tone: Number(o.platformOutstanding || 0) > 0 ? 'sun' : 'green', href: '#/platform/settlements', foot: 'Tenants awaiting EFT payouts' }) +
+        R.statCard({ label: 'Past-due subscriptions', value: R.number(Number(o.pastDueSubscriptions || 0)), icon: 'alarm-clock', tone: Number(o.pastDueSubscriptions || 0) > 0 ? 'danger' : 'green', href: '#/platform/subscriptions', foot: 'Awaiting payment' }) +
         '</div>' +
         '<div class="split section"><div class="stack">' +
         R.card('Organisations', R.table({ rows: orgs, columns: [

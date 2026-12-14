@@ -885,7 +885,7 @@ window.Reel.renderGateQr = function (targetId) {
         canManage ? '<button class="btn btn-primary btn-sm" @click="openNamedModal(\'classroom\')">' + R.icon('plus') + ' Add classroom</button>' : '') +
         '<div class="grid grid-4 section">' +
         R.statCard({ label: 'Classrooms', value: R.number(rows.length), icon: 'door-open', foot: 'Active rooms' }) +
-        R.statCard({ label: 'Enrolled', value: R.number(enrolled), icon: 'users', tone: 'sky', foot: 'Across these rooms' }) +
+        R.statCard({ label: 'Enrolled', value: R.number(enrolled), icon: 'users', tone: 'sky', href: '#/app/learners', foot: 'Across these rooms' }) +
         R.statCard({ label: 'Capacity', value: R.number(capacity), icon: 'maximize', tone: 'plum', foot: 'Configured places' }) +
         R.statCard({ label: 'Utilisation', value: R.percent(capacity ? Math.round((enrolled / capacity) * 100) : 0), icon: 'gauge', tone: capacity && enrolled > capacity ? 'danger' : 'green', foot: 'Enrolled ÷ capacity' }) +
         '</div>' +
@@ -895,7 +895,7 @@ window.Reel.renderGateQr = function (targetId) {
           const utilisation = Number(c.utilisation || 0);
           const capTone = utilisation >= 100 ? 'var(--reel-danger-500)' : utilisation >= 85 ? 'var(--reel-warn-500)' : 'var(--reel-green-600)';
           const staffLow = Number(c.staff_count || 0) < 2;
-          const strip = R.avatarGroup(children, { max: 6, label: 'Children in ' + c.name, moreTip: R.number(children.length) + ' children in ' + c.name });
+          const strip = R.avatarGroup(children, { max: 6, label: 'Children in ' + c.name, hrefFor: (child) => '#/app/learners/' + R.attr(child.id), moreTip: R.number(children.length) + ' children in ' + c.name });
           return R.card(c.name,
           '<div class="row" style="margin-bottom:8px">' + R.badge(c.status || 'active') +
           '<span class="badge badge-muted">' + R.esc(c.branch_name || '') + '</span>' +
@@ -987,7 +987,7 @@ window.Reel.renderGateQr = function (targetId) {
           { label: 'Suspend access', icon: 'user-x', path: '/access/memberships/bulk', action: 'suspend', tone: 'danger' }
         ], { hint: 'Suspending signs the person out immediately.' }) : '') +
         R.table({ rows, selectable: canManage, columns: [
-          { label: 'Person', render: (m) => '<div class="row" style="gap:10px"><div class="avatar">' + R.esc(R.initials(m.display_name)) + '</div><div><span class="cell-strong">' + R.esc(m.display_name) + '</span><span class="cell-sub">' + R.esc(m.email) + '</span></div></div>' },
+          { label: 'Person', render: (m) => '<div class="row" style="gap:10px">' + R.avatar(m, m.display_name, { tip: m.display_name + ' · ' + m.email }) + '<div><span class="cell-strong">' + R.esc(m.display_name) + '</span><span class="cell-sub">' + R.esc(m.email) + '</span></div></div>' },
           { label: 'Roles', render: (m) => {
             // The API now enforces one active grant per role and branch, but
             // keep the display honest for any data created before that fix.

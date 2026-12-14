@@ -64,6 +64,17 @@
     active = el;
   }
 
+  // Press physics: squish on pointerdown, spring release handled by CSS.
+  document.addEventListener('pointerdown', (event) => {
+    const el = event.target.closest && event.target.closest('.btn, .stat-card-link, .avatar-link, .avatar[data-person-name], .mk-button');
+    if (el && !el.disabled) el.classList.add('is-pressed');
+  }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((type) => {
+    document.addEventListener(type, () => {
+      document.querySelectorAll('.is-pressed').forEach((el) => el.classList.remove('is-pressed'));
+    }, { passive: true });
+  });
+
   document.addEventListener('pointermove', move, { passive: true });
   document.addEventListener('pointerleave', function () { if (active) { reset(active); active = null; } });
   document.addEventListener('blur', function () { if (active) { reset(active); active = null; } });
