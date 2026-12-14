@@ -115,8 +115,8 @@ test('SPA shell is duplicated for /app while shared assets keep one version', ()
   const marketing = read('apps/web/index.html');
   assert.equal(appRoot.split('\n').length, appDir.split('\n').length);
   assert.match(appRoot, /<main class="main" id="main-content">/);
-  assert.match(appDir, /src\/app\.js\?v=202611330/);
-  assert.match(marketing, /\/assets\/marketing\.css\?v=202611330/);
+  assert.match(appDir, /src\/app\.js\?v=202611332/);
+  assert.match(marketing, /\/assets\/marketing\.css\?v=202611332/);
   assert.ok(!marketing.includes('v=202611319'));
   const precache = JSON.parse(read('apps/web/precache.json'));
   assert.ok(precache.includes('/app/'));
@@ -165,6 +165,39 @@ test('hero uses refined product mockups with motion and live demo animation', ()
   const precache = JSON.parse(read('apps/web/precache.json'));
   assert.ok(precache.includes('/assets/backgrounds/brand-blob-scatter.svg'));
   assert.ok(exists('apps/web/assets/branding/safegate-card.png'));
+});
+
+test('homepage features use an accessible orbit deck with all feature copy', () => {
+  const home = read('apps/web/index.html');
+  const shell = home;
+  const source = read('apps/web/assets/orbit-deck.js');
+  const styles = read('apps/web/assets/marketing.css');
+  assert.match(shell, /src="\/assets\/orbit-deck\.js\?v=202611332"/);
+  assert.match(home, /data-orbit-deck/);
+  assert.match(home, /data-orbit-stage/);
+  assert.match(home, /data-orbit-prev/);
+  assert.match(home, /data-orbit-next/);
+  assert.match(home, /data-orbit-live/);
+  assert.equal((home.match(/data-orbit-card/g) || []).length, 10);
+  for (const copy of [
+    'Every pickup verified.',
+    'Every learner, organised.',
+    'Know who is present.',
+    'Learning with purpose.',
+    'Track every milestone.',
+    'Stronger parent connections.',
+    'Keep your finances organised.',
+    'Manage your entire team.',
+    'Your centre deserves to be seen.',
+    'Turn centre activity into insight.'
+  ]) assert.ok(home.includes(copy), copy);
+  assert.match(source, /prefers-reduced-motion: reduce/);
+  assert.match(source, /setInterval/);
+  assert.match(source, /ArrowLeft/);
+  assert.match(source, /pointerdown/);
+  assert.match(styles, /perspective: 1200px/);
+  assert.match(styles, /\[data-orbit-card\]\.is-active \.mk-card/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*data-orbit-card/);
 });
 
 test('marketing generator and asset pipeline are wired into scripts and deployment', () => {

@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const WEB = path.join(process.cwd(), 'apps', 'web');
 const SITE = 'https://ecd.re-el.co.za';
-const VERSION = '202611330';
+const VERSION = '202611332';
 const OLD_VERSION = '202611319';
 const LAST_MODIFIED = '2026-12-13';
 
@@ -135,6 +135,7 @@ function shell(page, body) {
     '<script src="/src/analytics.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/src/magnetic.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/assets/marketing.js?v=' + VERSION + '" defer></script>\n' +
+    '<script src="/assets/orbit-deck.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/assets/marketing-motion.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/src/boot.js?v=' + VERSION + '" defer></script>\n' +
     '</head>\n<body class="mk-body">\n' +
@@ -212,7 +213,7 @@ const FEATURE_CARDS = [
 
 function homeBody() {
   const cards = FEATURE_CARDS.map((card) =>
-    '<article class="mk-card"><a class="mk-card-link" href="/features/' + card.slug + '/">' +
+    '<article class="mk-card" data-orbit-card data-orbit-label="' + esc(card.label) + '"><a class="mk-card-link" href="/features/' + card.slug + '/">' +
     (card.img ? '<img src="' + card.img + '" alt="' + esc(card.label) + ' product preview" loading="lazy">' :
       '<div class="mk-browser"><span></span><span></span><span></span><strong>' + esc(card.label) + '</strong></div>') +
     '<span class="mk-eyebrow">' + esc(card.label) + '</span><h3>' + esc(card.headline) + '</h3><p>' + esc(card.copy) + '</p>' +
@@ -268,8 +269,14 @@ function homeBody() {
     '</div></div></section>' +
 
     '<section class="mk-section mk-alt mk-bg-wave" id="features"><div class="mk-container">' +
-    sectionHead('Everything your centre needs', 'One platform, built around the real day', 'From the gate to the classroom to the family.') +
-    '<div class="mk-card-grid">' + cards + '</div></div></section>' +
+    sectionHead('Everything your centre needs', 'From the gate to the classroom to the family.', 'One platform, built around the real day. Step through the deck, drag it, or choose a dot.') +
+    '<div class="mk-orbit-deck" data-orbit-deck data-orbit-autoplay="true" aria-roledescription="carousel">' +
+      '<div class="mk-orbit-stage" data-orbit-stage tabindex="0" aria-label="Re-EL ECD feature deck">' + cards + '</div>' +
+      '<div class="mk-orbit-controls"><button type="button" data-orbit-prev aria-label="Previous feature">←</button><button type="button" data-orbit-next aria-label="Next feature">→</button></div>' +
+      '<div class="mk-orbit-dots" data-orbit-dots>' + FEATURE_CARDS.map((card, i) =>
+        '<button type="button" data-orbit-go="' + i + '" aria-label="Show ' + esc(card.label) + '"></button>').join('') + '</div>' +
+      '<p class="mk-orbit-live" data-orbit-live aria-live="polite">SafeGate</p>' +
+    '</div></div></section>' +
 
     '<section class="mk-section mk-bg-blob-scatter" id="demo"><div class="mk-container">' + sectionHead('See the flow', 'A 20 second SafeGate storyboard', 'A short demonstration script you can use in a video, a poster or a walkthrough.') +
     '<ol class="mk-steps">' +

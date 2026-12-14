@@ -11,8 +11,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 test('magnetic buttons are loaded in the app and marketing shells', () => {
   const app = read('apps/web/app/index.html');
   const marketing = read('apps/web/index.html');
-  assert.match(app, /src="\/src\/magnetic\.js\?v=202611330"/);
-  assert.match(marketing, /src="\/src\/magnetic\.js\?v=202611330"/);
+  assert.match(app, /src="\/src\/magnetic\.js\?v=202611332"/);
+  assert.match(marketing, /src="\/src\/magnetic\.js\?v=202611332"/);
 });
 
 test('magnetic pull is subtle, pointer-only and reduced-motion safe', () => {
