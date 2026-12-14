@@ -4657,3 +4657,44 @@ html[data-watermark]::after {
   .btn-primary, .mk-button, .magnetic { transform: none !important; transition: none; }
   .confetti-piece, .mascot-celebrate, .reel-gentle-shake { display: none; }
 }
+
+/* Determinate progress toasts. */
+.progress-toast {
+  width: min(360px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 14px;
+  background: var(--surface-glass-strong); border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  animation: progressIn .22s ease both;
+}
+.progress-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.progress-head strong { font-size: .86rem; color: var(--text-strong); }
+.progress-percent { font-size: .78rem; font-weight: 800; color: var(--reel-green-700); font-variant-numeric: tabular-nums; }
+.progress-track { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.progress-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--reel-green-500), var(--reel-green-700)); transition: width .28s cubic-bezier(.22,.7,.2,1); }
+.progress-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; color: var(--text-muted); font-size: .72rem; }
+.progress-meta .progress-eta { font-variant-numeric: tabular-nums; }
+.progress-toast.is-complete .progress-fill { background: var(--reel-green-600); }
+.progress-toast.is-failed .progress-fill { background: var(--reel-danger-500, #C73B3B); }
+@keyframes progressIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .progress-toast { animation: none; } .progress-fill { transition: none; } }
+
+/* Rolling KPI digits. Each column keeps a fixed width so live updates never
+   shift the card layout. */
+.roll-digit { display: inline-block; height: 1em; line-height: 1em; overflow: hidden; vertical-align: bottom; }
+.roll-digit-track { display: block; transition: transform .52s cubic-bezier(.2,.75,.2,1); }
+.roll-digit-track > span { display: block; height: 1em; line-height: 1em; }
+.roll-digit-track.is-rolling { transform: translateY(-1em); }
+@media (prefers-reduced-motion: reduce) { .roll-digit-track { transition: none; } }
+
+/* Layout-matched skeleton placeholders. */
+.skel-chart { height: 230px; margin-top: 12px; border-radius: 16px; }
+.skel-table { padding: 18px; }
+.skel-row { display: grid; grid-template-columns: 40px minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr); gap: 12px; align-items: center; min-height: 44px; }
+.skel-row i, .skel-row b, .skel-row span { display: block; height: 10px; border-radius: 6px; background: var(--surface-3); }
+.skel-row i { width: 100%; }
+.skel-row b { width: 78%; }
+.skel-row.head { min-height: 30px; opacity: .7; }
+.skel-row .skel-avatar { width: 28px; height: 28px; border-radius: 50%; }
+@media (max-width: 720px) {
+  .skel-row { grid-template-columns: 28px minmax(0,1fr) minmax(0,.8fr); }
+  .skel-row b:last-child { display: none; }
+}

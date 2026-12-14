@@ -232,20 +232,99 @@
     { label: 'Report absence', icon: 'calendar-x', permission: 'parent.absence.report.own', route: '/parent/attendance', modal: 'parentAbsence' }
   ];
 
+  const reelCrosshairPlugin = {
+      id: 'reelCrosshair',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || opts.enabled === false) return;
+        const active = chart.getActiveElements ? chart.getActiveElements() : [];
+        if (!active.length) return;
+        const area = chart.chartArea;
+        if (!area) return;
+        const ctx = chart.ctx;
+        const x = active[0].element.x;
+        const y = active[0].element.y;
+        ctx.save();
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = opts.lineColor || 'rgba(58,125,68,.34)';
+        ctx.beginPath(); ctx.moveTo(x, area.top); ctx.lineTo(x, area.bottom); ctx.stroke();
+        if (opts.horizontal !== false) {
+          ctx.beginPath(); ctx.moveTo(area.left, y); ctx.lineTo(area.right, y); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        active.forEach((point) => {
+          ctx.beginPath();
+          ctx.arc(point.element.x, point.element.y, opts.radius || 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(58,125,68,.9)';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#fff';
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+  };
+
+
+  const NUMBER_SELECTOR = '.stat-value, .kpi-mini-value, .kpi-value';
+
+  function tagNumberNodes(root) {
+    if (!root) return;
+    const nodes = root.querySelectorAll(NUMBER_SELECTOR);
+    for (let i = 0; i < nodes.length; i += 1) {
+      if (!nodes[i].dataset.reelNumIndex) nodes[i].dataset.reelNumIndex = String(i);
+    }
+  }
+
+  function collectNumberValues(root) {
+    const values = {};
+    if (!root) return values;
+    root.querySelectorAll(NUMBER_SELECTOR).forEach((el) => {
+      const key = el.dataset.reelNumIndex;
+      if (key) values[key] = el.textContent || '';
+    });
+    return values;
+  }
+
+  function rollChangedNumbers(root, previous) {
+    if (!root || !previous || !window.Reel || !Reel.anim || !Reel.anim.rollNumber) return;
+    root.querySelectorAll(NUMBER_SELECTOR).forEach((el) => {
+      const key = el.dataset.reelNumIndex;
+      const next = el.textContent || '';
+      if (key && previous[key] !== undefined && previous[key] !== next) Reel.anim.rollNumber(el, next);
+    });
+  }
+
   /**
    * Skeleton shimmer: the page's rough shape painted instantly while data
    * loads. Dashboards get a stat grid plus card columns; every other screen
    * gets a title block and stacked card outlines.
    */
   function skeletonHtml(loadedRoute) {
-    const isDashboard = loadedRoute && loadedRoute.path === '/app/today';
+    const path = (loadedRoute && loadedRoute.path) || '';
+    const isDashboard = path === '/app/today';
+    const isTable = /^\/platform\//.test(path) ||
+      /\/app\/(learners|staff|attendance|admissions|finance|communications|forms|safety|operations|reports|inventory|whiteboards|parent)/.test(path);
+    const stat = '<div class="card stat-card"><div class="skel skel-badge"></div><div class="skel skel-big"></div><div class="skel skel-line" style="width:70%"></div></div>';
+    const card = '<div class="card"><div class="skel skel-badge" style="width:30%"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:76%"></div><div class="skel skel-block" style="height:64px"></div></div>';
     let html = '<div class="skel-wrap" aria-hidden="true"><div class="page-head"><div>' +
-      '<div class="skel skel-title"></div><div class="skel skel-line" style="width:64%"></div></div></div>';
+      '<div class="skel skel-title"></div><div class="skel skel-line" style="width:64%"></div></div>' +
+      '<div class="skel skel-badge" style="width:180px"></div></div>';
     if (isDashboard) {
-      html += '<div class="grid grid-4">' + Array(4).fill('<div class="card stat-card"><div class="skel skel-badge"></div><div class="skel skel-big"></div><div class="skel skel-line" style="width:70%"></div></div>').join('') + '</div>';
-      html += '<div class="split"><div class="stack">' + Array(2).fill('<div class="card"><div class="skel skel-badge" style="width:34%"></div><div class="skel skel-block"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:80%"></div></div>').join('') + '</div><div class="stack">' + Array(2).fill('<div class="card"><div class="skel skel-badge" style="width:28%"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:88%"></div><div class="skel skel-line" style="width:60%"></div></div>').join('') + '</div></div>';
+      html += '<div class="grid grid-4">' + Array(4).fill(stat).join('') + '</div>';
+      html += '<div class="split"><div class="stack">' +
+        '<div class="card"><div class="skel skel-badge" style="width:34%"></div><div class="skel skel-chart"></div><div class="skel skel-line" style="width:80%"></div></div>' +
+        '<div class="card"><div class="skel skel-badge" style="width:28%"></div>' + Array(4).fill('<div class="skel skel-row"><i></i><span></span><b></b></div>').join('') + '</div>' +
+        '</div><div class="stack">' + Array(2).fill(card).join('') + '</div></div>';
+    } else if (isTable) {
+      html += '<div class="grid grid-4">' + Array(4).fill(stat).join('') + '</div>';
+      html += '<div class="card skel-table"><div class="skel skel-badge" style="width:26%"></div>' +
+        '<div class="skel skel-row head"><i></i><i></i><i></i><i></i></div>' +
+        Array(6).fill('<div class="skel skel-row"><span class="skel skel-avatar"></span><b></b><b></b><b></b></div>').join('') +
+        '</div>';
+      html += '<div class="stack">' + card + '</div>';
     } else {
-      html += '<div class="stack">' + Array(3).fill('<div class="card"><div class="skel skel-badge" style="width:30%"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:76%"></div><div class="skel skel-block" style="height:64px"></div></div>').join('') + '</div>';
+      html += '<div class="stack">' + Array(3).fill(card).join('') + '</div>';
     }
     html += '</div>';
     return html;
@@ -995,6 +1074,8 @@
       afterRender(opts) {
         const silent = Boolean(opts && opts.silent);
         this.renderIconsNow();
+        const numberRoot = document.getElementById('view-root');
+        tagNumberNodes(numberRoot);
         if (this.route && this.route.view === 'calendar' && window.Reel && Reel.views && Reel.views.calendar && Reel.views.calendar.afterRender) {
           try { Reel.views.calendar.afterRender(this); } catch (_) {}
         }
@@ -1018,6 +1099,7 @@
             this.animateRings(root);
           }
         }
+        if (silent) rollChangedNumbers(numberRoot, this._previousNumbers || {});
         // Sample-data banner: visible, unmissable, one click to exit.
         const staleBanner = document.querySelector('.sample-banner');
         if (this.page && this.page.sampleMode) {
@@ -1812,6 +1894,7 @@
           this._charts = [];
           this.destroyCharts();
           const html = view.render(this, this.params, page);
+          if (root) this._previousNumbers = collectNumberValues(root);
           if (root) {
             if (window.Alpine && window.Alpine.destroyTree) window.Alpine.destroyTree(root);
             root.innerHTML = html;
@@ -2030,29 +2113,62 @@
       mountCharts() {
         if (!window.Chart || !this._charts.length) return;
         const palette = ['#3A7D44', '#E89A2B', '#3D8FAE', '#B86B4B', '#81599B', '#4F9A58', '#C73B3B'];
+        const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const styles = getComputedStyle(document.documentElement);
+        const text = styles.getPropertyValue('--text').trim() || '#1c2a1e';
+        const muted = styles.getPropertyValue('--text-muted').trim() || '#5d6b5f';
+        const baseScales = {
+          x: { grid: { display: false }, ticks: { color: muted } },
+          y: { grid: { color: 'rgba(120,130,120,0.14)' }, ticks: { color: muted }, beginAtZero: true }
+        };
         for (const spec of this._charts) {
           const canvas = document.getElementById(spec.id);
           if (!canvas) continue;
+          const isRing = spec.type === 'doughnut' || spec.type === 'pie';
           try {
-            // A previous render may still own this canvas; reuse would throw
-            // "Canvas is already in use" and leave the chart blank.
             if (window.Chart.getChart) {
               const previous = window.Chart.getChart(canvas);
               if (previous) previous.destroy();
             }
+            const options = Object.assign({
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: motion ? { duration: 850, easing: 'easeOutQuart' } : false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {},
+              scales: isRing ? undefined : baseScales
+            }, spec.options);
+            options.plugins = Object.assign({
+              legend: { labels: { boxWidth: 10, usePointStyle: true, color: text } },
+              tooltip: {
+                enabled: true, animation: { duration: 180 }, caretSize: 6, padding: 10,
+                backgroundColor: 'rgba(28,42,30,.94)', titleColor: '#fff', bodyColor: '#fff'
+              },
+              reelCrosshair: { enabled: !isRing, lineColor: 'rgba(58,125,68,.34)', radius: 4.5 }
+            }, spec.options.plugins || {});
+            options.plugins.tooltip = Object.assign({
+              enabled: true, animation: { duration: 180 }, caretSize: 6, padding: 10,
+              backgroundColor: 'rgba(28,42,30,.94)', titleColor: '#fff', bodyColor: '#fff'
+            }, spec.options.plugins && spec.options.plugins.tooltip ? spec.options.plugins.tooltip : {});
+            options.plugins.reelCrosshair = Object.assign({
+              enabled: !isRing, lineColor: 'rgba(58,125,68,.34)', radius: 4.5
+            }, spec.options.plugins && spec.options.plugins.reelCrosshair ? spec.options.plugins.reelCrosshair : {});
+            options.interaction = Object.assign({ mode: 'index', intersect: false }, spec.options.interaction || {});
+            if (!isRing) {
+              options.scales = Object.assign({}, baseScales, spec.options.scales || {});
+              options.scales.x = Object.assign({}, baseScales.x, spec.options.scales && spec.options.scales.x ? spec.options.scales.x : {});
+              options.scales.y = Object.assign({}, baseScales.y, spec.options.scales && spec.options.scales.y ? spec.options.scales.y : {});
+              if (motion && (spec.type === 'line' || spec.type === 'bar')) {
+                options.animations = spec.type === 'line'
+                  ? { x: { from: (ctx) => ctx.chart.chartArea ? ctx.chart.chartArea.left : 0, duration: 850, delay: (ctx) => Math.min(ctx.dataIndex * 20, 180) } }
+                  : { y: { from: (ctx) => ctx.chart.chartArea ? ctx.chart.chartArea.bottom : 0, duration: 850, delay: (ctx) => Math.min(ctx.dataIndex * 35, 240) } };
+              }
+            }
             const chart = new window.Chart(canvas, {
               type: spec.type,
               data: spec.data,
-              options: Object.assign({
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { labels: { boxWidth: 10, usePointStyle: true, color: getComputedStyle(document.documentElement).getPropertyValue('--text') } } },
-                scales: spec.type === 'doughnut' || spec.type === 'pie' ? undefined : {
-                  x: { grid: { display: false }, ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--text-muted') } },
-                  y: { grid: { color: 'rgba(120,130,120,0.14)' }, ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--text-muted') }, beginAtZero: true }
-                }
-              }, spec.options),
-              plugins: spec.type === 'doughnut' || spec.type === 'pie' ? [] : []
+              options,
+              plugins: isRing ? [] : [reelCrosshairPlugin]
             });
             this._chartInstances.push(chart);
           } catch (error) {
@@ -5527,15 +5643,30 @@
 
       async createDataExport() {
         if (!this.has('reports.export.daycare')) { this.toast('You do not have permission to export centre data.', 'warn'); return; }
+        const progressId = window.Reel && Reel.progress
+          ? Reel.progress.start({ label: 'Preparing centre export', stage: 'Queued', value: 12 }) : null;
         try {
           const response = await Reel.api('POST', '/data-exports', {});
-          if (response && response.data && response.data.status === 'ready') {
-            this.toast('Your export is ready. Use Download in the export history.');
-          } else {
-            this.toast('Your export has been queued. It will be ready shortly.');
+          const job = response && response.data;
+          if (progressId && job && job.status === 'ready') Reel.progress.finish(progressId, 'Export ready');
+          if (progressId && job && job.status !== 'ready') Reel.progress.stage(progressId, 'Preparing files', 38);
+          let attempts = 0;
+          while (progressId && job && job.status !== 'ready' && job.status !== 'failed' && attempts < 40) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            const poll = await Reel.api('GET', '/data-exports/' + encodeURIComponent(job.id));
+            const next = (poll && poll.data) || {};
+            job.status = next.status || job.status;
+            attempts += 1;
+            if (job.status === 'ready') Reel.progress.finish(progressId, 'Export ready');
+            else if (job.status === 'processing') Reel.progress.stage(progressId, 'Packaging ZIP', 72);
+            else if (job.status === 'failed') Reel.progress.fail(progressId, 'Export failed');
           }
+          if (progressId && job.status !== 'ready' && job.status !== 'failed') Reel.progress.finish(progressId, 'Still processing');
+          if (job && job.status === 'ready') this.toast('Your export is ready. Use Download in the export history.');
+          else this.toast('Your export is being prepared. It will appear in the export history.');
           await this.navigate(true);
         } catch (error) {
+          if (progressId) Reel.progress.fail(progressId, 'Export stopped');
           this.toast(error.message || 'Could not create the export.', 'error');
         }
       },

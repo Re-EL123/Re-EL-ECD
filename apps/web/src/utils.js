@@ -1029,6 +1029,31 @@
     return [];
   }
 
+  function putWithProgress(url, headers, file, onProgress) {
+    return new Promise(function (resolve, reject) {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', url, true);
+      Object.keys(headers || {}).forEach((key) => xhr.setRequestHeader(key, headers[key]));
+      if (xhr.upload && typeof onProgress === 'function') {
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) onProgress((event.loaded / event.total) * 100);
+        };
+      }
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) return resolve(xhr.responseText);
+        const error = new Error('Upload failed');
+        error.status = xhr.status;
+        reject(error);
+      };
+      xhr.onerror = () => {
+        const error = new Error('Network error');
+        error.status = 0;
+        reject(error);
+      };
+      try { xhr.send(file); } catch (error) { error.status = 0; reject(error); }
+    });
+  }
+
   async function uploadMedia(file, options) {
     const opts = options || {};
     if (!file) throw new ApiError('Choose a file first.', 'VALIDATION', 422);
@@ -1044,24 +1069,30 @@
     const payload = (created && created.data) || {};
     const upload = payload.upload || {};
     if (!upload.url) throw new ApiError('The storage service did not return an upload URL.', 'UPLOAD_FAILED', 502);
-    const response = await fetch(upload.url, {
-      method: upload.method || 'PUT',
-      headers: upload.headers || {},
-      body: file
-    });
-    if (!response.ok) {
+    const progressId = window.Reel && Reel.progress
+      ? Reel.progress.start({ label: 'Uploading ' + (file.name || 'file'), stage: 'Sending file' }) : null;
+    let status = 200;
+    try {
+      await putWithProgress(upload.url, upload.headers || {}, file, (percent) => {
+        if (progressId) Reel.progress.update(progressId, percent, 'Sending file');
+      });
+      if (progressId) Reel.progress.stage(progressId, 'Finalising', 96);
+      const completed = await api('POST', '/media/assets/' + encodeURIComponent(payload.asset.id) + '/complete', {});
+      if (progressId) Reel.progress.finish(progressId, 'Upload complete');
+      return completed.data;
+    } catch (error) {
+      status = Number(error && error.status) || 500;
+      if (progressId) Reel.progress.fail(progressId, 'Upload stopped');
       // A rejected upload has no object behind it, so drop the pending row
       // rather than leaving an orphan in the library.
       try { await api('DELETE', '/media/assets/' + encodeURIComponent(payload.asset.id)); } catch { /* best effort */ }
-      const detail = response.status === 401 || response.status === 403
+      const detail = status === 401 || status === 403
         ? 'The storage service rejected the upload credentials. An administrator must check the R2 access key and secret.'
-        : response.status === 404
+        : status === 404
           ? 'The storage bucket was not found. Check the R2 bucket name and public base URL.'
           : 'The file could not be uploaded to storage. Check the bucket CORS settings and try again.';
-      throw new ApiError(detail, 'UPLOAD_FAILED', response.status);
+      throw new ApiError(detail, 'UPLOAD_FAILED', status);
     }
-    const completed = await api('POST', '/media/assets/' + encodeURIComponent(payload.asset.id) + '/complete', {});
-    return completed.data;
   }
 
   /**
@@ -1084,21 +1115,27 @@
     const payload = (created && created.data) || {};
     const upload = payload.upload || {};
     if (!upload.url) throw new ApiError('The storage service did not return an upload URL.', 'UPLOAD_FAILED', 502);
-    const response = await fetch(upload.url, {
-      method: upload.method || 'PUT',
-      headers: upload.headers || {},
-      body: file
-    });
-    if (!response.ok) {
-      const detail = response.status === 401 || response.status === 403
+    const progressId = window.Reel && Reel.progress
+      ? Reel.progress.start({ label: 'Uploading ' + (file.name || 'file'), stage: 'Sending file' }) : null;
+    let status = 200;
+    try {
+      await putWithProgress(upload.url, upload.headers || {}, file, (percent) => {
+        if (progressId) Reel.progress.update(progressId, percent, 'Sending file');
+      });
+      if (progressId) Reel.progress.stage(progressId, 'Finalising', 96);
+      const completed = await api('POST', base + '/' + encodeURIComponent(payload.asset.id) + '/complete', {});
+      if (progressId) Reel.progress.finish(progressId, 'Upload complete');
+      return completed.data;
+    } catch (error) {
+      status = Number(error && error.status) || 500;
+      if (progressId) Reel.progress.fail(progressId, 'Upload stopped');
+      const detail = status === 401 || status === 403
         ? 'The storage service rejected the upload credentials. An administrator must check the R2 access key and secret.'
-        : response.status === 404
+        : status === 404
           ? 'The storage bucket was not found. Check the R2 bucket name and public base URL.'
           : 'The file could not be uploaded to storage. Check the bucket CORS settings and try again.';
-      throw new ApiError(detail, 'UPLOAD_FAILED', response.status);
+      throw new ApiError(detail, 'UPLOAD_FAILED', status);
     }
-    const completed = await api('POST', base + '/' + encodeURIComponent(payload.asset.id) + '/complete', {});
-    return completed.data;
   }
 
   Reel.ApiError = ApiError;

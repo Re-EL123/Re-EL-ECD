@@ -247,6 +247,50 @@
     });
   }
 
+  /**
+   * Roll a numeric value upward or downward. Digits slide vertically inside
+   * their own fixed-width column so KPI width never jumps during live updates.
+   */
+  function rollNumber(el, nextText) {
+    if (!el) return;
+    const text = String(nextText == null ? '' : nextText);
+    if (el.textContent === text || reduced()) { el.textContent = text; return; }
+    const from = el.textContent || '';
+    const fromMatch = from.match(/-?\d[\d\s,.']*/);
+    const toMatch = text.match(/-?\d[\d\s,.']*/);
+    if (!fromMatch || !toMatch) { el.textContent = text; return; }
+    const oldDigits = (fromMatch[0].match(/\d/g) || []);
+    const newDigits = (toMatch[0].match(/\d/g) || []);
+    const offset = oldDigits.length - newDigits.length;
+    const prefix = text.slice(0, toMatch.index);
+    const suffix = text.slice(toMatch.index + toMatch[0].length);
+    const frag = document.createDocumentFragment();
+    if (prefix) frag.appendChild(document.createTextNode(prefix));
+    Array.from(toMatch[0]).forEach((char, index) => {
+      if (!/\d/.test(char)) { frag.appendChild(document.createTextNode(char)); return; }
+      const digitIndex = index - Array.from(toMatch[0]).slice(0, index).filter((c) => !/\d/.test(c)).length;
+      const oldChar = oldDigits[digitIndex + offset] || '0';
+      const column = document.createElement('span');
+      column.className = 'roll-digit';
+      const track = document.createElement('span');
+      track.className = 'roll-digit-track';
+      const before = document.createElement('span');
+      before.textContent = oldChar;
+      const after = document.createElement('span');
+      after.textContent = char;
+      track.appendChild(before);
+      track.appendChild(after);
+      track.style.transitionDelay = Math.min(digitIndex * 24, 140) + 'ms';
+      column.appendChild(track);
+      frag.appendChild(column);
+      requestAnimationFrame(() => track.classList.add('is-rolling'));
+    });
+    if (suffix) frag.appendChild(document.createTextNode(suffix));
+    el.textContent = '';
+    el.appendChild(frag);
+    window.setTimeout(() => { if (el.querySelector('.roll-digit')) el.textContent = text; }, 620);
+  }
+
   // ---- Design-system motion primitives ------------------------------------
   // Named springs give each interaction a physical weight instead of rigid
   // durations. easeOut/easeInOut keep opacity and colour changes natural.
@@ -383,7 +427,7 @@
     reduced, springSamples, springEase, springLinear, keyframes, phase,
     SPRINGS, EASE, state, contentTransition, symbolEffect, slideIn, scaleIn,
     fadeOut, hero, pulse, setupScrollEdges,
-    windowIn, windowOut, routeZoom, bloomStagger, countUp
+    windowIn, windowOut, routeZoom, bloomStagger, countUp, rollNumber
   };
 
   if (typeof window !== 'undefined') {
