@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const WEB = path.join(process.cwd(), 'apps', 'web');
 const SITE = 'https://ecd.re-el.co.za';
-const VERSION = '202611343';
+const VERSION = '202611344';
 const OLD_VERSION = '202611319';
 const LAST_MODIFIED = '2026-12-13';
 

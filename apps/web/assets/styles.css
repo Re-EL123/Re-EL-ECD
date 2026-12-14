@@ -4769,8 +4769,11 @@ html[data-watermark]::after {
 }
 
 /* Topbar chrome never translates or squishes (see magnetic.js): a tap
-   must always land on the button it started on. */
-.topbar .btn-primary, .topbar .btn.is-pressed { transform: none; }
+   must always land on the button it started on. This must outrank the
+   generic .btn:hover lift and .btn:active squish above, both of which
+   can stick during a touch tap and move the target mid-press. */
+.topbar .btn-primary, .topbar .btn.is-pressed,
+.topbar .btn:hover:not(:disabled), .topbar .btn:active:not(:disabled) { transform: none; }
 
 /* Press state used by magnetic.js (combined with magnetic pull if present). */
 .btn.is-pressed, .mk-button.is-pressed { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.94); }

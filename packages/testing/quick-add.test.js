@@ -23,5 +23,5 @@ test('topbar chrome is exempt from magnetic pull and press squish', () => {
   const magnetic = read('apps/web/src/magnetic.js');
   assert.match(magnetic, /closest\('\.topbar'\)/);
   const css = read('apps/web/assets/styles.css');
-  assert.match(css, /\.topbar \.btn-primary, \.topbar \.btn\.is-pressed \{ transform: none; \}/);
+  assert.match(css, /\.topbar \.btn-primary, \.topbar \.btn\.is-pressed,\s*\.topbar \.btn:hover:not\(:disabled\), \.topbar \.btn:active:not\(:disabled\) \{ transform: none; \}/);
 });
