@@ -110,7 +110,8 @@
           Accept: 'application/json',
           'Idempotency-Key': record.idempotencyKey
         };
-        const csrf = cookie('reel_csrf');
+        const csrf = (window.ReelApp && ReelApp.session && ReelApp.session.csrfToken)
+          || (readSessionSnapshot() || {}).csrfToken || cookie('reel_csrf');
         if (csrf) headers['X-CSRF-Token'] = csrf;
         const org = (() => { try { return localStorage.getItem('reel.activeOrganisation') || ''; } catch (error) { return ''; } })();
         if (org) headers['X-Organisation-Id'] = org;
