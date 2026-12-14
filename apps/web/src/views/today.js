@@ -599,14 +599,15 @@
         '</svg>' +
         (isNight ? '<div class="scene-stars"></div>' : '') +
         '<div class="scene-fog-layer" aria-hidden="true"></div>' +
-        '<div class="scene-rain-layer" aria-hidden="true"></div>' +
+        '<canvas class="scene-rain-canvas" aria-hidden="true"></canvas>' +
         '<div class="scene-snow-layer" aria-hidden="true"></div>' +
         '<div class="scene-flash" aria-hidden="true"></div>' +
+        '<div class="scene-bolt-layer" aria-hidden="true"></div>' +
         '<div class="scene-orb ' + (isNight ? 'scene-moon' : 'scene-sun') + '" style="left:' + orbLeft + '%;bottom:' + orbBottom + '%"></div>' +
         '<div class="scene-veil"></div>';
       const live = timeline.some((b) => b.status === 'in_progress');
       let html = '<div class="card day-card today-hero" id="today-hero" data-phase="' + esc(tod.phase) + '">';
-      html += '<div class="day-scene" data-weather="' + esc(wxKind) + '" data-intensity="' + wxIntensity + '" style="--wind-factor:' + windFactor + ';--rain-dx:' + rainDx + 'px" role="img" aria-label="' + R.attr(tod.label + ', ' + (w ? w.label : place)) + '">';
+      html += '<div class="day-scene" data-weather="' + esc(wxKind) + '" data-intensity="' + wxIntensity + '" data-wind="' + windKmh + '" style="--wind-factor:' + windFactor + ';--rain-dx:' + rainDx + 'px" role="img" aria-label="' + R.attr(tod.label + ', ' + (w ? w.label : place)) + '">';
       html += scene;
       html += '<div class="scene-overlay">' +
         '<div class="scene-left">' +

@@ -4777,29 +4777,30 @@ html[data-watermark]::after {
    Kind and intensity come from data-weather / data-intensity set by
    renderDayScene from the live Open-Meteo code. Wind scales drift and
    rain slant via --wind-factor / --rain-dx inline variables. */
-.scene-rain-layer, .scene-snow-layer, .scene-fog-layer, .scene-flash {
+.scene-rain-canvas, .scene-snow-layer, .scene-fog-layer, .scene-flash, .scene-bolt-layer {
   position: absolute; inset: 0; pointer-events: none;
-  display: none;
 }
-.day-scene[data-weather="rain"] .scene-rain-layer,
-.day-scene[data-weather="drizzle"] .scene-rain-layer,
-.day-scene[data-weather="thunder"] .scene-rain-layer { display: block; }
-.scene-rain-layer {
-  opacity: .55;
-  background-image:
-    repeating-linear-gradient(104deg, transparent 0 13px, rgba(214,236,255,.5) 13px 14.5px, transparent 14.5px 25px),
-    repeating-linear-gradient(101deg, transparent 0 21px, rgba(214,236,255,.3) 21px 22px, transparent 22px 39px);
-  background-size: 170px 150px, 250px 210px;
-  animation: wxRain .6s linear infinite;
+.scene-rain-canvas { display: none; width: 100%; height: 100%; }
+.day-scene[data-weather="rain"] .scene-rain-canvas,
+.day-scene[data-weather="drizzle"] .scene-rain-canvas,
+.day-scene[data-weather="thunder"] .scene-rain-canvas { display: block; }
+/* Heavy rain gets a low mist veil so the far ridge softens like real rain. */
+.day-scene[data-weather="rain"][data-intensity="3"] .scene-fog-layer,
+.day-scene[data-weather="thunder"][data-intensity="3"] .scene-fog-layer { display: block; opacity: .3; }
+.scene-bolt-layer { overflow: hidden; opacity: 0; }
+.scene-bolt-layer.is-striking { animation: wxBolt .55s ease-out both; }
+.bolt-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bolt-svg polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.bolt-core { stroke: #fff; stroke-width: 2.4; filter: drop-shadow(0 0 5px rgba(190,220,255,.95)) drop-shadow(0 0 16px rgba(120,170,255,.75)); }
+.bolt-branch { stroke: rgba(220,238,255,.85); stroke-width: 1.2; }
+@keyframes wxBolt {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  22% { opacity: .18; }
+  34% { opacity: .85; }
+  58% { opacity: .25; }
+  100% { opacity: 0; }
 }
-.day-scene[data-weather="drizzle"] .scene-rain-layer { opacity: .4; background-size: 110px 100px, 170px 140px; animation-duration: .85s; }
-.day-scene[data-intensity="2"] .scene-rain-layer { opacity: .8; animation-duration: .5s; }
-.day-scene[data-intensity="3"] .scene-rain-layer { opacity: 1; animation-duration: .38s; }
-@keyframes wxRain {
-  from { background-position: 0 -150px, 0 -210px; }
-  to { background-position: var(--rain-dx, 10px) 150px, calc(var(--rain-dx, 10px) * 1.4) 210px; }
-}
-
 .day-scene[data-weather="snow"] .scene-snow-layer { display: block; }
 .scene-snow-layer {
   opacity: .75;
@@ -4831,12 +4832,18 @@ html[data-watermark]::after {
 .day-scene[data-intensity="2"] .scene-fog-layer { opacity: .95; }
 @keyframes wxFog { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
 
-.day-scene[data-weather="thunder"] .scene-flash { display: block; animation: wxFlash 7s linear infinite; }
-.day-scene[data-weather="thunder"][data-intensity="3"] .scene-flash { animation-duration: 4.2s; }
-@keyframes wxFlash {
-  0%, 100% { opacity: 0; }
-  3% { opacity: .5; } 6% { opacity: .06; } 9% { opacity: .38; } 13% { opacity: 0; }
-  46% { opacity: 0; } 49% { opacity: .32; } 53% { opacity: 0; }
+/* Sheet lightning is triggered by weather-scene.js, not a CSS loop. */
+.scene-flash.is-flashing { display: block; background: rgba(226,240,255,.75); animation: wxFlashOnce .55s ease-out both; }
+.scene-flash.is-distant {
+  display: block;
+  background: radial-gradient(75% 48% at 50% 102%, rgba(190,215,255,.6), transparent 72%);
+  animation: wxDistant 1.7s ease-out both;
+}
+@keyframes wxFlashOnce {
+  0% { opacity: 0; } 10% { opacity: .55; } 28% { opacity: .08; } 42% { opacity: .38; } 100% { opacity: 0; }
+}
+@keyframes wxDistant {
+  0% { opacity: 0; } 30% { opacity: .8; } 65% { opacity: .3; } 100% { opacity: 0; }
 }
 
 /* Sun, clouds and birds follow the reported conditions. */
@@ -4871,5 +4878,5 @@ html[data-watermark]::after {
 @keyframes wxSway { 0%, 100% { transform: rotate(-.6deg); } 50% { transform: rotate(.9deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene-rain-layer, .scene-snow-layer, .scene-fog-layer, .scene-flash, .grass { animation: none !important; }
+  .scene-rain-canvas, .scene-snow-layer, .scene-fog-layer, .scene-flash, .scene-bolt-layer, .grass { animation: none !important; }
 }

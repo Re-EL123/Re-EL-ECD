@@ -54,7 +54,9 @@ test('day scene carries weather kind, intensity and wind scaling', () => {
   assert.match(today, /data-intensity="' \+ wxIntensity/);
   assert.match(today, /--wind-factor:/);
   assert.match(today, /--rain-dx:/);
-  assert.match(today, /scene-rain-layer/);
+  assert.match(today, /scene-rain-canvas/);
+  assert.match(today, /scene-bolt-layer/);
+  assert.match(today, /data-wind=/);
   assert.match(today, /scene-snow-layer/);
   assert.match(today, /scene-fog-layer/);
   assert.match(today, /scene-flash/);
@@ -63,16 +65,40 @@ test('day scene carries weather kind, intensity and wind scaling', () => {
 
 test('weather layers render per kind and intensity, reduced-motion safe', () => {
   const css = read('apps/web/assets/styles.css');
-  assert.match(css, /@keyframes wxRain/);
   assert.match(css, /@keyframes wxSnow/);
   assert.match(css, /@keyframes wxFog/);
   assert.match(css, /@keyframes wxFlash/);
   assert.match(css, /@keyframes wxSway/);
-  assert.match(css, /data-weather="rain"\] \.scene-rain-layer/);
+  assert.match(css, /data-weather="rain"\] \.scene-rain-canvas/);
   assert.match(css, /data-weather="snow"\] \.scene-snow-layer/);
   assert.match(css, /data-weather="fog"\] \.scene-fog-layer/);
-  assert.match(css, /data-weather="thunder"\] \.scene-flash/);
-  assert.match(css, /data-intensity="3"\] \.scene-rain-layer \{ opacity: 1/);
+  assert.match(css, /\.scene-flash\.is-flashing/);
+  assert.match(css, /\.scene-flash\.is-distant/);
+  assert.match(css, /@keyframes wxBolt/);
   assert.match(css, /calc\(88s \/ var\(--wind-factor, 1\)\)/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.scene-rain-layer, \.scene-snow-layer/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.scene-rain-canvas, \.scene-snow-layer/);
+});
+
+test('canvas rain profiles scale by kind and intensity in a VM', () => {
+  const context = {
+    window: {}, document: { readyState: 'complete', addEventListener: () => {}, body: null, querySelectorAll: () => [] },
+    console, navigator: {}, location: { hostname: 'localhost' },
+    MutationObserver: class { observe() {} },
+    matchMedia: () => ({ matches: false })
+  };
+  context.window = context;
+  context.window.Reel = {};
+  context.addEventListener = () => {};
+  vm.createContext(context);
+  vm.runInContext(read('apps/web/src/weather-scene.js'), context, { filename: 'weather-scene.js' });
+  const profile = context.Reel.weatherScene.rainProfile;
+  assert.ok(profile('drizzle', 1).count < profile('rain', 1).count);
+  assert.ok(profile('rain', 1).count < profile('rain', 2).count);
+  assert.ok(profile('rain', 2).count < profile('rain', 3).count);
+  assert.ok(profile('rain', 3).speed > profile('rain', 1).speed);
+  assert.ok(profile('rain', 3).lenMax > profile('rain', 1).lenMax);
+  assert.ok(profile('thunder', 3).count >= 300);
+  const bolt = context.Reel.weatherScene.boltPath(400, 250, 200);
+  assert.ok(bolt.main.split(' ').length >= 8);
+  assert.ok(bolt.branches.length >= 1 && bolt.branches.length <= 3);
 });
