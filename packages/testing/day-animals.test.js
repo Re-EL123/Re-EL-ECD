@@ -53,7 +53,7 @@ test('waterhole ecosystem: lake, residents and small life are all present', () =
   assert.match(today, /id="lakeGrad"/);
   assert.match(today, /url\(#lakeGrad\)|lake-water/);
   for (const cls of ['an-hippo', 'an-croc', 'an-flamingo', 'an-duck', 'an-turtle', 'an-kingfisher', 'an-frog']) {
-    assert.match(today, new RegExp('animal ' + cls + '"'));
+    assert.match(today, new RegExp('animal ' + cls + '[ "]'));
   }
   assert.match(today, /class="ripple-ring"/);
   assert.match(today, /class="dragonfly|dart-a/);

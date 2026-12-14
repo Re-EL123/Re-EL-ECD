@@ -4616,6 +4616,67 @@ body.book-reading { overflow: hidden; }
   .wander-a, .wander-b, .wander-c, .butterfly, .reeds { animation: none !important; }
 }
 
+
+/* ---- Living ecosystem states (ecosystem.js) ---------------------------- */
+.day-scene.eco-live .wild-walk { animation: none; }
+.wild-walk.eco-still .leg, .wild-walk.eco-still .wild-gait { animation-play-state: paused; }
+.wild-walk.eco-grazing .an-neck { animation: ecoGrazeNeck 2.4s ease-in-out infinite; }
+@keyframes ecoGrazeNeck { 0%,100% { transform: rotate(34deg); } 25% { transform: rotate(40deg); } 50% { transform: rotate(36deg); } 75% { transform: rotate(41deg); } }
+.wild-walk.eco-grazing .an-trunk { animation: ecoTrunkReach 1.8s ease-in-out infinite; }
+@keyframes ecoTrunkReach { 0%,100% { transform: rotate(9deg); } 50% { transform: rotate(17deg); } }
+.wild-walk.eco-grazing .an-neckbob { animation: ecoPeck 1.1s ease-in-out infinite; }
+@keyframes ecoPeck { 0%,100% { transform: rotate(4deg) translateY(0); } 45% { transform: rotate(17deg) translateY(2.5px); } 70% { transform: rotate(10deg) translateY(1px); } }
+.wild-walk.eco-drinking .an-neck { animation: ecoDrinkNeck 3.6s ease-in-out infinite; }
+@keyframes ecoDrinkNeck { 0%,100% { transform: rotate(22deg); } 50% { transform: rotate(28deg); } }
+.wild-walk.eco-drinking .an-headbob { animation: ecoDrinkHead 3.6s ease-in-out infinite; }
+@keyframes ecoDrinkHead { 0%,100% { transform: rotate(13deg); } 50% { transform: rotate(19deg); } }
+.wild-walk.eco-drinking .an-trunk { animation: ecoTrunkDrink 2.8s ease-in-out infinite; }
+@keyframes ecoTrunkDrink { 0%,100% { transform: rotate(8deg); } 50% { transform: rotate(15deg); } }
+.wild-walk.eco-looking .an-neck { animation: ecoLookNeck 2.8s ease-in-out infinite; }
+@keyframes ecoLookNeck { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+.wild-walk.eco-looking .an-headbob { animation: ecoLookHead 2.8s ease-in-out infinite; }
+@keyframes ecoLookHead { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(6deg); } }
+.wild-walk.eco-looking .an-earf { animation-duration: 1.7s; }
+.wild-walk.eco-yawning .an-headbob { animation: ecoYawn 1.3s ease-in-out 1; }
+@keyframes ecoYawn { 0%,100% { transform: rotate(0deg) scale(1); } 45% { transform: rotate(12deg) scale(1.05); } }
+.wild-walk.eco-happy .wild-gait { animation: ecoHop .55s ease-out 2; }
+@keyframes ecoHop { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-7px); } }
+.wild-walk.eco-startle .wild-gait { animation: ecoStartle .5s ease-out 1; }
+@keyframes ecoStartle { 0% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-8px) rotate(-2deg); } 100% { transform: translateY(0) rotate(0deg); } }
+.scene-animals.eco-shivering .wild-gait { animation: ecoShiver .16s linear infinite; }
+@keyframes ecoShiver { 0%,100% { transform: translateX(-.7px); } 50% { transform: translateX(.7px); } }
+.day-scene .birds { transition: transform .9s ease-out; }
+.day-scene.eco-birds-scatter .birds { transform: translateY(-16px); }
+.plant-inner { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .8s ease-in-out; }
+.plant-blade { fill: none; stroke: #5d8a4a; stroke-width: 1.9; stroke-linecap: round; }
+.plant-blade2 { fill: none; stroke: #76a856; stroke-width: 1.9; stroke-linecap: round; }
+.plant-stem { fill: none; stroke: #7a5a3c; stroke-width: 2; stroke-linecap: round; }
+.plant-leaf { fill: #6d9a52; }
+.plant-leaf2 { fill: #83b364; }
+.plant-berry { fill: #c65b4e; }
+.plant-flower { fill: #f2a7c3; }
+.plant-centre { fill: #f7d774; }
+.plant-inner.eco-wiggle { animation: ecoWiggle .65s ease-in-out 1; }
+@keyframes ecoWiggle { 0%,100% { transform: rotate(0deg); } 25% { transform: rotate(-6deg); } 60% { transform: rotate(5deg); } }
+.eco-particle-heart { fill: #ef7aa0; }
+.eco-particle-petal { fill: #f6b8d0; }
+.eco-particle-spray { fill: #bfe6f2; }
+.eco-ripple { fill: none; stroke: rgba(230,247,252,.8); stroke-width: 1.3; transform-box: fill-box; transform-origin: center; animation: rippleOut 2.6s ease-out 1; }
+.bf-home { transition: transform 1.6s ease-in-out; }
+.an-buffalo.eco-headup .an-drink { animation: ecoHeadUp 3.2s ease-in-out infinite; }
+@keyframes ecoHeadUp { 0%,100% { transform: rotate(1deg); } 50% { transform: rotate(7deg); } }
+.an-hippo.eco-alert .bubble-up { animation-duration: .9s; }
+.an-hippo.eco-alert .an-headbob { animation-duration: 1.3s; }
+.an-croc.eco-alert .croc-tail { animation-duration: 2.2s; }
+.an-flamingo.eco-alert .an-headdip { animation-duration: 1.6s; }
+.an-duck.eco-alert .an-dabble { animation-duration: 1.4s; }
+.an-frog.eco-alert .frog-throat { animation-duration: .7s; }
+.an-turtle.eco-alert .turtle-head { animation: none; transform: translateX(-2.5px) scale(.85); }
+.an-kingfisher.eco-alert .kf-tail { animation-duration: 1.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .plant-inner.eco-wiggle, .eco-ripple { animation: none !important; }
+}
+
 /* ---- Interactive announcement calendar meta ----------------------------- */
 .ann-meta-btn {
   display: inline-flex; align-items: center; gap: 5px;
