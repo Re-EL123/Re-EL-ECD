@@ -82,7 +82,7 @@ test('recent animals carry oversized identifying features readable at scene scal
   assert.match(today, /translate\(150 122\) scale\(0\.98\)/);
   // Warthog: snout disc, taller mane, grand tusks.
   assert.match(today, /af-snout/);
-  assert.match(css, /\.an-warthog \.af-tusk \{ stroke-width: 2\.4; \}/);
+  assert.match(css, /\.an-warthog \.af-tusk \{ stroke-width: 3; \}/);
   // Ostrich: filled head, white-tipped wing feathers, knobbly knees.
   assert.match(today, /af-headskin/);
   assert.match(today, /af-feather/);
@@ -92,4 +92,27 @@ test('recent animals carry oversized identifying features readable at scene scal
   assert.match(css, /\.af-headskin \{ fill: var\(--neck/);
   // Silhouette outlines for the newest species.
   assert.match(css, /\.an-buffalo \.af-body, \.an-rhino \.af-body[^}]*stroke: rgba\(28,22,16,\.30\); stroke-width: \.9;/);
+});
+
+test('turtle, termite mound, weaver nest, butterflies and warthog read clearly', () => {
+  const today = read('apps/web/src/views/today.js');
+  const css = read('apps/web/assets/styles.css');
+  // Turtle: enlarged on the log with scute pattern, rim and a real head/neck.
+  assert.match(today, /translate\(-14 -7\) scale\(1\.9\)/);
+  assert.match(today, /turtle-head/);
+  assert.match(css, /\.an-turtle \{ --body:#5f7d3e;/);
+  // Termite mound: lumpy shaded cone, not a plain triangle.
+  assert.match(today, /termite-shade/);
+  assert.match(today, /C242 186 246 178 250 171/);
+  // Weaver nest: weave bands + hanging strands, entrance low at the side.
+  assert.match(today, /af-nestline/);
+  assert.match(css, /\.af-nestline \{ fill: none; stroke: #a37f42;/);
+  // Butterflies: two-lobe wings with spots, antennae, enlarged.
+  assert.match(today, /bfw-side/);
+  assert.match(today, /bf-ant/);
+  assert.match(today, /scale\(1\.5\)/);
+  assert.match(css, /\.bfw \{ stroke: rgba\(43,32,20,\.5\);/);
+  // Warthog: bigger overall with grander tusks.
+  assert.match(today, /translate\(250 186\) scale\(1\.28\)/);
+  assert.match(css, /\.an-warthog \.af-tusk \{ stroke-width: 3; \}/);
 });

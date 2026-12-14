@@ -14,7 +14,7 @@ test('authenticated app loads a dedicated background layer after the design syst
   const backgroundsIndex = html.indexOf('/assets/app-backgrounds.css?v=');
   assert.ok(stylesIndex > -1);
   assert.ok(backgroundsIndex > stylesIndex);
-  assert.match(html, /\/assets\/app-backgrounds\.css\?v=202611348/);
+  assert.match(html, /\/assets\/app-backgrounds\.css\?v=202611349/);
 });
 
 test('app backgrounds use the four recoloured brand SVGs in low-contrast layers', () => {
@@ -41,7 +41,7 @@ test('SafeGate screen opts into the app background layer', () => {
 
 test('app background assets are precached', () => {
   const precache = JSON.parse(read('apps/web/precache.json'));
-  assert.ok(precache.includes('/assets/app-backgrounds.css?v=202611348'));
+  assert.ok(precache.includes('/assets/app-backgrounds.css?v=202611349'));
   for (const name of ['brand-wave.svg', 'brand-blob-scatter.svg', 'brand-layered-waves.svg', 'brand-blob-scene.svg']) {
     assert.ok(precache.includes('/assets/backgrounds/' + name), name);
   }
