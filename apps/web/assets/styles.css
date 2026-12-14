@@ -4772,3 +4772,104 @@ html[data-watermark]::after {
 .btn.is-pressed, .mk-button.is-pressed { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.94); }
 .stat-card-link.is-pressed { transform: scale(.985); }
 .avatar-link.is-pressed, .avatar[data-person-name].is-pressed { transform: scale(.9); }
+
+/* --- Weather layers for the day scene ------------------------------------
+   Kind and intensity come from data-weather / data-intensity set by
+   renderDayScene from the live Open-Meteo code. Wind scales drift and
+   rain slant via --wind-factor / --rain-dx inline variables. */
+.scene-rain-layer, .scene-snow-layer, .scene-fog-layer, .scene-flash {
+  position: absolute; inset: 0; pointer-events: none;
+  display: none;
+}
+.day-scene[data-weather="rain"] .scene-rain-layer,
+.day-scene[data-weather="drizzle"] .scene-rain-layer,
+.day-scene[data-weather="thunder"] .scene-rain-layer { display: block; }
+.scene-rain-layer {
+  opacity: .55;
+  background-image:
+    repeating-linear-gradient(104deg, transparent 0 13px, rgba(214,236,255,.5) 13px 14.5px, transparent 14.5px 25px),
+    repeating-linear-gradient(101deg, transparent 0 21px, rgba(214,236,255,.3) 21px 22px, transparent 22px 39px);
+  background-size: 170px 150px, 250px 210px;
+  animation: wxRain .6s linear infinite;
+}
+.day-scene[data-weather="drizzle"] .scene-rain-layer { opacity: .4; background-size: 110px 100px, 170px 140px; animation-duration: .85s; }
+.day-scene[data-intensity="2"] .scene-rain-layer { opacity: .8; animation-duration: .5s; }
+.day-scene[data-intensity="3"] .scene-rain-layer { opacity: 1; animation-duration: .38s; }
+@keyframes wxRain {
+  from { background-position: 0 -150px, 0 -210px; }
+  to { background-position: var(--rain-dx, 10px) 150px, calc(var(--rain-dx, 10px) * 1.4) 210px; }
+}
+
+.day-scene[data-weather="snow"] .scene-snow-layer { display: block; }
+.scene-snow-layer {
+  opacity: .75;
+  background-image:
+    radial-gradient(2px 2px at 22px 34px, #fff 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 70px 90px, #fff 45%, transparent 55%),
+    radial-gradient(2.6px 2.6px at 130px 22px, #fff 45%, transparent 55%),
+    radial-gradient(1.8px 1.8px at 175px 120px, #fff 45%, transparent 55%);
+  background-size: 210px 190px;
+  animation: wxSnow 9s linear infinite;
+}
+.day-scene[data-intensity="1"] .scene-snow-layer { opacity: .45; background-size: 280px 250px; animation-duration: 13s; }
+.day-scene[data-intensity="3"] .scene-snow-layer { opacity: 1; background-size: 150px 140px; animation-duration: 6.5s; }
+@keyframes wxSnow {
+  0% { background-position: 0 -190px; }
+  50% { background-position: 26px 0; }
+  100% { background-position: 0 190px; }
+}
+
+.day-scene[data-weather="fog"] .scene-fog-layer { display: block; }
+.scene-fog-layer {
+  opacity: .65;
+  background:
+    radial-gradient(60% 34% at 30% 82%, rgba(235,242,244,.85), transparent 70%),
+    radial-gradient(55% 30% at 72% 70%, rgba(235,242,244,.7), transparent 70%),
+    linear-gradient(180deg, rgba(235,242,244,.25), rgba(235,242,244,.55) 58%, rgba(235,242,244,.8));
+  animation: wxFog 11s ease-in-out infinite alternate;
+}
+.day-scene[data-intensity="2"] .scene-fog-layer { opacity: .95; }
+@keyframes wxFog { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+
+.day-scene[data-weather="thunder"] .scene-flash { display: block; animation: wxFlash 7s linear infinite; }
+.day-scene[data-weather="thunder"][data-intensity="3"] .scene-flash { animation-duration: 4.2s; }
+@keyframes wxFlash {
+  0%, 100% { opacity: 0; }
+  3% { opacity: .5; } 6% { opacity: .06; } 9% { opacity: .38; } 13% { opacity: 0; }
+  46% { opacity: 0; } 49% { opacity: .32; } 53% { opacity: 0; }
+}
+
+/* Sun, clouds and birds follow the reported conditions. */
+.day-scene[data-weather="cloudy"][data-intensity="1"] .scene-sun { opacity: .82; }
+.day-scene[data-weather="cloudy"][data-intensity="2"] .scene-sun,
+.day-scene[data-weather="drizzle"] .scene-sun,
+.day-scene[data-weather="rain"] .scene-sun,
+.day-scene[data-weather="snow"] .scene-sun,
+.day-scene[data-weather="thunder"] .scene-sun,
+.day-scene[data-weather="fog"] .scene-sun { opacity: 0; }
+.day-scene[data-weather="cloudy"][data-intensity="2"] .birds,
+.day-scene[data-weather="cloudy"][data-intensity="3"] .birds,
+.day-scene[data-weather="drizzle"] .birds,
+.day-scene[data-weather="rain"] .birds,
+.day-scene[data-weather="snow"] .birds,
+.day-scene[data-weather="thunder"] .birds,
+.day-scene[data-weather="fog"] .birds { display: none; }
+.day-scene[data-weather="clear"][data-intensity="0"] .cu2,
+.day-scene[data-weather="clear"][data-intensity="0"] .cu3 { opacity: .35; }
+.day-scene[data-weather="overcast"] { --cloud: #93a7b4; --cloud-op: 1; }
+.day-scene[data-weather="cloudy"][data-intensity="3"] { --cloud: #93a7b4; --cloud-op: 1; }
+.day-card[data-phase="night"] .day-scene[data-weather="cloudy"][data-intensity="3"] { --cloud: #3a4a5e; --cloud-op: .8; }
+.day-scene[data-weather="snow"] { --meadow-bot: #cfdde6; --ridge-near: #a9c0cf; }
+.day-card[data-phase="night"] .day-scene[data-weather="snow"] { --meadow-bot: #5f7484; --ridge-near: #46596a; }
+.day-scene[data-weather="fog"] .scene-horizon { opacity: .25; }
+
+/* Wind: clouds hurry, grass sways. */
+.clouduse { animation-duration: calc(88s / var(--wind-factor, 1)); }
+.clouduse.cu2 { animation-duration: calc(118s / var(--wind-factor, 1)); }
+.clouduse.cu3 { animation-duration: calc(102s / var(--wind-factor, 1)); }
+.grass { transform-box: fill-box; transform-origin: 50% 100%; animation: wxSway calc(3.4s / var(--wind-factor, 1)) ease-in-out infinite; }
+@keyframes wxSway { 0%, 100% { transform: rotate(-.6deg); } 50% { transform: rotate(.9deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-rain-layer, .scene-snow-layer, .scene-fog-layer, .scene-flash, .grass { animation: none !important; }
+}

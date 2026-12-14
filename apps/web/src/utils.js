@@ -957,6 +957,23 @@
     99: { label: 'Thunderstorm', icon: 'cloud-lightning' }
   };
 
+  // kind + intensity (0-3) per WMO code, for scene rendering. Intensity is
+  // the code's own severity grading from Open-Meteo's weather codes.
+  const WEATHER_KINDS = {
+    0: ['clear', 0], 1: ['cloudy', 1], 2: ['cloudy', 2], 3: ['cloudy', 3],
+    45: ['fog', 1], 48: ['fog', 2],
+    51: ['drizzle', 1], 53: ['drizzle', 2], 55: ['drizzle', 3], 56: ['drizzle', 2], 57: ['drizzle', 2],
+    61: ['rain', 1], 63: ['rain', 2], 65: ['rain', 3], 66: ['rain', 2], 67: ['rain', 2],
+    71: ['snow', 1], 73: ['snow', 2], 75: ['snow', 3], 77: ['snow', 1],
+    80: ['rain', 1], 81: ['rain', 2], 82: ['rain', 3],
+    85: ['snow', 2], 86: ['snow', 3],
+    95: ['thunder', 2], 96: ['thunder', 3], 99: ['thunder', 3]
+  };
+  function weatherKindForCode(code) {
+    const hit = WEATHER_KINDS[Number(code)];
+    return hit ? { kind: hit[0], intensity: hit[1] } : { kind: 'cloudy', intensity: 2 };
+  }
+
   function readLocalJson(key, fallback) {
     try {
       const raw = window.localStorage.getItem(key);
@@ -1036,17 +1053,18 @@
         approximate = true; // never claim a township's weather came from its own coordinates
       }
       const cache = readLocalJson(WEATHER_CACHE_KEY, null);
-      if (cache && cache.coords && cache.data && cache.coords.lat === coords.lat && cache.coords.lon === coords.lon
+      if (cache && cache.coords && cache.data && cache.data.kind && cache.coords.lat === coords.lat && cache.coords.lon === coords.lon
         && Date.now() - cache.t < 30 * 60000) {
         return Object.assign({}, cache.data, { city: cache.data.city || city });
       }
       const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + coords.lat + '&longitude=' + coords.lon +
-        '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
+        '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation,is_day' +
         '&daily=temperature_2m_max,temperature_2m_min,weather_code,uv_index_max,precipitation_probability_max,sunrise,sunset' +
         '&forecast_days=1&timezone=auto';
       const raw = await weatherFetchJson(url, 5000);
       if (!raw || !raw.current || !raw.daily) return null;
       const code = WEATHER_CODES[raw.current.weather_code] || { label: 'Weather', icon: 'cloud' };
+      const kindInfo = weatherKindForCode(raw.current.weather_code);
       const isDay = raw.current.is_day !== 0;
       const data = {
         city: city || coords.city || null,
@@ -1055,6 +1073,11 @@
         feels: Math.round(raw.current.apparent_temperature),
         humidity: raw.current.relative_humidity_2m,
         wind: Math.round(raw.current.wind_speed_10m),
+        gusts: Number.isFinite(raw.current.wind_gusts_10m) ? Math.round(raw.current.wind_gusts_10m) : null,
+        precipitation: Number.isFinite(raw.current.precipitation) ? raw.current.precipitation : null,
+        weatherCode: raw.current.weather_code,
+        kind: kindInfo.kind,
+        intensity: kindInfo.intensity,
         isDay,
         label: code.label,
         icon: isDay ? (code.icon || 'cloud') : (code.night || code.icon || 'cloud-moon'),
@@ -1072,7 +1095,7 @@
     }
   }
 
-  Reel.weather = { load: weatherLoad, defaultCoords: weatherDefaultCoords, townshipNames: weatherTownshipNames };
+  Reel.weather = { load: weatherLoad, defaultCoords: weatherDefaultCoords, townshipNames: weatherTownshipNames, kindForCode: weatherKindForCode, kinds: WEATHER_KINDS };
 
   function mediaList(value) {
     if (Array.isArray(value)) return value.filter(Boolean);

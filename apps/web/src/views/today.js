@@ -439,6 +439,23 @@
       const orbLeft = (6 + frac * 82).toFixed(1);
       const orbBottom = (14 + Math.sin(frac * Math.PI) * 46).toFixed(1);
       const isNight = tod.phase === 'night';
+      // Weather kind/intensity drive the scene layers (rain, snow, fog,
+      // thunder, cloud cover, sun dimming). Legacy cached weather without a
+      // kind falls back to its label.
+      const wxKind = (w && w.kind) || (() => {
+        const label = String((w && w.label) || '').toLowerCase();
+        if (/thunder/.test(label)) return 'thunder';
+        if (/snow/.test(label)) return 'snow';
+        if (/fog/.test(label)) return 'fog';
+        if (/drizzle/.test(label)) return 'drizzle';
+        if (/rain|shower/.test(label)) return 'rain';
+        if (/overcast|cloud/.test(label)) return 'cloudy';
+        return 'clear';
+      })();
+      const wxIntensity = w && Number.isFinite(w.intensity) ? Math.max(0, Math.min(3, w.intensity)) : (wxKind === 'cloudy' ? 2 : wxKind === 'clear' ? 0 : 1);
+      const windKmh = w ? Math.max(Number(w.wind) || 0, Number(w.gusts) || 0) : 0;
+      const windFactor = windKmh < 10 ? 0.6 : windKmh < 20 ? 1 : windKmh < 35 ? 1.6 : 2.2;
+      const rainDx = windKmh < 10 ? 6 : windKmh < 20 ? 14 : windKmh < 35 ? 26 : 40;
 
       const info = [];
       info.push({
@@ -451,7 +468,7 @@
         if (!isNight && w.sunset) {
           info.push({
             key: 'outdoor', icon: 'sun', tone: 'sun', label: 'Outdoor play window',
-            value: 'until ' + esc(String(w.sunset).slice(-5)) + ' · UV ' + (w.uv === null ? ', ' : R.number(w.uv)) + ' · ' + R.number(w.wind || 0) + ' km/h wind'
+            value: 'until ' + esc(String(w.sunset).slice(-5)) + ' · UV ' + (w.uv === null ? ', ' : R.number(w.uv)) + ' · ' + R.number(w.wind || 0) + ' km/h wind' + (Number(w.gusts) > Number(w.wind || 0) + 10 ? ' · gusts ' + R.number(w.gusts) : '') + (Number(w.precipitation) > 0 ? ' · ' + w.precipitation + ' mm/hr rain' : '')
           });
         } else {
           info.push({
@@ -581,11 +598,15 @@
           '<use href="#cloud" class="clouduse cu3" x="770" y="30"/>' +
         '</svg>' +
         (isNight ? '<div class="scene-stars"></div>' : '') +
+        '<div class="scene-fog-layer" aria-hidden="true"></div>' +
+        '<div class="scene-rain-layer" aria-hidden="true"></div>' +
+        '<div class="scene-snow-layer" aria-hidden="true"></div>' +
+        '<div class="scene-flash" aria-hidden="true"></div>' +
         '<div class="scene-orb ' + (isNight ? 'scene-moon' : 'scene-sun') + '" style="left:' + orbLeft + '%;bottom:' + orbBottom + '%"></div>' +
         '<div class="scene-veil"></div>';
       const live = timeline.some((b) => b.status === 'in_progress');
       let html = '<div class="card day-card today-hero" id="today-hero" data-phase="' + esc(tod.phase) + '">';
-      html += '<div class="day-scene" role="img" aria-label="' + R.attr(tod.label + ', ' + (w ? w.label : place)) + '">';
+      html += '<div class="day-scene" data-weather="' + esc(wxKind) + '" data-intensity="' + wxIntensity + '" style="--wind-factor:' + windFactor + ';--rain-dx:' + rainDx + 'px" role="img" aria-label="' + R.attr(tod.label + ', ' + (w ? w.label : place)) + '">';
       html += scene;
       html += '<div class="scene-overlay">' +
         '<div class="scene-left">' +
