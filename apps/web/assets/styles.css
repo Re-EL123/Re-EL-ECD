@@ -3252,41 +3252,41 @@ a:focus-visible, input:focus-visible, select:focus-visible {
   .rhyme-card .btn, .rhyme-no-audio .btn, .rhyme-manage .btn, .reader-tools .btn { min-height: 44px; }
   .rhyme-filter-label { flex-basis: 100%; }
 
-  /* The transport becomes a compact three-row grid so every control keeps a
-     comfortable thumb target and the bar never overflows a phone viewport. */
+  /* Two-row transport: title gets a full row, transport and seek share the
+     second. At 390px the title column is ~200px instead of ~99px. */
   .rhyme-now-playing {
-    left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    width: auto; transform: none; display: grid; gap: 6px 4px; padding: 9px 10px;
-    grid-template-columns: auto auto auto minmax(0, 1fr) auto auto auto auto;
+    left: 8px; right: 8px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto; transform: none; display: grid; gap: 4px 4px; padding: 9px 10px;
+    grid-template-columns: 36px 40px 36px minmax(0, 1fr) 36px 36px 36px;
     grid-template-areas:
-      "prev play next meta meta queue read close"
-      "seek seek seek seek seek loop time time";
+      "meta meta meta meta queue read close"
+      "prev play next seek loop time time";
   }
   @keyframes npUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   .rhyme-now-playing [data-np="prev"] { grid-area: prev; }
   .rhyme-now-playing [data-np="toggle"] { grid-area: play; }
   .rhyme-now-playing [data-np="next"] { grid-area: next; }
-  .rhyme-now-playing .np-meta { grid-area: meta; min-width: 0; max-width: none; }
+  .rhyme-now-playing .np-meta { grid-area: meta; min-width: 0; max-width: none; align-self: center; }
   .rhyme-now-playing [data-np="queue"] { grid-area: queue; }
   .rhyme-now-playing [data-np="read"] { grid-area: read; }
   .rhyme-now-playing .np-close { grid-area: close; margin-left: 0; }
-  .rhyme-now-playing .np-seek { grid-area: seek; width: 100%; min-width: 0; }
-  .rhyme-now-playing .np-time { grid-area: time; }
+  .rhyme-now-playing .np-seek { grid-area: seek; width: 100%; min-width: 0; min-height: 28px; }
+  .rhyme-now-playing .np-time { grid-area: time; align-self: center; }
   .rhyme-now-playing [data-np="loop"] { grid-area: loop; }
   .rhyme-now-playing .np-volume { display: none; }
   /* Continue floats above the compact bar instead of adding a third empty row. */
   .rhyme-now-playing .np-continue {
-    position: absolute; left: 8px; right: 8px; top: -46px; width: auto; min-height: 40px;
+    position: absolute; left: 8px; right: 8px; top: -48px; width: auto; min-height: 40px;
     box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .45);
   }
 
-  .np-icon { width: 34px; height: 34px; }
+  .np-icon { width: 36px; height: 36px; }
   .np-play { width: 40px; height: 40px; }
   /* Extend the tap area to ~44px without growing the visual controls. */
   .np-icon, .np-play { position: relative; }
-  .np-icon::after, .np-play::after { content: ''; position: absolute; inset: -5px; }
+  .np-icon::after, .np-play::after { content: ''; position: absolute; inset: -4px; }
   .np-meta { min-width: 0; }
-  .np-title { font-size: .8rem; }
+  .np-title { font-size: .82rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .np-sub { display: none; }
 
   .rhyme-queue-panel { right: 8px; left: 8px; bottom: calc(112px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 46vh; }
@@ -4697,4 +4697,23 @@ html[data-watermark]::after {
 @media (max-width: 720px) {
   .skel-row { grid-template-columns: 28px minmax(0,1fr) minmax(0,.8fr); }
   .skel-row b:last-child { display: none; }
+}
+
+/* Very narrow phones: three rows so the title, seek and time all fit. */
+@media (max-width: 400px) {
+  .rhyme-now-playing {
+    grid-template-areas:
+      "meta meta meta meta queue read close"
+      "prev play next seek seek time time";
+  }
+  .rhyme-now-playing [data-np="loop"] { display: none; }
+  .rhyme-now-playing .np-time { font-size: .68rem; }
+  .rhyme-queue-panel { bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important; }
+  .rhyme-reader-backdrop { padding: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .rhyme-reader { width: 100%; max-height: calc(100dvh - 16px - env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Mobile queue panel sits above the two-row bar. */
+@media (max-width: 680px) {
+  .rhyme-queue-panel { bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
 }

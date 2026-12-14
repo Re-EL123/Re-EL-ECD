@@ -115,8 +115,8 @@ test('SPA shell is duplicated for /app while shared assets keep one version', ()
   const marketing = read('apps/web/index.html');
   assert.equal(appRoot.split('\n').length, appDir.split('\n').length);
   assert.match(appRoot, /<main class="main" id="main-content">/);
-  assert.match(appDir, /src\/app\.js\?v=202611334/);
-  assert.match(marketing, /\/assets\/marketing\.css\?v=202611334/);
+  assert.match(appDir, /src\/app\.js\?v=202611335/);
+  assert.match(marketing, /\/assets\/marketing\.css\?v=202611335/);
   assert.ok(!marketing.includes('v=202611319'));
   const precache = JSON.parse(read('apps/web/precache.json'));
   assert.ok(precache.includes('/app/'));
@@ -172,7 +172,7 @@ test('homepage features use an accessible orbit deck with all feature copy', () 
   const shell = home;
   const source = read('apps/web/assets/orbit-deck.js');
   const styles = read('apps/web/assets/marketing.css');
-  assert.match(shell, /src="\/assets\/orbit-deck\.js\?v=202611334"/);
+  assert.match(shell, /src="\/assets\/orbit-deck\.js\?v=202611335"/);
   assert.match(home, /data-orbit-deck/);
   assert.match(home, /data-orbit-stage/);
   assert.match(home, /data-orbit-prev/);
