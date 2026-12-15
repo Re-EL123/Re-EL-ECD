@@ -55,6 +55,10 @@ test('api module registers admin CRUD, stats, delivery and tracking routes', () 
   assert.ok(mod.indexOf('/platform/ads/stats/overview') < mod.indexOf('/platform/ads/:id/stats'), 'overview route must be registered before :id routes');
   assert.match(mod, /platform\.ads\.manage/);
   assert.match(mod, /recordAudit/);
+  // CamelCase result aliases must be quoted or Postgres folds them lowercase.
+  assert.match(mod, /AS "uniqueUsers"/);
+  assert.match(mod, /AS "uniqueOrgs"/);
+  assert.match(mod, /AS "videoPlays"/);
   const index = read('apps/api/src/modules/index.js');
   assert.match(index, /require\('\.\/ads'\)/);
   const permissions = read('packages/auth/permissions.js');

@@ -39,10 +39,10 @@ async function withTotals(db, rows) {
        COUNT(*) FILTER (WHERE event_type = 'impression')::int AS impressions,
        COUNT(*) FILTER (WHERE event_type = 'click')::int AS clicks,
        COUNT(*) FILTER (WHERE event_type = 'dismiss')::int AS dismissals,
-       COUNT(*) FILTER (WHERE event_type = 'video_play')::int AS videoPlays,
-       COUNT(*) FILTER (WHERE event_type = 'video_complete')::int AS videoCompletes,
-       COUNT(DISTINCT user_id) FILTER (WHERE event_type = 'impression')::int AS uniqueUsers,
-       COUNT(DISTINCT organisation_id) FILTER (WHERE event_type = 'impression')::int AS uniqueOrgs
+       COUNT(*) FILTER (WHERE event_type = 'video_play')::int AS "videoPlays",
+       COUNT(*) FILTER (WHERE event_type = 'video_complete')::int AS "videoCompletes",
+       COUNT(DISTINCT user_id) FILTER (WHERE event_type = 'impression')::int AS "uniqueUsers",
+       COUNT(DISTINCT organisation_id) FILTER (WHERE event_type = 'impression')::int AS "uniqueOrgs"
      FROM ad_events WHERE ad_id = ANY($1::uuid[]) GROUP BY ad_id`, [ids]
   );
   const byId = {};
@@ -86,10 +86,10 @@ function register(router) {
          COUNT(*) FILTER (WHERE event_type = 'impression')::int AS impressions,
          COUNT(*) FILTER (WHERE event_type = 'click')::int AS clicks,
          COUNT(*) FILTER (WHERE event_type = 'dismiss')::int AS dismissals,
-         COUNT(*) FILTER (WHERE event_type = 'video_play')::int AS videoPlays,
-         COUNT(*) FILTER (WHERE event_type = 'video_complete')::int AS videoCompletes,
-         COUNT(DISTINCT user_id) FILTER (WHERE event_type = 'impression')::int AS uniqueUsers,
-         COUNT(DISTINCT ad_id) FILTER (WHERE event_type = 'impression')::int AS adsInUse
+         COUNT(*) FILTER (WHERE event_type = 'video_play')::int AS "videoPlays",
+         COUNT(*) FILTER (WHERE event_type = 'video_complete')::int AS "videoCompletes",
+         COUNT(DISTINCT user_id) FILTER (WHERE event_type = 'impression')::int AS "uniqueUsers",
+         COUNT(DISTINCT ad_id) FILTER (WHERE event_type = 'impression')::int AS "adsInUse"
        FROM ad_events WHERE created_at >= now() - ($1::int * INTERVAL '1 day')`, [days]
     );
     const byKind = await ctx.db.many(
