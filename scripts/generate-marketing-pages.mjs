@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const WEB = path.join(process.cwd(), 'apps', 'web');
 const SITE = 'https://ecd.re-el.co.za';
-const VERSION = '202611351';
+const VERSION = '202611352';
 const OLD_VERSION = '202611319';
 const LAST_MODIFIED = '2026-12-13';
 
@@ -132,6 +132,7 @@ function shell(page, body) {
     '<script src="/config.js" defer></script>\n' +
     '<script src="/vendor/lucide.min.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/vendor/gsap.min.js?v=' + VERSION + '" defer></script>\n' +
+    '<script src="/src/cookie-consent.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/src/analytics.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/src/magnetic.js?v=' + VERSION + '" defer></script>\n' +
     '<script src="/assets/marketing.js?v=' + VERSION + '" defer></script>\n' +
@@ -168,7 +169,7 @@ function footer() {
     '<p>Early Childhood, Elevated. ECD management software built for South African early childhood development centres.</p></div>' +
     '<div><h3>Product</h3><a href="/features/safegate/">SafeGate</a><a href="/features/learner-management/">Learners</a><a href="/features/attendance/">Attendance</a><a href="/features/curriculum/">Curriculum</a><a href="/features/parent-communication/">Parents</a><a href="/features/financial-management/">Finance</a><a href="/features/website-builder/">Websites</a><a href="/ecd-app/">ECD app</a><a href="/ecd-management-app/">ECD management app</a><a href="/child-management-app/">Child management app</a><a href="/teaching-app/">Teaching app</a><a href="/nursery-rhymes-app/">Nursery rhymes app</a></div>' +
     '<div><h3>Company</h3><a href="/about/">About</a><a href="/pricing/">Pricing</a><a href="/contact/">Contact</a><a href="/resources/">Resources</a></div>' +
-    '<div><h3>Legal</h3><a href="/app/#/legal/terms">Terms</a><a href="/app/#/legal/privacy">Privacy</a><a href="/app/#/legal/cookies">Cookies</a><a href="/app/#/legal/security">Security and anti-scam</a><a href="/app/#/legal/safeguarding-disclaimer">Safeguarding disclaimer</a></div>' +
+    '<div><h3>Legal</h3><a href="/app/#/legal/terms">Terms</a><a href="/app/#/legal/privacy">Privacy</a><a href="/app/#/legal/cookies">Cookies</a><a href="/app/#/legal/security">Security and anti-scam</a><a href="/app/#/legal/safeguarding-disclaimer">Safeguarding disclaimer</a><button type="button" data-cookie-settings>Cookie settings</button></div>' +
     '</div><div class="mk-container mk-footer-note">Using Re-EL ECD does not register an ECD centre or certify legal compliance. South African government ECD registration is a separate process. SafeGate supports verification workflows and does not replace staff supervision.</div></footer>';
 }
 

@@ -625,7 +625,7 @@
         const stored = (() => { try { return localStorage.getItem('reel.activeOrganisation'); } catch { return null; } })();
         const candidate = payload.memberships.find((m) => m.organisation.id === stored);
         this.activeOrganisationId = (candidate && candidate.organisation.id) || payload.activeOrganisationId || (payload.memberships[0] && payload.memberships[0].organisation.id) || null;
-        try { if (this.activeOrganisationId) localStorage.setItem('reel.activeOrganisation', this.activeOrganisationId); } catch { /* ignore */ }
+        try { if (this.activeOrganisationId && (!window.ReelCookieConsent || ReelCookieConsent.functionalAllowed())) localStorage.setItem('reel.activeOrganisation', this.activeOrganisationId); } catch { /* ignore */ }
         if (Reel.applyTheme) Reel.applyTheme(this.organisationTheme);
         if (!this.platformBrand) this.loadPlatformBranding();
         if (!this.offlineMode && window.Reel && Reel.sync) Reel.sync.saveSessionSnapshot(payload, this.activeOrganisationId);
@@ -871,7 +871,7 @@
         this.activeOrganisationId = id;
         // Offline packs are scoped to the previous centre, never carry them over.
         if (Reel.offline) Reel.offline.wipe().catch(() => null);
-        try { localStorage.setItem('reel.activeOrganisation', id); } catch { /* ignore */ }
+        try { if (!window.ReelCookieConsent || ReelCookieConsent.functionalAllowed()) localStorage.setItem('reel.activeOrganisation', id); } catch { /* ignore */ }
         if (Reel.applyTheme) Reel.applyTheme(this.organisationTheme);
         const target = this.isPlatformAdmin ? '/platform/overview' : (this.isParentOnly ? '/parent/overview' : '/app/today');
         if (this.area === 'platform' && !this.isPlatformAdmin) location.hash = target;
@@ -2280,7 +2280,7 @@
         }
         this.sidebarCollapsed = !this.sidebarCollapsed;
         this.navFlyout = null;
-        try { localStorage.setItem('reel.sidebar', this.sidebarCollapsed ? 'collapsed' : 'expanded'); } catch { /* ignore */ }
+        try { if (!window.ReelCookieConsent || ReelCookieConsent.functionalAllowed()) localStorage.setItem('reel.sidebar', this.sidebarCollapsed ? 'collapsed' : 'expanded'); } catch { /* ignore */ }
         this.refreshIcons();
       },
 
@@ -2449,7 +2449,7 @@
         this.theme = this.theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = this.theme;
         if (Reel.applyTheme) Reel.applyTheme(this.organisationTheme);
-        try { localStorage.setItem('reel.theme', this.theme); } catch { /* ignore */ }
+        try { if (!window.ReelCookieConsent || ReelCookieConsent.functionalAllowed()) localStorage.setItem('reel.theme', this.theme); } catch { /* ignore */ }
         this.mountCharts();
       },
 
@@ -2460,7 +2460,7 @@
       toggleDensity() {
         this.density = this.density === 'compact' ? 'comfortable' : 'compact';
         document.documentElement.dataset.density = this.density;
-        try { localStorage.setItem('reel.density', this.density); } catch { /* ignore */ }
+        try { if (!window.ReelCookieConsent || ReelCookieConsent.functionalAllowed()) localStorage.setItem('reel.density', this.density); } catch { /* ignore */ }
         this.toast(this.density === 'compact' ? 'Compact spacing on.' : 'Comfortable spacing on.');
       },
 

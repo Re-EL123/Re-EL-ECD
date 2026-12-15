@@ -69,6 +69,7 @@
 
   async function cacheResponse(path, data) {
     try {
+      if (window.ReelCookieConsent && !ReelCookieConsent.functionalAllowed()) return false;
       if (!cacheable(path) || data === undefined) return false;
       await store().put('responses', keyFor(path), { data, savedAt: new Date().toISOString(), path: String(path) });
       return true;

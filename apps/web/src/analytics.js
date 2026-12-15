@@ -79,6 +79,9 @@
   }
 
   function showBanner() {
+    // The cookie consent banner (ReelCookieConsent) owns consent choices
+    // where it is loaded; this older analytics-only banner is the fallback.
+    if (window.ReelCookieConsent) return;
     if (!measurementId || state.consent || document.getElementById('reel-analytics-banner')) return;
     const banner = document.createElement('div');
     banner.id = 'reel-analytics-banner';
