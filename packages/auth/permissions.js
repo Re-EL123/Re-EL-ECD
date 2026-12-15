@@ -11,6 +11,7 @@ const PERMISSION_KEYS = [
   'platform.subscriptions.read', 'platform.subscriptions.manage',
   'platform.audit.read', 'platform.health.read', 'platform.support.manage',
   'platform.settings.manage', 'platform.features.manage', 'platform.impersonate.manage',
+  'platform.ads.manage',
   // Organisation
   'organisation.read.daycare', 'organisation.update.daycare', 'organisation.settings.manage',
   'branches.read.daycare', 'branches.manage.daycare',

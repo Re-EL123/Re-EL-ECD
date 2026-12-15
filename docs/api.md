@@ -13,7 +13,7 @@ Every protected request is scoped by the `X-Organisation-Id` header (or the
 `organisationId` query parameter). Membership and permissions are resolved
 server-side; a client cannot widen its scope by changing headers.
 
-Generated from the router: **524 routes** across 33 modules.
+Generated from the router: **533 routes** across 34 modules.
 
 ## Access
 
@@ -50,6 +50,13 @@ Generated from the router: **524 routes** across 33 modules.
 | POST | `/admissions/enquiries/:id/convert` | admissions.manage.daycare |
 | POST | `/admissions/enquiries/bulk` | admissions.manage.daycare |
 | GET | `/admissions/overview` | admissions.read.daycare |
+
+## Ads
+
+| Method | Path | Access |
+| --- | --- | --- |
+| POST | `/ads/:id/events` | organisation.read.daycare OR media.read.daycare OR curriculum.read.daycare OR attendance.read.assigned OR staff.read.daycare OR finance.read.daycare OR admissions.read.daycare OR learners.read.assigned OR parent.read.own OR platform.organisations.read |
+| GET | `/ads/serve` | organisation.read.daycare OR media.read.daycare OR curriculum.read.daycare OR attendance.read.assigned OR staff.read.daycare OR finance.read.daycare OR admissions.read.daycare OR learners.read.assigned OR parent.read.own OR platform.organisations.read |
 
 ## Announcements
 
@@ -616,6 +623,13 @@ Generated from the router: **524 routes** across 33 modules.
 
 | Method | Path | Access |
 | --- | --- | --- |
+| GET | `/platform/ads` | Platform only · platform.ads.manage |
+| POST | `/platform/ads` | Platform only · platform.ads.manage |
+| DELETE | `/platform/ads/:id` | Platform only · platform.ads.manage |
+| PATCH | `/platform/ads/:id` | Platform only · platform.ads.manage |
+| POST | `/platform/ads/:id/duplicate` | Platform only · platform.ads.manage |
+| GET | `/platform/ads/:id/stats` | Platform only · platform.ads.manage |
+| GET | `/platform/ads/stats/overview` | Platform only · platform.ads.manage |
 | GET | `/platform/audit-events` | Platform only · platform.audit.read |
 | GET | `/platform/backups` | Platform only · platform.health.read |
 | POST | `/platform/broadcast` | Platform only · platform.organisations.manage |

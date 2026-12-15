@@ -33,7 +33,8 @@ const modules = [
   require('./corrections'),
   require('./telemetry'),
   require('./data-exports'),
-  require('./backups')
+  require('./backups'),
+  require('./ads')
 ];
 
 function register(router) {

@@ -51,6 +51,7 @@
     route('/platform/item-analysis', 'platform', 'platformItemAnalysis', 'platform.organisations.read', 'Item analysis'),
     route('/platform/audit', 'platform', 'platformAudit', 'platform.audit.read', 'Platform audit'),
     route('/platform/fraud-alerts', 'platform', 'platformFraud', 'platform.audit.read', 'Fraud monitoring'),
+    route('/platform/ads', 'platform', 'platformAds', 'platform.ads.manage', 'Ads'),
     route('/platform/health', 'platform', 'platformHealth', 'platform.health.read', 'System health'),
     route('/platform/diagnostics', 'platform', 'platformDiagnostics', 'platform.health.read', 'Diagnostics'),
     route('/platform/settings', 'platform', 'platformSettings', 'platform.organisations.read', 'Platform settings'),
@@ -148,6 +149,7 @@
       { label: 'Governance', items: [
         { path: '/platform/audit', label: 'Audit explorer', icon: 'scroll-text', permission: 'platform.audit.read' },
         { path: '/platform/fraud-alerts', label: 'Fraud monitoring', icon: 'shield-alert', permission: 'platform.audit.read' },
+        { path: '/platform/ads', label: 'Ads manager', icon: 'megaphone', permission: 'platform.ads.manage' },
         { path: '/platform/health', label: 'System health', icon: 'activity', permission: 'platform.health.read' },
         { path: '/platform/diagnostics', label: 'Diagnostics', icon: 'bug', permission: 'platform.health.read' },
         { path: '/platform/support', label: 'Support', icon: 'life-buoy', permission: 'platform.support.manage' },
@@ -1129,6 +1131,9 @@
         }
         if (window.Reel && Reel.weatherScene) {
           try { Reel.weatherScene.scan(document); } catch (_) {}
+        }
+        if (window.Reel && Reel.ads) {
+          try { Reel.ads.onArea(this.area); } catch (_) {}
         }
         this.mountCharts();
         if (this.route && this.route.view === 'whiteboardDetail' && window.Reel && window.Reel.views && window.Reel.views._initWhiteboard) {

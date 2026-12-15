@@ -1659,4 +1659,201 @@
     }
   };
 
+  /* ---- Ads manager -------------------------------------------------------
+     Campaigns are platform-owned: kinds (banner/popup/inline), image/video/
+     text creatives, audience targeting, schedules and frequency caps are
+     all controlled here. Delivery and tracking live in the ads API. */
+  let adsCtx = null;
+  let adsRows = [];
+  const adList = (value) => String(value || '').split(/[\s,;]+/).map((v) => v.trim()).filter(Boolean);
+  const adJoin = (list) => (Array.isArray(list) ? list.join(', ') : '');
+
+  function openAdEditor(id) {
+    if (!adsCtx) return;
+    const ad = id ? adsRows.find((row) => row.id === id) : null;
+    const aud = (ad && ad.audience) || {};
+    const toLocal = (iso) => {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    };
+    adsCtx.openModal({
+      title: ad ? 'Edit ad' : 'New ad',
+      description: 'Campaigns are served only to signed-in users who match the audience, inside the schedule, and within the daily frequency cap.',
+      endpoint: ad ? '/platform/ads/' + encodeURIComponent(ad.id) : '/platform/ads',
+      method: ad ? 'PATCH' : 'POST',
+      submitLabel: ad ? 'Save changes' : 'Create ad',
+      successMessage: ad ? 'Ad updated.' : 'Ad created.',
+      size: 'wide',
+      fields: [
+        { name: 'title', label: 'Campaign title', type: 'text', required: true, value: (ad && ad.title) || '', span: 2, help: 'Internal name shown only in this console.' },
+        { name: 'kind', label: 'Placement', type: 'select', required: true, value: (ad && ad.kind) || 'banner', options: [
+          { value: 'banner', label: 'Banner (top strip)' }, { value: 'inline', label: 'Inline card (in page)' }, { value: 'popup', label: 'Popup (on entering an area)' }
+        ] },
+        { name: 'status', label: 'Status', type: 'select', required: true, value: (ad && ad.status) || 'draft', options: [
+          { value: 'draft', label: 'Draft' }, { value: 'active', label: 'Active' }, { value: 'paused', label: 'Paused' }, { value: 'ended', label: 'Ended' }
+        ] },
+        { name: 'creativeType', label: 'Creative', type: 'select', required: true, value: (ad && ad.creativeType) || 'image', options: [
+          { value: 'image', label: 'Image' }, { value: 'video', label: 'Video (muted, loops)' }, { value: 'text', label: 'Text only' }
+        ] },
+        { name: 'priority', label: 'Priority (0 to 100)', type: 'text', value: ad ? String(ad.priority) : '50', help: 'Higher wins when several ads are eligible.' },
+        { name: 'linkUrl', label: 'Click-through URL', type: 'text', value: (ad && ad.linkUrl) || '', span: 2, help: 'https address or an absolute path such as /app/#/pricing. Leave empty for no link.' },
+        { name: 'imageUrl', label: 'Image URL', type: 'text', value: (ad && ad.imageUrl) || '', span: 2 },
+        { name: 'videoUrl', label: 'Video URL', type: 'text', value: (ad && ad.videoUrl) || '', span: 2, help: 'Direct media file (for example MP4) hosted on our media storage.' },
+        { name: 'headline', label: 'Headline', type: 'text', value: (ad && ad.headline) || '', span: 2 },
+        { name: 'bodyText', label: 'Body text', type: 'textarea', value: (ad && ad.bodyText) || '', span: 2 },
+        { name: 'startsAt', label: 'Starts at', type: 'datetime-local', value: ad ? toLocal(ad.startsAt) : '' },
+        { name: 'endsAt', label: 'Ends at', type: 'datetime-local', value: ad ? toLocal(ad.endsAt) : '' },
+        { name: 'frequencyCapPerDay', label: 'Max views per user per day', type: 'text', value: ad ? String(ad.frequencyCapPerDay) : '3' },
+        { name: 'maxImpressions', label: 'Lifetime impression cap (blank = none)', type: 'text', value: ad && ad.maxImpressions ? String(ad.maxImpressions) : '' },
+        { name: 'closeable', label: 'Allow dismissing', type: 'checkbox', value: ad ? ad.closeable !== false : true, help: 'Popups can always be closed by the user regardless.' },
+        { name: 'areas', label: 'Areas (blank = all)', type: 'text', value: adJoin(aud.areas), span: 2, help: 'Comma list from: app, parent, platform.' },
+        { name: 'roleKeys', label: 'Role keys (blank = all)', type: 'text', value: adJoin(aud.roleKeys), span: 2, help: 'Comma list of role keys, for example principal, teacher, parent_guardian, organisation_owner.' },
+        { name: 'planKeys', label: 'Plan keys (blank = all)', type: 'text', value: adJoin(aud.planKeys), span: 2, help: 'Comma list of subscription plan keys, for example seedling, sprouting, sapling, evergreen.' },
+        { name: 'includeOrgIds', label: 'Only these organisations (blank = all eligible)', type: 'textarea', value: adJoin(aud.includeOrgIds), span: 2, help: 'One organisation UUID per line or comma separated.' },
+        { name: 'excludeOrgIds', label: 'Exclude these organisations', type: 'textarea', value: adJoin(aud.excludeOrgIds), span: 2, help: 'Exclusions always win over inclusions.' }
+      ],
+      transform: (body) => ({
+        title: body.title, kind: body.kind, status: body.status, creativeType: body.creativeType,
+        imageUrl: body.imageUrl || undefined, videoUrl: body.videoUrl || undefined, linkUrl: body.linkUrl || undefined,
+        headline: body.headline || undefined, bodyText: body.bodyText || undefined,
+        priority: body.priority === '' || body.priority === undefined ? undefined : Number(body.priority),
+        frequencyCapPerDay: body.frequencyCapPerDay === '' || body.frequencyCapPerDay === undefined ? undefined : Number(body.frequencyCapPerDay),
+        maxImpressions: body.maxImpressions === '' || body.maxImpressions === undefined || body.maxImpressions === null ? null : Number(body.maxImpressions),
+        startsAt: body.startsAt || null, endsAt: body.endsAt || null,
+        closeable: body.closeable === true || body.closeable === 'true' || body.closeable === 'on',
+        audience: {
+          areas: adList(body.areas), roleKeys: adList(body.roleKeys), planKeys: adList(body.planKeys),
+          includeOrgIds: adList(body.includeOrgIds), excludeOrgIds: adList(body.excludeOrgIds)
+        }
+      })
+    });
+  }
+
+  async function showAdStats(id) {
+    const panel = document.getElementById('ad-stats-panel');
+    if (!panel) return;
+    panel.innerHTML = R.card('Loading analytics', '<div class="ad-stats-empty">Loading campaign analytics…</div>');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try {
+      const res = await R.api('GET', '/platform/ads/' + encodeURIComponent(id) + '/stats?days=30');
+      const s = res.data || {};
+      const maxDay = Math.max(1, ...(s.byDay || []).map((d) => Number(d.impressions || 0)));
+      const bars = (s.byDay || []).length
+        ? '<div class="ad-stats-bars" role="img" aria-label="Impressions per day, last 30 days">' + s.byDay.map((d) =>
+            '<div class="ad-stats-bar" title="' + R.esc(d.day) + ': ' + R.number(d.impressions) + ' impressions, ' + R.number(d.clicks) + ' clicks" style="height:' + Math.max(2, Math.round((Number(d.impressions || 0) / maxDay) * 100)) + '%"></div>').join('') + '</div>'
+        : '<div class="ad-stats-empty">No impressions recorded in the last 30 days.</div>';
+      const videoRate = s.videoPlays ? Math.round((Number(s.videoCompletes || 0) / Number(s.videoPlays)) * 100) : 0;
+      panel.innerHTML =
+        '<div class="grid grid-4 section">' +
+          R.statCard({ label: 'Impressions', value: R.number(s.impressions || 0), icon: 'eye' }) +
+          R.statCard({ label: 'Clicks', value: R.number(s.clicks || 0), icon: 'mouse-pointer-click', tone: 'sky' }) +
+          R.statCard({ label: 'CTR', value: String(s.ctr || 0) + '%', icon: 'percent', tone: 'clay' }) +
+          R.statCard({ label: 'Dismissals', value: R.number(s.dismissals || 0), icon: 'x-circle', tone: 'sun', foot: R.number(s.uniqueUsers || 0) + ' viewers · ' + R.number(s.uniqueOrgs || 0) + ' organisations' }) +
+        '</div>' +
+        R.card('Daily impressions (30 days)', bars) +
+        '<div class="section">' + R.card('Audience breakdown', R.table({
+          columns: [
+            { label: 'Role', render: (row) => R.esc(R.titleCase(String(row.role || '').replace(/_/g, ' '))) },
+            { label: 'Impressions', render: (row) => R.number(row.impressions) },
+            { label: 'Clicks', render: (row) => R.number(row.clicks) },
+            { label: 'CTR', render: (row) => row.impressions ? Math.round((Number(row.clicks || 0) / Number(row.impressions)) * 1000) / 10 + '%' : '0%' }
+          ],
+          rows: s.byRole || [],
+          emptyTitle: 'No role data yet',
+          emptyBody: 'Impressions will appear here once the campaign runs.'
+        })) + '</div>' +
+        '<div class="section">' + R.card('Top organisations', R.table({
+          columns: [
+            { label: 'Organisation', render: (row) => R.esc(row.name) },
+            { label: 'Impressions', render: (row) => R.number(row.impressions) },
+            { label: 'Clicks', render: (row) => R.number(row.clicks) }
+          ],
+          rows: s.byOrg || [],
+          emptyTitle: 'No organisation data yet',
+          emptyBody: 'Impressions will appear here once the campaign runs.'
+        })) + '</div>' +
+        '<p class="muted small">Areas: ' + ((s.byArea || []).map((a) => R.esc(a.area) + ' ' + R.number(a.impressions) + ' impressions').join(' · ') || 'none yet') +
+        (s.videoPlays ? ' · Video completions: ' + R.number(s.videoCompletes) + ' of ' + R.number(s.videoPlays) + ' plays (' + videoRate + '%)' : '') + '</p>';
+    } catch (error) {
+      panel.innerHTML = R.card('Analytics unavailable', '<div class="ad-stats-empty">' + R.esc(error.message || 'Could not load analytics.') + '</div>');
+    }
+  }
+
+  function removeAd(id) {
+    if (!adsCtx) return;
+    const ad = adsRows.find((row) => row.id === id);
+    adsCtx.openConfirm('Delete this ad?', 'This permanently deletes "' + ((ad && ad.title) || 'this campaign') + '" and all of its analytics history. This cannot be undone; pausing or ending the campaign keeps the history.', {
+      submitLabel: 'Delete ad', danger: true,
+      endpoint: '/platform/ads/' + encodeURIComponent(id), method: 'DELETE', body: null,
+      successMessage: 'Ad deleted.'
+    });
+  }
+
+  window.ReelAdsAdmin = { openEditor: openAdEditor, showStats: showAdStats, removeAd: removeAd };
+
+  V.platformAds = {
+    async load() {
+      const [adsRes, statsRes] = await Promise.all([
+        R.api('GET', '/platform/ads?pageSize=100'),
+        R.api('GET', '/platform/ads/stats/overview?days=30')
+      ]);
+      return { ads: adsRes.data || [], stats: statsRes.data || {} };
+    },
+    render(ctx, params, page) {
+      adsCtx = ctx;
+      const ads = (page && page.ads) || [];
+      adsRows = ads;
+      const st = (page && page.stats) || {};
+      const tone = (status) => (status === 'active' ? 'badge-green' : status === 'paused' ? 'badge-sun' : status === 'ended' ? 'badge-muted' : 'badge-sky');
+      const audienceSummary = (row) => {
+        const aud = row.audience || {};
+        const parts = [];
+        if (aud.areas && aud.areas.length) parts.push(aud.areas.join(', '));
+        if (aud.roleKeys && aud.roleKeys.length) parts.push(aud.roleKeys.length + ' role' + (aud.roleKeys.length === 1 ? '' : 's'));
+        if (aud.planKeys && aud.planKeys.length) parts.push(aud.planKeys.join(', '));
+        if (aud.includeOrgIds && aud.includeOrgIds.length) parts.push('selected organisations');
+        return parts.length ? parts.join(' · ') : 'Everyone';
+      };
+      const schedule = (row) => {
+        const fmt = (v) => v ? R.esc(String(v).slice(0, 10)) : '…';
+        return (row.startsAt || row.endsAt) ? fmt(row.startsAt) + ' → ' + fmt(row.endsAt) : 'Always';
+      };
+      return R.pageHead('Ads manager', 'Platform campaigns across every signed-in area: banners, inline cards and popups with audiences, schedules, frequency caps and full analytics.',
+        '<button class="btn btn-primary btn-sm" onclick="ReelAdsAdmin.openEditor()">' + R.icon('plus') + ' New ad</button>') +
+        '<div class="grid grid-4 section">' +
+          R.statCard({ label: 'Active campaigns', value: R.number(st.activeAds || 0), icon: 'megaphone' }) +
+          R.statCard({ label: 'Impressions (30d)', value: R.number(st.impressions || 0), icon: 'eye', tone: 'sky' }) +
+          R.statCard({ label: 'Clicks (30d)', value: R.number(st.clicks || 0), icon: 'mouse-pointer-click', tone: 'clay', foot: R.number(st.uniqueUsers || 0) + ' unique viewers' }) +
+          R.statCard({ label: 'CTR (30d)', value: String(st.ctr || 0) + '%', icon: 'percent', tone: 'sun', foot: R.number(st.dismissals || 0) + ' dismissals' }) +
+        '</div>' +
+        '<div id="ad-stats-panel"></div>' +
+        '<div class="section">' + R.card('Campaigns', R.table({
+          rows: ads,
+          columns: [
+            { label: 'Campaign', render: (row) => '<span class="cell-strong">' + R.esc(row.title) + '</span><span class="cell-sub">' + R.esc(row.kind) + ' · ' + R.esc(row.creativeType) + (row.linkUrl ? ' · linked' : '') + '</span>' },
+            { label: 'Status', render: (row) => '<span class="badge ' + tone(row.status) + '">' + R.esc(R.titleCase(row.status)) + '</span>' },
+            { label: 'Audience', render: (row) => '<span class="cell-sub">' + R.esc(audienceSummary(row)) + '</span>' },
+            { label: 'Schedule', render: (row) => '<span class="cell-sub">' + schedule(row) + '</span>' },
+            { label: 'Priority / cap', render: (row) => R.number(row.priority) + ' · ' + R.number(row.frequencyCapPerDay) + '/day' },
+            { label: 'Performance', render: (row) => '<span class="cell-strong">' + R.number(row.impressions) + ' impressions</span><span class="cell-sub">' + R.number(row.clicks) + ' clicks · ' + String(row.ctr || 0) + '% CTR · ' + R.number(row.uniqueOrgs) + ' orgs</span>' },
+            { label: 'Actions', render: (row) => '<div class="row-actions">' +
+              '<button class="btn btn-sm btn-secondary" onclick="ReelAdsAdmin.openEditor(\'' + R.attr(row.id) + '\')">Edit</button>' +
+              '<button class="btn btn-sm btn-secondary" onclick="ReelAdsAdmin.showStats(\'' + R.attr(row.id) + '\')">Analytics</button>' +
+              (row.status === 'active'
+                ? '<button class="btn btn-sm btn-secondary" @click="act(\'PATCH\',\'/platform/ads/' + R.attr(row.id) + '\',{status:\'paused\'},{successMessage:\'Ad paused.\'})">Pause</button>'
+                : '<button class="btn btn-sm btn-secondary" @click="act(\'PATCH\',\'/platform/ads/' + R.attr(row.id) + '\',{status:\'active\'},{successMessage:\'Ad activated.\'})">Activate</button>') +
+              '<button class="btn btn-sm btn-ghost" @click="act(\'POST\',\'/platform/ads/' + R.attr(row.id) + '/duplicate\',{},{successMessage:\'Ad duplicated as a draft.\'})">Duplicate</button>' +
+              '<button class="btn btn-sm btn-ghost" onclick="ReelAdsAdmin.removeAd(\'' + R.attr(row.id) + '\')">Delete</button>' +
+            '</div>' }
+          ],
+          emptyTitle: 'No ads yet',
+          emptyBody: 'Create your first campaign with New ad. Drafts are never shown to users.'
+        })) + '</div>';
+    }
+  };
+
+
 })();

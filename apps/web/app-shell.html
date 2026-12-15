@@ -57,6 +57,7 @@
   <script src="src/weather-scene.js?v=202611319" defer></script>
   <script src="src/ecosystem.js?v=202611319" defer></script>
   <script src="src/sync.js?v=202611319" defer></script>
+  <script src="src/ads.js?v=202611319" defer></script>
   <script src="src/utils.js?v=202611319" defer></script>
   <script src="src/calendar-markers.js?v=202611319" defer></script>
   <script src="src/offline-store.js?v=202611319" defer></script>
@@ -272,6 +273,7 @@
           </div>
         </div>
       </header>
+      <div id="reel-ad-slot" class="reel-ad-slot" hidden></div>
 
       <div class="content">
         <div class="alert alert-warn" x-show="offlineMode" style="margin-bottom:16px">
@@ -326,6 +328,7 @@
           </template>
         </div>
 
+        <div id="reel-ad-inline" class="reel-ad-inline" hidden></div>
         <div id="view-root" x-show="!loading && !denied"></div>
       </div>
     </main>

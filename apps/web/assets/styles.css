@@ -5124,3 +5124,34 @@ html[data-watermark]::after {
 @media (prefers-reduced-motion: reduce) {
   .scene-rain-canvas, .scene-snow-layer, .scene-fog-layer, .scene-flash, .scene-bolt-layer, .grass { animation: none !important; }
 }
+
+/* ---- Sponsored ads (ads.js delivery + platform Ads manager) ------------ */
+.reel-ad-slot { padding: 10px 16px 0; }
+.reel-ad-slot[hidden], .reel-ad-inline[hidden] { display: none; }
+.reel-ad-inline { margin-bottom: 16px; }
+.ad-unit { position: relative; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-glass-strong); padding: 10px 38px 10px 12px; overflow: hidden; }
+.ad-unit-banner { display: flex; align-items: center; }
+.ad-unit-main { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+.ad-media-link { display: block; flex: 0 1 auto; max-width: 46%; }
+.ad-media { display: block; width: 100%; max-height: 110px; object-fit: cover; border-radius: 10px; }
+.ad-unit-popup .ad-media { max-height: 300px; }
+.ad-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ad-headline { font-size: .98rem; }
+.ad-body { font-size: .86rem; color: var(--text-muted); line-height: 1.45; }
+.ad-cta { font-size: .8rem; font-weight: 800; color: var(--reel-green-700); margin-top: 4px; }
+.ad-label { position: absolute; top: 8px; right: 40px; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.ad-close { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; color: var(--text-muted); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.ad-close:hover { color: var(--text-strong); background: rgba(127,127,127,.14); }
+.ad-unit-inline { padding: 14px 44px 14px 14px; }
+.ad-unit-inline .ad-media-link { max-width: 300px; flex-basis: 300px; }
+.ad-popup-backdrop { z-index: 9300; }
+.ad-popup { max-width: 520px; }
+.ad-text-link { text-decoration: none; color: inherit; display: block; }
+.ad-stats-bars { display: flex; align-items: flex-end; gap: 3px; height: 110px; padding-top: 10px; }
+.ad-stats-bar { flex: 1 1 0; min-width: 3px; background: var(--reel-green-600); border-radius: 3px 3px 0 0; min-height: 2px; }
+.ad-stats-empty { color: var(--text-muted); font-size: .86rem; padding: 12px 0; }
+@media (max-width: 680px) {
+  .ad-unit-main { flex-direction: column; align-items: stretch; }
+  .ad-media-link { max-width: 100%; }
+  .ad-unit-inline .ad-media-link { flex-basis: auto; }
+}
